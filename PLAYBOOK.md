@@ -60,7 +60,7 @@ Before picking, score the candidate 0–3, one point each:
 - **Big stage, told through money** (28 Nov 2026, from the data): a country-scale subject or mega event every Indian knows: the rupee, India's oil, IPL/cricket, the wedding season, a mega launch (GTA 6), a giant brand. Household bills and personal-finance tips (a shelf price, your card, a shopping deal) don't earn this point: they were 0 for 5 (6.0–8.8 s avg watch) while all 4 breakouts were big-stage subjects.
 - **In the news this week** (or a launch/result day), checked by date.
 - **One jaw-drop number or twist the viewer doesn't already know**, and it fits in the first line. A price rise people have already seen ("milk/petrol/tyres got costlier") scores 0 here unless the first line is the hidden cause (price-rise reels were 0 for 3, 26 Nov 2026).
-Pick only 2+; prefer 3. Foreign or history topics need an Indian angle in the first line ("Why China pays its people to shop — and why your phone could get cheaper"). Skip anniversaries unless something new happened.
+**Pick only 3/3** (29 Nov 2026 weekly review: 4 of the 5 reels that scored 3/3 broke out to 600–1,260 views; 0 of the 15 reels at 2/3 or less did, all stuck at 114–218 views). If no 3/3 topic exists that day, look harder (a launch/result day, a court or regulator decision this week, a giant brand in the news) before settling. Foreign or history topics need an Indian angle in the first line ("Why China pays its people to shop — and why your phone could get cheaper"). Skip anniversaries unless something new happened.
 
 ## Topics and initiative
 - Pick topics yourself and post; **never ask the owner** to choose or approve. The owner's own ideas in TOPICS.md go first.
@@ -84,7 +84,6 @@ Pick only 2+; prefer 3. Foreign or history topics need an Indian angle in the fi
 <one-line punchline>
 
 <Question to the audience> 👇
-<Share prompt, test until 2 Dec 2026: "Send this to someone who …" 📤>
 
 Follow @thebackstory.daily for the story behind the headlines.
 
