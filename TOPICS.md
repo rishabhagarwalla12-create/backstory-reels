@@ -6,7 +6,7 @@ The owner may add ideas here at any time; their ideas go first.
 
 ## Queue
 Candidates only: each must still score 3/3 on the day (TOPIC SCORE), with a twist the viewer doesn't know on frame 0.
-- [ ] Thu 4 Dec 1:30 PM (or Fri 4 Dec 7 PM, after the decision): RBI policy decision (markets expect a second rate hike after Oct 2026's first in nearly four years). Needs a hidden-cause angle, not "your EMI goes up". The 30 Nov 7 PM reel already told the "good GDP → likely hike → your loan" story, so the follow-up needs a new twist (e.g. how a repo hike reaches a home loan through a longer tenure, not a higher EMI)
+- [ ] Fri 4 Dec (decision day; 4 Dec 2026 is a Friday, not Thursday): RBI policy decision (markets expect a second rate hike after Oct 2026's first in nearly four years). Needs a hidden-cause angle, not "your EMI goes up". The 30 Nov 7 PM reel already told the "good GDP → likely hike → your loan" story, so the follow-up needs a new twist (e.g. how a repo hike reaches a home loan through a longer tenure, not a higher EMI)
 - [ ] By 12 Dec: Tata Sons must tell the RBI its listing decision. Follow-up to the 29 Nov Tata Trusts reel: why India's biggest group is being forced to list
 
 ## Done
