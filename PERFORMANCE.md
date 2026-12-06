@@ -1,45 +1,45 @@
 # Performance log
 
-Update the table every run (Instagram insights: views, reach, ig_reels_avg_watch_time, saved, shares) for the last ~20 reels.
+Update the table every run (Instagram insights: views, reach, ig_reels_avg_watch_time, reels_skip_rate, saved, shares) for the last ~20 reels. Skip rate is the hook's scorecard (see the 6 Dec weekly review).
 Watched % = avg watch time / reel length. Decisions go in the log at the bottom with the date and the reason.
 
-## Reels (Instagram, lifetime, as of 2026-12-05 17:45 IST; rows from 11-25 re-pulled, older rows carried from earlier pulls, settled)
-| Date | Slot | Reel | Len s | Views | Reach | Avg watch s | Watched % | Saves | Shares |
-|---|---|---|---|---|---|---|---|---|---|
-| 11-19 | 1:30 PM | Dubai: City of Gold | ~60 | 218 | 175 | 10.5 | ~18% | 0 | 0 |
-| 11-19 | 7 PM | PlayStation / GTA 6 launch day | 57 | **613** | 504 | **19.5** | 34% | **5** | **11** |
-| 11-20 | 10:40 AM | Paytm wallet comeback | 60 | 145 | 120 | 9.5 | 16% | 0 | 0 |
-| 11-20 | 7 PM | Government tenders | 60 | 133 | 113 | 6.3 | 10% | 0 | 1 |
-| 11-21 | 1:30 PM | Rupee at ₹96.96 | 59 | **1,234** | 1,081 | **14.3** | 24% | 0 | 0 |
-| 11-21 | 7 PM | Demonetisation at 10 | 58 | 147 | 125 | 4.2 | 7% | 0 | 0 |
-| 11-22 | 1:30 PM | Astrology apps' meter | 40 | 181 | 157 | 4.3 | 11% | 0 | 0 |
-| 11-22 | 7 PM | China pays people to shop | 42 | 121 | 106 | 7.6 | 18% | 0 | 0 |
-| 11-23 | 1:30 PM | India's oil lasts 10 days | 41 | **1,217** | 1,021 | **13.6** | 33% | 1 | 2 |
-| 11-23 | 7 PM | Tyre prices | 42 | 130 | 110 | 6.5 | 16% | 0 | 0 |
-| 11-24 | 1:30 PM | Bulk Scotch 162.5% duty | 45 | 197 | 164 | 10.8 | 24% | 0 | 0 |
-| 11-24 | 7 PM | Who invented the weekend | 42 | 114 | 104 | 5.4 | 13% | 0 | 0 |
-| 11-25 | 1:30 PM | Dutch prisons | 44 | 151 | 120 | 9.8 | 22% | 0 | 0 |
-| 11-25 | 7 PM | Petrol: oil cheaper, petrol not | 48 | 156 | 138 | 8.8 | 18% | 0 | 0 |
-| 11-26 | 1:30 PM | Milk prices: cow food vs ethanol | 42 | 183 | 163 | 6.1 | 14% | 1 | 0 |
-| 11-26 | 7 PM | IPL teams' ₹484 cr guaranteed cheque | 41 | **1,258** | 1,090 | **11.6** | 28% | 2 | 0 |
-| 11-27 | 1:30 PM | "Free" credit cards: who pays | 41 | 205 | 181 | 6.0 | 15% | 1 | 0 |
-| 11-27 | 7 PM | Black Friday "deals" + who sets the MRP | 45 | 128 | 109 | 6.0 | 13% | 0 | 0 |
-| 11-28 | 1:30 PM | Wedding season: ₹7.5 lakh cr in 25 days, deadline set by the stars | 43 | 169 | 141 | 3.9 | 9% | 0 | 0 |
-| 11-28 | 7 PM | How free Jio data won India: 2 in 3 telcos gone | 41 | 232 | 198 | 8.4 | 20% | 0 | 0 |
-| 11-29 | 1:30 PM | Charities own two-thirds of Tata, and just sued it | 42 | 143 | 123 | **2.8** | 7% | 0 | 0 |
-| 11-29 | 7 PM | GTA 6's ₹35,000 crore day vs India's cinemas | 40 | 205 | 177 | 8.6 | 22% | 0 | 4 |
-| 11-30 | 1:30 PM | Your gold lost ₹50,000+ per 10 g: the reason is in America | 48 | **959** | 843 | 9.3 | 19% | **4** | 1 |
-| 11-30 | 7 PM | India's 7.9% growth could raise your EMI | 47 | 127 | 116 | 7.5 | 16% | 0 | 0 |
-| 12-01 | 1:30 PM | Your next phone up to ₹10,000 costlier: blame AI | 44 | 152 | 125 | 7.6 | 17% | 1 | 0 |
-| 12-01 | 7 PM | Your taxes paid for "free" UPI | 41 | 126 | 108 | 5.4 | 13% | 0 | 0 |
-| 12-02 | 1:30 PM | Your ₹1 lakh in the bank is losing ₹3,400 a year | 44 | 131 | 120 | 7.1 | 16% | 1 | 0 |
-| 12-02 | 7 PM | Never missed a gold loan payment? Your gold can still be auctioned | 42 | 125 | 101 | 6.0 | 14% | 1 | 0 |
-| 12-03 | 1:30 PM | Dhoni quit the IPL: why he could wear yellow again, in South Africa | 46 | **1,046** | 886 | **13.7** | 30% | 0 | 3 |
-| 12-03 | 7 PM | IPL team bid ₹25 crore, the player gets ₹18 crore: the overseas pay cap | 43 | 170 | 145 | 9.4 | 22% | 1 | 0 |
-| 12-04 | 1:30 PM | India's emergency cooking gas stock: about 2 days | 41 | 127 | 110 | 5.8 | 14% | 1 | 0 |
-| 12-04 | 7 PM | Ramayana made ~₹1,900 crore, its makers got about half (~22 h) | 42 | 139 | 114 | 6.8 | 16% | 0 | 0 |
-| 12-05 | 1:30 PM | Warren Buffett made over 95% of his money after 60 (~4 h) | 40 | 98 | 82 | **3.7** | 9% | 0 | 0 |
-| 12-05 | 7 PM | India pays Kohli ₹3 crore a year, his IPL team ₹21 crore (new) | 46 | – | – | – | – | – | – |
+## Reels (Instagram, lifetime, as of 2026-12-06 11:50 IST; all rows re-pulled. Skip % = reels_skip_rate, the share of views that swiped away in the first 3 s, first pulled 6 Dec; bold = ≤53%)
+| Date | Slot | Reel | Len s | Views | Reach | Avg watch s | Watched % | Skip % | Saves | Shares |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 11-19 | 1:30 PM | Dubai: City of Gold | ~60 | 218 | 175 | 10.5 | ~18% | 62 | 0 | 0 |
+| 11-19 | 7 PM | PlayStation / GTA 6 launch day | 57 | **613** | 504 | **19.5** | 34% | **36.1** | **5** | **11** |
+| 11-20 | 10:40 AM | Paytm wallet comeback | 60 | 145 | 120 | 9.5 | 16% | 57.5 | 0 | 0 |
+| 11-20 | 7 PM | Government tenders | 60 | 133 | 113 | 6.3 | 10% | 58.8 | 0 | 1 |
+| 11-21 | 1:30 PM | Rupee at ₹96.96 | 59 | **1,234** | 1,081 | **14.3** | 24% | **51.7** | 0 | 0 |
+| 11-21 | 7 PM | Demonetisation at 10 | 58 | 148 | 125 | 4.2 | 7% | 76.7 | 0 | 0 |
+| 11-22 | 1:30 PM | Astrology apps' meter | 40 | 181 | 157 | 4.3 | 11% | 78.3 | 0 | 0 |
+| 11-22 | 7 PM | China pays people to shop | 42 | 121 | 106 | 7.6 | 18% | 67.9 | 0 | 0 |
+| 11-23 | 1:30 PM | India's oil lasts 10 days | 41 | **1,217** | 1,021 | **13.6** | 33% | **51.2** | 1 | 2 |
+| 11-23 | 7 PM | Tyre prices | 42 | 130 | 110 | 6.5 | 15% | 67 | 0 | 0 |
+| 11-24 | 1:30 PM | Bulk Scotch 162.5% duty | 45 | 197 | 164 | 10.8 | 24% | 62.8 | 0 | 0 |
+| 11-24 | 7 PM | Who invented the weekend | 42 | 114 | 104 | 5.4 | 13% | 73.6 | 0 | 0 |
+| 11-25 | 1:30 PM | Dutch prisons | 44 | 151 | 120 | 9.8 | 22% | **51.2** | 0 | 0 |
+| 11-25 | 7 PM | Petrol: oil cheaper, petrol not | 48 | 156 | 138 | 8.8 | 18% | 63.1 | 0 | 0 |
+| 11-26 | 1:30 PM | Milk prices: cow food vs ethanol | 42 | 183 | 163 | 6.1 | 15% | 62.2 | 1 | 0 |
+| 11-26 | 7 PM | IPL teams' ₹484 cr guaranteed cheque | 41 | **1,258** | 1,090 | **11.6** | 28% | **52.4** | 2 | 0 |
+| 11-27 | 1:30 PM | "Free" credit cards: who pays | 41 | 205 | 181 | 6.0 | 15% | 65 | 1 | 0 |
+| 11-27 | 7 PM | Black Friday "deals" + who sets the MRP | 45 | 128 | 109 | 6.0 | 13% | 79.8 | 0 | 0 |
+| 11-28 | 1:30 PM | Wedding season: ₹7.5 lakh cr in 25 days, deadline set by the stars | 43 | 169 | 141 | 3.9 | 9% | 76.9 | 0 | 0 |
+| 11-28 | 7 PM | How free Jio data won India: 2 in 3 telcos gone | 41 | 232 | 198 | 8.4 | 20% | **51.2** | 0 | 0 |
+| 11-29 | 1:30 PM | Charities own two-thirds of Tata, and just sued it | 42 | 143 | 123 | 2.8 | 7% | 79.7 | 0 | 0 |
+| 11-29 | 7 PM | GTA 6's ₹35,000 crore day vs India's cinemas | 40 | 205 | 177 | 8.6 | 22% | 55.1 | 0 | 4 |
+| 11-30 | 1:30 PM | Your gold lost ₹50,000+ per 10 g: the reason is in America | 48 | **959** | 843 | **9.3** | 19% | **52.8** | 4 | 1 |
+| 11-30 | 7 PM | India's 7.9% growth could raise your EMI | 47 | 127 | 116 | 7.5 | 16% | 66.1 | 0 | 0 |
+| 12-01 | 1:30 PM | Your next phone up to ₹10,000 costlier: blame AI | 44 | 152 | 125 | 7.6 | 17% | 61.6 | 1 | 0 |
+| 12-01 | 7 PM | Your taxes paid for "free" UPI | 41 | 126 | 108 | 5.4 | 13% | 60 | 0 | 0 |
+| 12-02 | 1:30 PM | Your ₹1 lakh in the bank is losing ₹3,400 a year | 44 | 131 | 120 | 7.1 | 16% | 59 | 1 | 0 |
+| 12-02 | 7 PM | Never missed a gold loan payment? Your gold can still be auctioned | 42 | 125 | 101 | 6.0 | 14% | 69.7 | 1 | 0 |
+| 12-03 | 1:30 PM | Dhoni quit the IPL: why he could wear yellow again, in South Africa | 46 | **1,046** | 886 | **13.7** | 30% | **52.1** | 0 | 3 |
+| 12-03 | 7 PM | IPL team bid ₹25 crore, the player gets ₹18 crore: the overseas pay cap | 43 | 170 | 145 | 9.4 | 22% | 71.5 | 1 | 0 |
+| 12-04 | 1:30 PM | India's emergency cooking gas stock: about 2 days | 41 | 128 | 111 | 5.8 | 14% | 65.5 | 1 | 0 |
+| 12-04 | 7 PM | Ramayana made ~₹1,900 crore, its makers got about half | 42 | 139 | 115 | 6.8 | 16% | 71.7 | 0 | 0 |
+| 12-05 | 1:30 PM | Warren Buffett made over 95% of his money after 60 | 40 | 123 | 99 | 4.1 | 10% | 79 | 0 | 0 |
+| 12-05 | 7 PM | India pays Kohli ₹3 crore a year, his IPL team ₹21 crore (~16 h) | 46 | 117 | 112 | 9.8 | 21% | 71 | 0 | 0 |
 
 ## What the numbers say (25 Nov)
 - Every reel gets a test audience of ~100–200. Only the ones that **held people 13+ seconds on average** (rupee, oil, PlayStation) got pushed to 500–1,200. Watch time is the lever.
@@ -85,6 +85,20 @@ Watched % = avg watch time / reel length. Decisions go in the log at the bottom 
 
 - 5 Dec (7 PM run): **Buffett has one of the weakest starts we've tracked**: 98 views / 82 reach after ~4 h, 3.7 s avg (9%), 0 saves, 0 shares. Only Tata (2.8 s) held worse, and the wedding reel (3.9 s) is level. The three weakest holds of all 33 reels now share a shape: a famous name, but **not the viewer's own thing** (a boardroom fight, an industry's total spend, a foreign investor's life story). The fan-test risk flagged when Buffett was picked (a foreign subject) looks real. Ramayana settled at the floor (139 views, 6.8 s at ~22 h), so advance 3/3 picks are now **2 breakouts from 14** with Buffett not yet settled. 7 PM is 0 for 8 since 27 Nov. Both go to tomorrow's weekly review. Everything older is flat.
 
+- 6 Dec (1:30 PM run): Kohli is at the floor after ~16 h (117 views / 112 reach) with a decent 9.8 s hold (21%), but a 71% three-second skip rate: most viewers left before the paradox landed. Buffett settled at 123 views, 4.1 s, 79% skip. 7 PM is now 0 for 9 since 27 Nov. Advance 3/3 picks: 2 breakouts from 15. See the weekly review below.
+
+## Weekly review, Sun 6 Dec 2026 (all 34 reels, 19 Nov–5 Dec; this week 29 Nov–5 Dec: 14 reels, 2 breakouts)
+- **This week**: 14 reels, 2 breakouts (gold 959 views, Dhoni 1,046), both at 1:30 PM. Average hold 7.4 s, the same as the page average. Twelve reels at the floor (98–205 views).
+- **New metric: the 3-second skip rate.** Instagram's `reels_skip_rate` (share of views that swipe away in the first 3 s) is available through the API; pulled for all 34 reels for the first time. It separates breakouts almost perfectly: **all 6 breakouts were at 36–53%** (PlayStation 36.1, oil 51.2, rupee 51.7, Dhoni 52.1, IPL 52.4, gold 52.8); the other 28 averaged 66.6%. 6 of the 8 reels at ≤53% broke out (the misses, Jio 51.2 and Dutch prisons 51.2, had no news peg or a foreign subject); 0 of the 26 above 53% did. Skip rate tracks views (r = −0.64 with log views) and hold (r = −0.81 with avg watch). Distribution is decided in the first 3 seconds. **Decision**: skip rate joins the table and is the hook's scorecard, target ≤ 52%.
+- **The topic score didn't predict.** Advance 3/3 picks went 2 breakouts from 15 (13%) vs 6 of 34 overall (18%), with a 7.2 s average hold. The 29 Nov finding ("4 of 5 at 3/3 broke out") came from scoring reels after we knew the result, and each sub-rule added since (fan test, size stat, loss vs new cost, banking product) was fitted to the last 1–3 reels. **Decision**: replace it with a 3-check score (PLAYBOOK) built on what holds across all 34.
+- **What does hold across all 34 reels:**
+  - *Subject.* All 6 breakouts came from five subjects: the rupee, fuel/oil, gold, cricket, big games. 6 of the 13 reels on those broke out; 0 of the 21 on anything else (banking products, foreign stories, history, boardrooms, films, a foreign investor). Since 28 Nov, when those subjects were first named as the target, it's 2 of 7 vs 0 of 9: weaker, but the same direction.
+  - *Repeats.* A second reel on the same subject within two weeks went 1 for 7: petrol (oil +2 days), GTA 6 sales (PlayStation +10), gold loans (gold +2), the pay cap (IPL +7), LPG (oil +11) and Kohli's pay (Dhoni +2) missed; Dhoni (IPL +7) hit, with his own big event (his retirement).
+  - *Openers.* The 7 reels that opened on a number about someone else's money (Tata's ownership, Buffett's fortune, Astrotalk's profit, wedding spending, Ramayana's gross, Green's fee, Kohli's pay) had 71–80% skip, 7 of the 10 worst. Every breakout opened on the viewer's own holding, country or team.
+- **Slots: keep 1:30 PM and 7 PM.** Breakouts 4 of 16 at 1:30 PM vs 2 of 17 at 7 PM, and 7 PM is 0 for 9 since 27 Nov. But the hook numbers are the same in both slots (mean skip 63.2% vs 64.2%; median hold 7.35 s vs 7.5 s), and 7 PM has more often carried the day's follow-up pick (gold loan, pay cap, Kohli). Floor views are a little lower at 7 PM (median 133 vs 182). Not enough to move; recheck next Sunday with skip rate by slot.
+- **Process.** Eight rules in ten days, each from 1–3 reels, and the picks didn't improve. **Decision**: rules change at the Sunday review, unless a pattern holds across 5+ reels including some picked after it was noticed.
+- Length: no signal (breakouts 41–59 s). Saves and shares: still near zero outside cricket and gaming; not a lever.
+
 ## Weekly review, Sun 29 Nov 2026 (20 reels, 19–28 Nov)
 - **Breakouts need ~11.5 s+ average watch.** All 4 breakouts held 11.6–19.5 s (rupee 14.3, oil 13.6, IPL 11.6, PlayStation 19.5). The next best, Scotch (10.8 s) and Dubai (10.5 s), stayed at ~200 views. The other 14 reels held 3.9–9.8 s and got 114–218 views.
 - **Topic score 3/3 is the line between floor and breakout.** Scoring every reel on today's definition (big stage + this week + a twist the viewer doesn't know), 5 reels were 3/3: rupee, oil, IPL, PlayStation, wedding. 4 of the 5 broke out; the wedding reel missed because its opener was a size stat CAIT publishes every season, not a twist. All 15 reels at 2/3 or less stayed at the floor, including strong 2/3 picks: Jio 8.3 s (big + twist, no news peg), Scotch 10.8 s (news + twist, not big stage), Dutch prisons 9.8 s (foreign), Paytm 9.5 s (weak twist).
@@ -94,6 +108,7 @@ Watched % = avg watch time / reel length. Decisions go in the log at the bottom 
 - Saves are near zero everywhere (PlayStation 5, IPL 2). Not a lever yet.
 
 ## Decisions log
+- 2026-12-06 (1:30 PM run, weekly review): (1) **3-second skip rate added** to the table and made the hook's scorecard (target ≤ 52%): all 6 breakouts were at 36–53%, the other 28 reels averaged 67%. (2) **TOPIC SCORE simplified** to three checks: a subject the viewer holds, relies on or follows (and not a repeat within two weeks without its own big event), fresh in the last 7 days, and a first line about the viewer's own stake; HOOK RULE 1 condensed to the same idea, adding "no number about someone else's money" (those openers skipped at 71–80%). Reason: advance 3/3 picks under the old score went 2 of 15, no better than average. (3) **Rules change on Sundays** unless a pattern holds over 5+ reels including later picks. (4) Slots stay at 1:30 PM and 7 PM. See the weekly review. Applied: **India's silver crash, and the solar twist behind it.** MCX silver hit a record near ₹4 lakh per kg on 29 Jan 2026, then crashed 27% the next day (Business Today, 27 & 31 Jan 2026); it fell 5.6% to ₹1.37 lakh on 25 Nov (Business Today, 25 Nov 2026), bounced 2.4% on 3 Dec (Kotak Neo) and closed at ₹1,59,007 that day, about 60% below the record; spot was ~₹1.62 lakh on 4 Dec (Analytics Insight citing Bullion.co.in, 4 Dec 2026). Indian silver funds took in a record ₹9,463 crore in Jan 2026, the peak month (AMFI via Upstox, Oct 2026). Twist: solar, silver's biggest industrial use, more than doubled its silver use in 2020–24, then cut it 6% in 2025 and is forecast to cut ~19% in 2026 as panel makers thrift and some move to copper (Silver Institute & Metals Focus via Kitco, Jun 2026; Upstox); BMO says silver is "losing its primary growth driver: the solar sector" (Kitco, 11 Nov 2026). Hook = a fall in what the viewer holds: "Your silver has lost sixty percent since its peak in January." Score 3/3 on the new checks: subject (silver jewellery, coins and a record year for silver funds; a new subject, though it's the nearest thing to a repeat of the 30 Nov gold reel, which is the risk to watch), fresh (price moves 25 Nov–4 Dec; the Fed's December decision is next), hook (own stake). Measure: skip rate vs the ≤ 52% target and gold (52.8%, 959 views).
 - 2026-12-05 (7 PM run): no new rule. Buffett's weak start (3.7 s at ~4 h) fits the fan test the score already has, rather than calling for a new rule, and tomorrow's weekly review is where the score gets tested and simplified with the full week. This run goes back to the one subject that broke out among advance picks and earlier: **India's biggest cricket stars, told through money** (Dhoni 1,046 views, 13.7 s; IPL's ₹484 crore cheque 1,258, 11.6 s), with a paradox about someone almost every viewer follows: **India pays Virat Kohli ₹3 crore a year; his IPL team pays ₹21 crore, for about two months.** India named its squads for the Sri Lanka series on Fri 4 Dec 2026; Kohli and Rohit are in the ODI squad, the series starts 13 Dec in Visakhapatnam (Wisden, Khel Now, The Open Press, 4–5 Dec 2026). In the BCCI's latest contracts (2025–26, announced Feb 2026), Kohli and Rohit dropped from A+ (₹7 crore) to Grade B (₹3 crore) after quitting Tests and T20Is, and A+ was scrapped (News On Air, 10 Feb 2026; Business Today, 21 Aug 2026; The Statesman); the BCCI's ODI match fee is ₹6 lakh (BCCI, Oct 2022). RCB retained Kohli for IPL 2027 at ₹21 crore (CricketWinner, 17 Nov 2026; Cricket Times, Nov 2026); IPL 2026 ran 28 Mar–31 May (ESPNcricinfo). Twist: the IPL is run by the same BCCI, and its media-rights money goes to every team, which spend it on stars. Score 3/3: big stage, the thing itself (Kohli; fan test: the most-followed Indian cricketer), news this week (squad 4 Dec), and a paradox most fans haven't worked out (his country pays a seventh of his IPL salary). Unlike the pay-cap miss, the subject is India's own star, not a foreign player's fee. Measure: views and avg watch vs Dhoni (1,046, 13.7 s), IPL (1,258, 11.6 s) and the pay cap (170, 9.4 s).
 - 2026-12-05 (1:30 PM run): no new rule. The data does show something (3/3 picks made in advance are 2 for 13, no better than average; see the 5 Dec note), but the fix isn't one small rule, and Sunday's weekly review tomorrow is the place to rework the score with the full week. Meanwhile this run picks a different shape from the last three floor reels (Hormuz, IPL rules, film money): **a famous person's money story that explains one idea (compounding), told through the viewer's own retirement age.** Warren Buffett died on Tuesday 1 Dec 2026, aged 96, worth over $150 billion (Axios, 1 Dec 2026); he pledged 99% of his wealth to philanthropy (Axios). His net worth at 60, in 1990, is estimated at $1–5 billion (Insurance Journal's net-worth timeline, May 2016; figures from 1994 on are from Berkshire proxy filings: $9.7 billion at 64), so over 95% of his fortune came after 60; Morgan Housel puts it at about 98% after 65 and over 99% after 50 (The Irish Times, 15 Nov 2025). India angle: 60 is the retirement age for central government employees (DoPT, FR 56). Housel's what-if: same skill, but start at 30 and stop at 60, and Buffett would have about $12 million, not $152 billion (The Irish Times). He stepped down as Berkshire CEO at the end of 2025, at 95 (Business Standard, 31 Dec 2025), and as chairman in Sep 2026. Hook = a paradox on frame 0: "OVER 95% OF HIS FORTUNE CAME AFTER AGE 60", then "In India, that's retirement age." Score 3/3: big stage, the thing itself (the world's most famous investor; fan test: the investor every Indian money page quotes, and everyone has a retirement age), news this week (died 1 Dec), and a paradox most viewers don't know. Risk to watch: a foreign subject; it only works if Indian viewers follow Buffett. Measure: views and avg watch vs Dhoni (1,046, 13.7 s) and the 7.2 s average of the 13 advance 3/3 picks.
 - 2026-12-04 (7 PM run): no new rule. The pay-cap reel settled at the floor (165 views, 9.3 s) and the cooking-gas reel is very weak at ~4 h (48 views, 5.8 s), but neither is a clean signal: the pay cap was a foreign player's fee (a weak fan-test pass) and LPG is only 4 h old; the 7 PM slot's 0-for-7 run goes to Sunday's review. Moved off Hormuz and off cricket's auction rules to the biggest film in India, told through money, with a **paradox about something the viewer follows** (HOOK RULE 1): **Ramayana made almost ₹1,900 crore; its makers got about half.** Ramayana opened on 5 Nov 2026 as India's costliest film ever and has made ₹1,881 crore worldwide in 29 days (Sacnilk via The Open Press, 4 Dec 2026); it is only the 4th Indian film past $200 million (Deadline via Screen Rant, 3 Dec 2026). Trade estimates put the makers' cut at roughly 45–50% of the gross after GST and the cinema's and distributor's shares (Gulf News, 2 Dec 2026; Outlook Business via 21DEGREES, 27 Nov 2026). Producer Namit Malhotra put the two-part project at about $500 million, over ₹4,000 crore (Prakhar Gupta podcast, Jul 2025), which Yash said includes release and promotion (Business Today, Aug 2025); Part 1's own cost isn't disclosed; Part 2 moved to Diwali 2028; on 30 Nov Malhotra told DD News "I have not sold the OTT rights to anyone till date" (all via Gulf News). Score 3/3: big stage, the thing itself (India's costliest film; fan test: a mythological epic almost every viewer knows, a mega launch like GTA 6), news this week ($200 million on 2 Dec, Day 29 figures 4 Dec, OTT denial 30 Nov), and a paradox most moviegoers don't know (the box-office number isn't what the makers get; the real test is two years away). Risk to watch: the GTA 6 reel opened on a size stat and stayed at the floor (8.6 s); this one puts the twist ("its makers got about half") on frame 0 and in the first 4 s. Measure: views and avg watch vs PlayStation (613 views, 19.5 s), GTA 6 (205, 8.6 s) and Dhoni.
