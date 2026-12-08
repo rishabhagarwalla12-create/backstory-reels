@@ -1,0 +1,86 @@
+[
+[
+"a1",
+"India's oil just got cheaper. In the middle of a war.",
+1.0,
+0
+],
+[
+"a2",
+"So why is it falling?",
+1.0,
+0.5
+],
+[
+"b1",
+"Near Hormuz, tankers are still being attacked.",
+1.0,
+0
+],
+[
+"b1a",
+"Some have hit mines and caught fire.",
+1.0,
+0
+],
+[
+"b2",
+"Normally, that sends oil soaring.",
+1.0,
+0
+],
+[
+"b3",
+"Instead, it's down nine percent in a month.",
+0.95,
+0
+],
+[
+"b3a",
+"Traders saw the attacks, and shrugged.",
+1.0,
+0
+],
+[
+"c1",
+"That helps your rupee, and cools prices across India.",
+1.0,
+0
+],
+[
+"c2",
+"Your petrol price? Still the same.",
+1.0,
+0.5
+],
+[
+"d1",
+"But here's the twist.",
+1.0,
+0.5
+],
+[
+"d2",
+"The world is set to pump more oil than it uses.",
+1.0,
+0
+],
+[
+"d3",
+"Saudi Arabia just cut its prices for Asian buyers.",
+0.95,
+0
+],
+[
+"d4",
+"Eighty-seven million barrels are sitting on ships, going nowhere.",
+0.93,
+0
+],
+[
+"e1",
+"The war didn't end. The world just has too much oil.",
+0.9,
+0
+]
+]

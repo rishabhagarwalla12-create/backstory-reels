@@ -147,6 +147,12 @@ def caption(canvas, s, alpha=1.0):
     for i, l in enumerate(lines):
         text(canvas, l, W / 2, y0 + 15 + lh * i + lh / 2, 'dms', 42, WHITE, alpha=alpha, weight=600)
 
+def src_line(canvas, s, alpha=1.0, y=1390, size=30, maxw=900):
+    """Grey source line, shrunk (down to 20 px) so it stays inside the safe zone x 80-1000. Added 8 Dec 2026."""
+    if not s or alpha <= 0: return
+    while size > 20 and text_img(s, 'dms', size, GREY, 500).width > maxw: size -= 1
+    text(canvas, s, W / 2, y, 'dms', size, GREY, alpha=alpha, weight=500)
+
 # ---------- shapes ----------
 def envelope(d, cx, cy, w, h, col=GOLD, fill=(24, 20, 12, 255), open_=0.0, lw=7):
     x0, y0, x1, y1 = cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2
