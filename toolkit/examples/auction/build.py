@@ -46,8 +46,6 @@ def s_hook(c, t, cu):
             d.line([(125, 848), (125 + 600 * p, 832)], fill=RED + (255,), width=12)
         overlay(c, strike)
     pop(c, 'WHO DECIDES?', W / 2, 1150, t, cu['a2'], 150, GOLD)
-    if t > cu['a2'] + 0.3:
-        paste(c, logo(150), W / 2, 1320, scale=0.5 + 0.5 * back(prog(t, cu['a2'] + 0.3, 0.4)), alpha=eo(prog(t, cu['a2'] + 0.3)), rot=6 * math.sin(t * 2.5))
 
 def s_funnel(c, t, cu):
     p = prog(t, 0.05, 1.0)

@@ -99,28 +99,18 @@ def overlay(canvas, fn, alpha=1.0):
 def rgba(c, a=255): return tuple(c[:3]) + (int(a),)
 
 # ---------- logo ----------
+# Brand mark "B." (white B + gold full stop), replaced the "?" globe logo on 8 Dec 2026 (owner: "i don't like the question mark").
+ARCHIVO = '/usr/share/fonts/truetype/google-fonts/ofl/archivoblack/ArchivoBlack-Regular.ttf'
+
 @functools.lru_cache(maxsize=8)
-def logo(size=120):
-    q = text_img('?', 'anton', size, GOLD)
-    im = q.copy(); d = ImageDraw.Draw(im)
-    a = np.array(q.getchannel('A')); rows = np.where(a.max(axis=1) > 0)[0]
-    # find the dot: last block of rows separated by a gap
-    gaps = np.where(np.diff(rows) > 1)[0]
-    if len(gaps):
-        top = rows[gaps[-1] + 1]; bot = rows[-1]
-        cols = np.where(a[top:bot + 1].max(axis=0) > 0)[0]; l, r = cols[0], cols[-1]
-        cx, cy = (l + r) / 2, (top + bot) / 2; rad = max(r - l, bot - top) / 2 * 1.25
-        d.ellipse([cx - rad - 2, cy - rad - 2, cx + rad + 2, cy + rad + 2], fill=(0, 0, 0, 0))
-        im2 = Image.new('RGBA', im.size, (0, 0, 0, 0)); im2.alpha_composite(im)
-        # clear dot area, then draw globe
-        arr = np.array(im2); yy, xx = np.ogrid[:arr.shape[0], :arr.shape[1]]
-        mask = (xx - cx) ** 2 + (yy - cy) ** 2 <= (rad + 3) ** 2; arr[mask] = 0; im2 = Image.fromarray(arr)
-        d2 = ImageDraw.Draw(im2); lw = max(2, int(size / 45))
-        d2.ellipse([cx - rad, cy - rad, cx + rad, cy + rad], outline=GOLD + (255,), width=lw)
-        d2.ellipse([cx - rad * .45, cy - rad, cx + rad * .45, cy + rad], outline=GOLD + (255,), width=max(1, lw - 1))
-        d2.line([cx - rad, cy, cx + rad, cy], fill=GOLD + (255,), width=max(1, lw - 1))
-        d2.line([cx, cy - rad, cx, cy + rad], fill=GOLD + (255,), width=max(1, lw - 1))
-        return im2
+def logo(size=120, color=WHITE, dot=GOLD):
+    """The "B." mark; `size` is roughly the old logo's font size, so existing calls keep their scale."""
+    f = ImageFont.truetype(ARCHIVO, int(size * 0.82))
+    l, t, r, b = f.getbbox('B'); gw, gh = r - l, b - t
+    dd = int(round(gh * 0.32)); gap = max(2, int(round(gh * 0.06))); pad = 4
+    im = Image.new('RGBA', (gw + gap + dd + pad * 2, gh + pad * 2), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.text((pad - l, pad - t), 'B', font=f, fill=color + (255,))
+    d.ellipse([pad + gw + gap, pad + gh - dd, pad + gw + gap + dd, pad + gh], fill=dot + (255,))
     return im
 
 # ---------- background ----------
@@ -134,9 +124,10 @@ def base_bg():
     img[..., 0] = 8 + 22 * v + n; img[..., 1] = 8 + 16 * v + n; img[..., 2] = 8 + 7 * v + n
     im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).convert('RGBA')
     # brand header
-    lg = logo(64); im.alpha_composite(lg, (int(W / 2 - 250), 92))
-    t = text_img('THE BACKSTORY DAILY', 'dms', 34, GOLD, 800, spacing=6)
-    im.alpha_composite(t, (int(W / 2 - 250 + lg.width + 14), 92 + (lg.height - t.height) // 2 + 4))
+    lg = logo(64); t = text_img('THE BACKSTORY DAILY', 'dms', 34, GOLD, 800, spacing=6)
+    x0 = int((W - (lg.width + 16 + t.width)) / 2); y0 = 104
+    im.alpha_composite(lg, (x0, y0))
+    im.alpha_composite(t, (x0 + lg.width + 16, y0 + (lg.height - t.height) // 2 + 2))
     return im
 
 def frame_base(gt, total):
