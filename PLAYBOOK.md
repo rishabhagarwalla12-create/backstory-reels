@@ -9,7 +9,7 @@ Owner: Rishabh Agarwalla. Posts twice a day: **1:30 PM IST** and **7:00 PM IST**
 - Informative only: **no opinions, no advice**. Never recommend stocks or say buy/sell; no live stock prices (SEBI finfluencer rules allow education only; historical data only, 3+ months old). Add "Not investment advice." in captions on finance topics.
 - Corruption / crime / allegations: attribute every claim to its source (CBI, CCI, court, regulator) and say "alleged"/"says". Never generalise ("all X are corrupt").
 - Male narrator: Kokoro TTS voice `am_fenrir` (owner's pick, 25 Nov 2026; was am_michael), speed 1.05 (story pace), American English; settings live at the top of `toolkit/vo.py`. Delivery follows STORY VOICE below. Check phonemes for Indian words and fix them (lakh -> lˈɑːk, Paytm -> pˈeɪtˌiːˈɛm, karo -> kəɹˈoʊ, Dubai -> duːbˈaɪ).
-- Look: gold-on-black, brand header "? THE BACKSTORY DAILY" with the globe-dot question-mark logo, thin gold progress bar, burnt-in captions box near the bottom, source line in grey. Anton for headlines, DM Sans for body. Red for warnings, blue for "frozen" etc. End card: logo + @thebackstory.daily.
+- Look: gold-on-black, brand header "? THE BACKSTORY DAILY" with the globe-dot question-mark logo, thin gold progress bar, burnt-in captions box near the bottom, source line in grey. Anton for headlines, DM Sans for body. Red for warnings, blue for "frozen" etc. No logo end card (dropped 8 Dec 2026): the reel ends on the kicker (ENDING RULES); the header brands every frame.
 - Music and SFX are synthesized in code (no licensed audio). Loudness -14 LUFS.
 
 ## HOOK RULES (owner's feedback, mandatory)
@@ -21,6 +21,16 @@ The opening must grab attention in the first 2 seconds:
 5. **Frame 0 already shows the hook text** at full size and opacity (no fade or pop from blank), and the first voice line starts within 0.1 s. Check with `python3 build.py still 0`.
 Example: not "India's government is a giant shopper" but "One percent. That's the bribe a railway engineer allegedly asked for on a ₹40 crore tender."
 
+## ENDING RULES (owner's feedback, 8 Dec 2026, mandatory: "the conclusion or the last part of any video doesn't seem very strong")
+Why it matters: Instagram's head Adam Mosseri names watch time, likes and sends as the top three ranking signals, with sends counting most for reaching non-followers (Social Media Today, 22 Jan 2025; Search Engine Journal, 3 Jul 2024). Ours earn almost none: likes are 0–3.8% of reach (median ~1.6%, breakouts included), 0 shares on 33 of 39 reels, 4 comments in 38 reels. The end is where a viewer decides to like, send, comment or watch again, and ours ended on a recap line plus a 2.4 s logo card that gave people a reason to swipe.
+1. **Payoff, not recap.** Hold back the most surprising fact (the answer to the hook's open loop) for the last ~8 s. Never restate what the reel already said.
+2. **The kicker**: the final line, ≤ 11 words, flips or sharpens the hook with something new: the line people would screenshot or send. Callback + new twist, not a summary ("Warner's out early. Over two hundred more follow on auction day", not "Most of the list joins him"). Write 3 candidates in your notes and use the sharpest; it must be as fact-checked as the rest.
+3. **Deliver it like a punchline**: ~0.5 s of silence before it (the music cuts out: `audio.build(..., drop=start_of_kicker - 0.4)`), speed_mult 0.9, its key words slammed on screen in giant type (Anton 200+, gold), a `boom` SFX on its last word with a short flash.
+4. **Hard cut, no dead tail**: the video ends ~0.7 s after the last word (Timeline `tail=0.3`; the last scene_gap adds the rest). No logo card, no "follow" card.
+5. **Final frame**: the kicker on screen plus one short, specific question in a box (the same question as the caption), e.g. "Would your team bid for Sehwag's son?" + "Tell us in the comments".
+6. **Loop where it fits**: if the kicker can lead straight back into the hook (frame 0 answers it), write it that way, so an autoplay replay feels seamless.
+Template with all of this built in: `toolkit/examples/auction/build.py` (s_end, audio drop, boom).
+
 ## STORY VOICE (owner's feedback, 25 Nov 2026, mandatory)
 The narration should feel like someone telling a story with a bit of curiosity, not reading a news bulletin.
 1. **Write it as a story**: a time or place, a person, a problem, a twist, a payoff. "Nineteen twenty-six. Detroit. One man made a decision that still shapes your week."
@@ -28,6 +38,8 @@ The narration should feel like someone telling a story with a bit of curiosity, 
 3. **Short lines, split at the reveal**: put the set-up and the reveal on separate lines so there is a beat between them.
 4. **Pacing via lines.json** (`[key, text, speed_mult, pause_after_s]`): the FIRST line is never slowed and has no pause before it (most viewers decide in 2–3 s; see PERFORMANCE.md). After the hook, slow reveal lines (speed_mult 0.92–0.95) and add a 0.5–0.7 s pause before a twist and after a question; normal lines need neither. Questions end with "?" so the voice rises.
 5. Listen-check by reading the printed durations: no line should run longer than ~4 s.
+6. **Delivery shape** (owner's feedback, 8 Dec 2026: "do the delivery better"): fast in, slow out. Hook at speed_mult 1.0 with no pause; middle lines 1.0; reveals 0.92–0.95; the kicker 0.9 after the music drops (ENDING RULES). One voice line = one new thing on screen, and numbers appear on screen the moment they're spoken.
+7. **Energy**: every line should end on its strongest word ("...didn't.", "...sixty-six seats."), never on a filler phrase, so each line lands. Cut "basically", "actually", "you see". Read the script aloud in your head as a storyteller would; if a line sounds like a news bulletin, rewrite it.
 
 ## KEEP IT LIGHT (owner's feedback, 22 Nov 2026, mandatory)
 Interesting, appealing and educational, but never more info than people can process in one watch.
@@ -35,7 +47,7 @@ Interesting, appealing and educational, but never more info than people can proc
 2. **Max 3 numbers** in the whole reel, rounded and simple. The hook number counts.
 3. **~10–12 short voice lines (~85–100 words, voice total ≈ 34–44 s including story pauses)**, one visual per line, with breathing room (Timeline gap=0.3, scene_gap=0.45).
 4. Cut facts that aren't needed for the core idea, however interesting; extras can go in the caption.
-5. End on a punchline that calls back to the hook.
+5. End on a kicker that calls back to the hook with something new (ENDING RULES).
 
 ## COVER RULES (owner's feedback, 25 Nov 2026, mandatory)
 The profile grid must show what every reel is about. A bare number ("+12%", "10 DAYS") or a dark first frame is not enough.
@@ -49,11 +61,21 @@ The profile grid must show what every reel is about. A bare number ("+12%", "10 
 
 ## YOU'RE IN CHARGE (owner's instruction, 25 Nov 2026)
 The owner wants this page run by you, not by him. Think about what would make the page better and decide; don't ask him to choose.
-1. **Every run, start with the numbers**: pull Instagram insights (views, reach, ig_reels_avg_watch_time, reels_skip_rate, saved, shares) for the last ~20 reels and update the table in PERFORMANCE.md. Skip rate (share of views that swipe away in the first 3 s) is the hook's scorecard.
+1. **Every run, start with the numbers**: pull Instagram insights (views, reach, ig_reels_avg_watch_time, reels_skip_rate, saved, shares, likes) for the last ~20 reels, and YouTube Shorts views (Zapier `youtube_make_api_get_request` GET `https://www.googleapis.com/youtube/v3/videos` with querystring {id: comma-separated video ids, part: statistics}; ids from the forMine search with maxResults 50), and update the table in PERFORMANCE.md. Skip rate (share of views that swipe away in the first 3 s) is the hook's scorecard.
 2. **Act on them**: if the data shows something (a topic type, hook style, length or slot that clearly wins or loses), change the rule in this playbook, log it in PERFORMANCE.md's Decisions log with the reason, and apply it in this run's reel. Small, measurable changes; one at a time where possible. **Rules change on Sundays** (6 Dec 2026 weekly review): mid-week runs update the numbers and log what they see, but add or change a rule only when a pattern holds across at least 5 reels, including reels picked after the pattern was first noticed. Reason: eight rules were added in ten days from 1–3 reels each, and advance picks still went 2 for 15.
 3. **Sunday 1:30 PM run = weekly review**: compare the week, keep what worked, drop what didn't, end or extend running tests, and decide on slots.
 4. **Tell, don't ask**: in the run's final message, add one line on what you changed and why (if anything). Only check with the owner before spending money, changing the brand look or name, or anything that could get the account flagged.
 5. Hard rules never change: fact rules, SEBI/finfluencer limits, attribution for allegations.
+6. **Never ask, do** (owner's instruction, 8 Dec 2026: "Did I not tell you to manage the entire thing on your own… Use your own brain, initiate things"). Don't end a message to the owner with "should I…?" or "should future runs…?". If something would make the page better and is inside these rules, do it, add it to this playbook so every run keeps doing it, log it in PERFORMANCE.md, and tell him in one line. The only things to check first are the ones in point 4.
+7. **Every run also runs the ENGAGEMENT routine** below, and looks for one more thing to improve (a weak spot in the numbers, a format that's working elsewhere, a fix to the toolkit), then does it.
+
+## ENGAGEMENT (owner's instruction, 8 Dec 2026: "reply to things with more research on your part"; every run)
+1. **Reply to every comment.** Read the comments on the last ~15 reels (`instagram_get_ig_media_comments` with fields `id,text,timestamp,replies{id,text}`; YouTube: Zapier `_zap_raw_request` / `youtube_make_api_get_request` GET `https://www.googleapis.com/youtube/v3/commentThreads` with querystring {allThreadsRelatedToChannelId: UCQ8tHjwM133GPuD6A8gu6hA, part: "snippet,replies", maxResults: 50, order: time}). Reply (`instagram_post_ig_comment_replies`, ≤ 300 characters) to each one we haven't answered:
+   - a question or pushback: look it up that day and answer with the fact and where it's from; agree with what's right in it, correct what isn't, politely, never argue;
+   - a reaction ("Dam", "😮"): one short friendly line that adds a new fact or asks something back, so the thread keeps going;
+   - spam, abuse or bait: leave it. No opinions, no advice, no buy/sell, same fact rules as the reels.
+2. **Track what the algorithm rewards**: the table now has Likes and YT views. Watch likes per reach and shares per reach alongside skip rate and watch time; a reel that holds people but gets no likes or sends has an ending problem.
+3. Log in the run's PERFORMANCE note how many comments were answered.
 
 ## TOPIC SCORE (simplified at the 6 Dec 2026 weekly review)
 The old score (big stage + fan test + banking-product + size-stat + new-cost sub-rules) went 2 breakouts from 15 advance picks, no better than the page average (6 of 34), because each sub-rule was fitted to the last few reels. This version keeps only what holds across all 34 reels. Score the candidate 0–3, one point each, and **pick only 3/3**:
@@ -92,7 +114,7 @@ Sources: <sources with month/year>. <"Not investment advice." for finance>
 #tag1 #tag2 #tag3 #tag4 #TheBackstoryDaily
 ```
 4–5 relevant, popular hashtags; always end with #TheBackstoryDaily (with the #).
-YouTube title: hook-led, under 100 chars, ending with #Shorts. YouTube description = the caption.
+YouTube title: hook-led, under 100 chars, ending with #Shorts. YouTube description = the caption. If the story has a famous name, lead the YouTube title with it: YouTube's three best Shorts are all famous-person money stories (Kohli 821 views, Dhoni 736, Buffett 516; every other Short ≤ 78), even though Kohli and Buffett flopped on Instagram.
 
 ## How to build a reel (toolkit in /toolkit)
 ```
@@ -101,7 +123,7 @@ pip install --break-system-packages -q kokoro-onnx soundfile
 cd /home/claude/tts && for f in kokoro-v1.0.onnx voices-v1.0.bin; do curl -sSL -o $f https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f; done
 ```
 1. Write `/home/claude/tts/<slug>.json` (list of [key, line] or [key, line, speed_mult, pause_after_s]) and optional `<slug>_fix.json` (phoneme fixes). Run `python3 vo.py <slug>.json /home/claude/<slug>/vo` and check TOTAL ≈ 34–44 s (trim lines if longer; see KEEP IT LIGHT and STORY VOICE).
-2. Copy `toolkit/examples/tenders/build.py` to `/home/claude/<slug>/build.py`, change paths, SCENES and scene functions. Helpers in `lib/reel.py`: pop, rise, stamp, text, paste, overlay, envelope, check, cross, logo, caption, Timeline, render_scene. `lib/audio.py` builds music+SFX+voice mix.
+2. Copy `toolkit/examples/auction/build.py` (the current template: frame-0 hook, `lead=0.05`, ENDING RULES kicker, music drop and `boom`, `tail=0.3`) to `/home/claude/<slug>/build.py`, change paths, SCENES and scene functions. (`examples/tenders` is the old style; don't copy its end card.) Helpers in `lib/reel.py`: pop, rise, stamp, text, paste, overlay, envelope, check, cross, logo, caption, Timeline, render_scene. `lib/audio.py` builds music+SFX+voice mix.
 3. `python3 build.py info` (total ≤ 60 s), `python3 build.py still <t> ...` and LOOK at the frames (overlaps, text off-screen, safe zone x 80–1000, y 230–1420), fix, then `python3 build.py audio` and `python3 build.py scene`.
 4. Join + mux:
 ```

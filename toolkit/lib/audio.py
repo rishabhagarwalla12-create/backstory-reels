@@ -69,13 +69,21 @@ def sfx(kind):
     elif kind == 'stamp':
         n = int(0.4 * SR); t = np.arange(n) / SR
         x = _lp(rng.normal(0, 1, n), 0.35) * np.exp(-t * 22) * 0.5 + np.sin(2 * np.pi * 80 * t) * np.exp(-t * 18) * 0.45
+    elif kind == 'boom':
+        # deep final hit for the kicker's last word (ENDING RULES)
+        n = int(1.4 * SR); t = np.arange(n) / SR
+        x = np.sin(2 * np.pi * (36 + 80 * np.exp(-t * 18)) * t) * np.exp(-t * 3.2) * 0.75
+        x += _lp(rng.normal(0, 1, n), 0.3) * np.exp(-t * 16) * 0.3
     elif kind == 'rise':
         n = int(1.2 * SR); t = np.arange(n) / SR
         x = (_lp(rng.normal(0, 1, n), 0.18) * (t / t[-1]) ** 2 * 0.25 + np.sin(2 * np.pi * (200 + 600 * t / t[-1]) * t) * (t / t[-1]) ** 3 * 0.05)
     return np.stack([x, x], 1)
 
-def build(total, voice, events, out_full, out_voice, seed=1):
-    """voice: list of (start_sec, wav_path); events: list of (start_sec, kind)."""
+def build(total, voice, events, out_full, out_voice, seed=1, drop=None, swell=4.0):
+    """voice: list of (start_sec, wav_path); events: list of (start_sec, kind).
+    drop: time (s) where the music cuts to silence for the kicker (ENDING RULES): set it ~0.5 s before
+    the final line starts. The music swells over the `swell` seconds before the drop, then stays silent
+    to the end, so the kicker lands on silence + a 'boom' event on its last word."""
     n = int(total * SR); v = np.zeros((n, 2))
     for st, p in voice:
         s, sr = sf.read(p)
@@ -92,7 +100,13 @@ def build(total, voice, events, out_full, out_voice, seed=1):
     env = np.abs(v[:, 0]); win = int(0.25 * SR)
     sm = np.convolve(env, np.ones(win) / win, mode='same')
     duck = 1 - 0.6 * np.clip(sm / (sm.max() * 0.15 + 1e-9), 0, 1)
-    full = v + fx + m * duck[:, None] * 1.1
+    g = np.ones(n)
+    if drop is not None:
+        d0 = int(drop * SR); f = int(0.12 * SR); s0 = max(0, d0 - int(swell * SR))
+        if d0 > s0: g[s0:d0] = np.linspace(1.0, 1.6, d0 - s0)
+        g[d0:] = 0.0
+        if d0 - f > 0: g[d0 - f:d0] *= np.linspace(1, 0, f)
+    full = v + fx + m * (duck * g)[:, None] * 1.1
     vo = v + fx
     for arr, p in ((full, out_full), (vo, out_voice)):
         pk = np.abs(arr).max(); arr = arr / pk * 0.89 if pk > 0.89 else arr
