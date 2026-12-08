@@ -85,7 +85,7 @@ The old score (big stage + fan test + banking-product + size-stat + new-cost sub
 If no 3/3 topic exists, look harder (a launch/result day, a court or regulator decision this week, a big price move in something people hold) before settling. Foreign or history topics need an Indian stake in the first line. Skip anniversaries unless something new happened. Judge each pick by its skip rate (≤ 52%) as well as views.
 
 ## Topics and initiative
-- Pick topics yourself and post; **never ask the owner** to choose or approve. The owner's own ideas in TOPICS.md go first.
+- Pick topics yourself and post; **never ask the owner** to choose or approve. The owner's own ideas in TOPICS.md go first, then the candidates the daily strategy session (7:32 PM IST, logged in STRATEGY.md) puts in the queue; still re-check each one's date and TOPIC SCORE on the day.
 - Prefer topics with one surprising, relatable idea (everyday money, how things around you work). You may reorder or replace queue topics if a better one exists; note it in TOPICS.md.
 - The owner allows account-benefiting actions without asking (e.g. replying to genuine comments on our reels, fixing a caption typo). No spammy growth tactics (mass follow/like/DM, buying engagement) and nothing that risks the account getting flagged.
 
