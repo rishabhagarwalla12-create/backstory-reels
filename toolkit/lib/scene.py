@@ -175,7 +175,7 @@ def road(width=1500, height=700):
 
 @functools.lru_cache(maxsize=16)
 def street_world(labels=('KIRANA STORE', 'SWEETS', 'DAIRY', 'BANSAL CLOTH', 'DHABA'), width=1500, seed=1,
-                 clouds=True):
+                 clouds=True, backdrop='city'):
     """Full-bleed street scene, `width` wide (wider than 1080 so the camera can pan). Cached."""
     c = sky(width, H).copy()
     if clouds:
@@ -183,7 +183,8 @@ def street_world(labels=('KIRANA STORE', 'SWEETS', 'DAIRY', 'BANSAL CLOTH', 'DHA
         for i in range(max(3, width // 360)):
             cw = int(r.integers(200, 320)); cx = int(width * (i + 0.3 + 0.4 * r.random()) / max(3, width // 360))
             c.alpha_composite(cloud(cw, i + seed), (cx - cw // 2, int(r.integers(270, 470))))
-    bb = buildings_back(width, 420, seed + 2); c.alpha_composite(bb, (0, GROUND - SHOP_H - 380))
+    if backdrop == 'hills': c.alpha_composite(hills(width, 520, seed + 2), (0, GROUND - SHOP_H - 470))
+    else: c.alpha_composite(buildings_back(width, 420, seed + 2), (0, GROUND - SHOP_H - 380))
     x = -30; i = 0
     while x < width:
         sw = 300
@@ -414,13 +415,13 @@ def _bars(values, labels, p, w, cols, unit):
     return pn.img()
 
 
-def clipboard(title, lines, p=1.0, w=560, title_col=(46, 124, 84)):
+def clipboard(title, lines, p=1.0, w=560, title_col=(46, 124, 84), ts=1.0):
     """Clipboard 'report': title, then lines that appear one by one as p goes 0->1."""
-    return _clip(title, tuple(lines), round(clamp(p), 2), w, title_col)
+    return _clip(title, tuple(lines), round(clamp(p), 2), w, title_col, ts)
 
 
 @functools.lru_cache(maxsize=512)
-def _clip(title, lines, p, w, title_col):
+def _clip(title, lines, p, w, title_col, ts=1.0):
     h = int(w * 1.05); pn = Pen(w, h)
     pn.rect([3, 30, w - 3, h - 3], (140, 98, 60), lw=4, r=14)
     pn.rect([30, 56, w - 30, h - 30], (252, 250, 244), lw=3, r=4)
@@ -429,9 +430,11 @@ def _clip(title, lines, p, w, title_col):
     pn.line([(56, 132), (w - 56, 132)], (180, 176, 168), 2)
     shown = int(len(lines) * p + 0.999) if p > 0 else 0
     for i, l in enumerate(lines[:shown]):
-        y = 176 + i * (w * 0.1)
+        y = 150 + w * 0.06 * ts + i * (w * 0.1 * ts)
         pn.ell([58, y - 9, 76, y + 9], title_col, ol=None)
-        im = ptext(l, int(w * 0.042) * S, INK); pn.im.alpha_composite(im, (int(92 * S), int(y * S - im.height / 2)))
+        fs = int(w * 0.042 * ts)
+        while fs > 12 and pfont(fs * S).getlength(l) / S > w - 130: fs -= 1
+        im = ptext(l, fs * S, INK); pn.im.alpha_composite(im, (int(92 * S), int(y * S - im.height / 2)))
     return pn.img()
 
 
@@ -465,10 +468,10 @@ def coin_face(size=64):
     return p.img()
 
 
-def coin_flow(c, pts, t, n=6, speed=0.45, size=56):
+def coin_flow(c, pts, t, n=6, speed=0.45, size=56, img=None):
     """Coins moving along polyline `pts` (list of (x, y)) on a loop; use for money flowing between people."""
     seg = [math.dist(a, b) for a, b in zip(pts[:-1], pts[1:])]; L = sum(seg) or 1
-    im = coin_face(size)
+    im = img if img is not None else coin_face(size)
     for k in range(n):
         u = ((t * speed + k / n) % 1.0) * L; acc = 0
         for (a, b), sl in zip(zip(pts[:-1], pts[1:]), seg):
@@ -525,3 +528,91 @@ def src_pill(c, s, alpha=1.0, y=1405, size=28):
     box = Image.new('RGBA', (t.width + 36, t.height + 12), (0, 0, 0, 0))
     ImageDraw.Draw(box).rounded_rectangle([0, 0, box.width - 1, box.height - 1], radius=box.height // 2, fill=(14, 13, 12, 170))
     box.alpha_composite(t, (18, 6)); paste(c, box, W / 2, y, alpha=alpha)
+
+
+# ---------------------------------------------------------------- more props (9 Dec 2026, pyramid-scheme reel)
+@functools.lru_cache(maxsize=8)
+def hills(width=1500, height=520, seed=2):
+    """Himalayan-style backdrop: two ridges of mountains with snow caps and pine trees."""
+    r = _rng(seed); p = Pen(width, height)
+    for layer, (col, base, amp, snow) in enumerate([((176, 192, 206), 0.62, 0.55, True), ((128, 160, 132), 0.86, 0.36, False)]):
+        pts = [(-10, height)]; x = -10
+        while x < width + 200:
+            pk = int(r.integers(220, 380)); hgt = height * (base - amp * (0.55 + 0.45 * r.random()))
+            pts += [(x + pk / 2, hgt), (x + pk, height * base)]; x += pk
+        pts += [(width + 10, height)]
+        p.poly(pts, col, ol=(110, 120, 128) if layer == 0 else (80, 104, 84), lw=3)
+        if snow:
+            for i in range(1, len(pts) - 2, 2):
+                (px, py) = pts[i]; dy = 46
+                p.poly([(px, py), (px + dy * 0.8, py + dy), (px + dy * 0.3, py + dy * 0.8), (px, py + dy * 1.1), (px - dy * 0.35, py + dy * 0.8), (px - dy * 0.8, py + dy)], (250, 250, 252), ol=None)
+    for _ in range(width // 40):  # pines along the lower ridge
+        tx = r.uniform(0, width); ty = height * r.uniform(0.82, 0.98); th = r.uniform(40, 70)
+        p.poly([(tx, ty - th), (tx + th * 0.32, ty), (tx - th * 0.32, ty)], (62, 110, 74), ol=(40, 70, 48), lw=2)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=16)
+def phone(w=420, lines=(), shown=99, crack_p=0.0):
+    """Generic smartphone with a chat screen; `lines` appear as incoming bubbles (first `shown`)."""
+    h = int(w * 1.95); p = Pen(w, h)
+    p.rect([4, 4, w - 4, h - 4], (34, 34, 40), lw=5, r=int(w * 0.12))
+    p.rect([w * 0.06, h * 0.05, w * 0.94, h * 0.95], (236, 229, 216), ol=None, r=int(w * 0.07))
+    p.rect([w * 0.06, h * 0.05, w * 0.94, h * 0.14], (46, 124, 84), ol=None, r=int(w * 0.07))
+    p.rect([w * 0.06, h * 0.10, w * 0.94, h * 0.14], (46, 124, 84), ol=None)
+    p.ell([w * 0.12, h * 0.065, w * 0.22, h * 0.115], (220, 220, 214), ol=None)
+    p.text('Friend', w * 0.40, h * 0.09, int(w * 0.07), (255, 255, 255))
+    y = h * 0.19
+    for i, l in enumerate(lines[:shown]):
+        f = pfont(int(w * 0.088) * S); tw = f.getlength(l) / S; bw = min(w * 0.82, tw + w * 0.1); bh = w * 0.17
+        p.rect([w * 0.10, y, w * 0.10 + bw, y + bh], (255, 255, 255), ol=(200, 196, 188), lw=2, r=int(w * 0.04))
+        p.text(l, w * 0.10 + bw / 2, y + bh / 2, int(w * 0.088), INK); y += bh + w * 0.06
+    if crack_p > 0:
+        r = _rng(4); cx, cy = w * 0.62, h * 0.42; d = p.d
+        for a in range(0, 360, 51):
+            L = w * (0.25 + 0.35 * r.random()) * crack_p; pts = [(cx * S, cy * S)]; ang = math.radians(a + r.uniform(-15, 15))
+            for k in range(1, 5):
+                pts.append(((cx + math.cos(ang) * L * k / 4 + r.uniform(-8, 8)) * S, (cy + math.sin(ang) * L * k / 4 + r.uniform(-8, 8)) * S))
+            d.line(pts, fill=(60, 60, 66, 255), width=3 * S, joint='curve')
+    return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def airplane(w=300, col=(240, 240, 244)):
+    h = int(w * 0.42); p = Pen(w, h)
+    p.poly([(w * 0.42, h * 0.48), (w * 0.62, h * 0.05), (w * 0.72, h * 0.05), (w * 0.62, h * 0.5)], (200, 206, 214), lw=3)
+    p.rect([w * 0.04, h * 0.42, w * 0.96, h * 0.66], col, lw=3, r=int(h * 0.12))
+    p.poly([(w * 0.04, h * 0.5), (w * 0.0, h * 0.18), (w * 0.12, h * 0.18), (w * 0.2, h * 0.44)], (200, 206, 214), lw=3)
+    p.poly([(w * 0.42, h * 0.6), (w * 0.60, h * 0.98), (w * 0.70, h * 0.98), (w * 0.62, h * 0.6)], (200, 206, 214), lw=3)
+    for k in range(6): p.ell([w * (0.3 + k * 0.08), h * 0.48, w * (0.33 + k * 0.08), h * 0.56], (120, 160, 190), ol=None)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=16)
+def token(label='KRO', size=180, col=(120, 110, 200)):
+    """A generic crypto token: coin with a short text label (no real logo)."""
+    p = Pen(size, size); p.ell([3, 3, size - 3, size - 3], col, lw=4)
+    p.ell([size * 0.12, size * 0.12, size * 0.88, size * 0.88], None, (255, 255, 255, 140), 3)
+    p.text(label, size / 2, size / 2, int(size * 0.24), (255, 255, 255))
+    return p.img()
+
+
+@functools.lru_cache(maxsize=64)
+def banner(lines, size=120, gold_words=(), w=960):
+    """Dark rounded banner with big Anton lines (hook frame 0 and kicker on light scenes).
+    `lines` is a tuple of strings; words listed in gold_words are drawn gold."""
+    ims = []
+    for l in lines:
+        parts = l.split(' '); pieces = [text_img(wd, 'anton', size, GOLD if wd.strip('.,?!').upper() in gold_words else WHITE) for wd in parts]
+        sp = int(size * 0.22); lw_ = sum(i.width for i in pieces) + sp * (len(pieces) - 1)
+        row = Image.new('RGBA', (lw_, max(i.height for i in pieces)), (0, 0, 0, 0)); x = 0
+        for i in pieces: row.alpha_composite(i, (x, 0)); x += i.width + sp
+        ims.append(row)
+    lh = int(size * 1.18); bw = min(w, max(i.width for i in ims) + 90); bh = lh * len(ims) + 70
+    im = Image.new('RGBA', (bw, bh), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([0, 0, bw - 1, bh - 1], radius=34, fill=(20, 22, 32, 236), outline=GOLD + (255,), width=5)
+    for k, row in enumerate(ims):
+        sc = min(1.0, (bw - 70) / row.width)
+        if sc < 1: row = row.resize((int(row.width * sc), int(row.height * sc)), Image.LANCZOS)
+        im.alpha_composite(row, (int((bw - row.width) / 2), int(35 + lh * k + (lh - row.height) / 2)))
+    return im
