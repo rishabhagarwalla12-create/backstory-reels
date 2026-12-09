@@ -3,7 +3,7 @@
 Written by the daily growth strategy session (7:32 PM IST, set up 8 Dec 2026 at the owner's request). Newest entry first. Each entry: numbers seen, what's working and why, decisions, actions taken, the running experiment, items for Sunday's review, what to check tomorrow.
 
 ## Running experiment
-**"Follow promise" caption line, 9–20 Dec 2026** (PLAYBOOK → Experiments). Every caption names the next story instead of the generic follow line; every run logs `followers_count`. Baseline 12 followers (8 Dec, 7:35 PM). Success = 30+ by Sun 20 Dec. Check at the 13 Dec review; end or keep on 20 Dec.
+**"Follow promise" caption line, 9–20 Dec 2026** (PLAYBOOK → Experiments). Every caption names the next story instead of the generic follow line; every run logs `followers_count`. Baseline 12 followers (8 Dec, 7:35 PM). Success = 30+ by Sun 20 Dec. Check at the 13 Dec review; end or keep on 20 Dec. Status: 9 Dec 7:35 PM, 14 followers (day 2).
 
 ## Items for Sunday's review (13 Dec)
 - Why the rupee/AI reel (46% skip, 13 s hold) got no second wave (PERFORMANCE.md, 8 Dec note). Same for the auction reel (42.7%, 14.7 s, 185 views).
@@ -12,6 +12,21 @@ Written by the daily growth strategy session (7:32 PM IST, set up 8 Dec 2026 at 
 - **Followers as a scorecard.** 12 followers from ~11,500 views. Propose: log followers every run permanently and judge the week by followers gained as well as breakouts (decide with the first week of the experiment's numbers).
 - **Topic supply.** The five proven subjects ran out of fresh events for Wed 9 Dec (see today's entry). Two reels a day on five subjects means repeats; decide whether to (a) post the second slot only when a 3/3 topic exists, (b) let a 2/3 pick on a proven subject beat a 3/3 on a new one, or (c) add a sixth subject with evidence.
 - Instagram API budget: 30 calls/day (see owner items). If the owner doesn't upgrade, consider dropping the strategy session's insight pull to every other day.
+- **YouTube and the long format.** The first 90+ s Short (pyramid, 1:34) has 11 YouTube views at ~11.5 h, flat since ~4.5 h; non-name 35–50 s Shorts usually reach 40–80 in a day. Checked: processed, public, no copyright claim (`licensedContent` false; YouTube blocks >1-minute Shorts only when they carry a claim, and our audio is synthesized). If 2008 (1:32, famous-name title) also stalls by Sunday, propose a ≤ 60 s cut of each reel for YouTube (same story, trimmed), keeping the full version on Instagram.
+- **Viral scan method.** Two sessions in a row skipped the "what's working in India this week" scan because web search doesn't index reels. Proposal: read the reference account's (@kamai_kitni) and 2–3 Indian explainer pages' recent reels via the Instagram API's business discovery (likes, comments, captions, lengths), if the connector supports it; otherwise keep the owner's reference reel as the bar.
+
+## 2026-12-09 (Wed), strategy session (7:33–7:55 PM)
+**Numbers** (Instagram, ~7:35 PM): pyramid (1:30 PM, 93 s) at ~11.5 h: 130 views / 114 reach, 11.3 s hold, 53.5% skip, 1 like, 0 shares/saves; **flat since ~4.5 h (129 → 130), no second wave**. 2008 (7 PM) at ~35 min: 17 views / 3 reach, too early. Oil glut settled 123 / 103, 7.4 s, skip drifted up to 60.2%. Auction 187, rupee/AI 150, BGMI 130: all flat. **Followers 14** (12 at baseline, 14 at 5:58 PM, no change since). YouTube: pyramid 11, 2008 5 (~35 min), oil glut 83, auction 515, Kohli 835, Dhoni 736, Buffett 519. Comments: none new on the last 16 Instagram reels (silver's 2 answered on 8 Dec), 0 YouTube threads; 0 replies. API: 3 Instagram calls this session.
+
+**What I think is happening**: every reel since 4 Dec has stopped at the test audience (~100–150 reach) whatever its hook did; the last breakout was Dhoni (3 Dec). The long format holds longer in seconds (11.3 s vs ~7 s median), but holding isn't earning the second push: no sends, no saves, almost no likes. The next real signal is whether a long reel on a proven subject (gold tomorrow) gets past the floor, since both long reels so far were concept stories outside the five.
+
+**Decisions and actions**
+1. **Queue refilled** (TOPICS.md): Thu 1:30 PM stays the Fed→gold item (conditional on gold moving); new 3/3 **"India's gold is coming home; in 1991 India had to fly it out"** (RBI moved 60 t home in Apr–Sep 2026, 84% now in India; the 1991 gold pledge), slotted Thu 1:30 PM if the Fed item fails, else Fri 1:30 PM; BGMI Air kept conditional for Thu 7 PM with a high bar; new 16 Dec 1:30 PM candidate: the winner's curse through Rishabh Pant (₹27 crore record, traded two years later). OYO's IPO (opens 11 Dec) scored 2/3 and went to the watch list. Each new item carries a ready follow-promise line for the experiment.
+2. **Experiment**: "Follow promise" day 2, keep running (14 followers vs 12; the 2008 caption promised the gold story, the pyramid caption used the fallback line). No other experiment started (one at a time).
+3. **YouTube check**: the long Shorts aren't blocked (see Sunday item); nothing to fix today.
+4. Viral scan not done (no way to see reels through web search); method proposed for Sunday.
+
+**Check tomorrow**: the Fed's decision (~00:30 IST) and Indian gold's move by 11 AM (decides Thu 1:30 PM); 2008 and pyramid at ~24 h on both platforms (does a long Short ever pick up on YouTube?); followers vs 14.
 
 ## 2026-12-09 (Wed), owner's changes (live, after the 8 Dec session)
 - **Length**: reels go from 35–50 s to **90–150 s (max 170 s)**. Instagram allows 20 minutes now, but reels over 3 minutes aren't recommended to non-followers (Buffer, Nov 2026). PLAYBOOK: "What a reel is", DEPTH AND PACE (replaces KEEP IT LIGHT).
