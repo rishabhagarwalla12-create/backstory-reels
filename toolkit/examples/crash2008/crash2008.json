@@ -1,0 +1,182 @@
+[
+[
+"a1",
+"India's stock market lost about sixty percent in 2008.",
+1.0,
+0
+],
+[
+"a2",
+"Over houses in America.",
+1.0,
+0
+],
+[
+"a3",
+"So how does a home loan in America reach your money?",
+1.0,
+0.5
+],
+[
+"b1",
+"Tonight, America's central bank decides its interest rate.",
+1.0,
+0
+],
+[
+"b2",
+"That rate is the lever that set off 2008's chain.",
+0.95,
+0.3
+],
+[
+"c1",
+"Rewind to 2003. Loans in America are cheap.",
+1.0,
+0
+],
+[
+"c2",
+"The Fed's rate is around one percent.",
+1.0,
+0
+],
+[
+"c3",
+"So banks lend to almost anyone who wants a house.",
+1.0,
+0
+],
+[
+"c4",
+"Even families who can barely afford the payments.",
+0.95,
+0
+],
+[
+"c5",
+"Picture one of them. A family buys a home with a loan.",
+1.0,
+0
+],
+[
+"c6",
+"Low payments at first. Then the rate resets higher.",
+1.0,
+0.5
+],
+[
+"d1",
+"But here's the twist. Their bank doesn't keep the loan.",
+1.0,
+0
+],
+[
+"d2",
+"It bundles thousands of loans like it together.",
+1.0,
+0
+],
+[
+"d3",
+"And sells the bundles to investors around the world.",
+0.95,
+0
+],
+[
+"d4",
+"Banks like Lehman Brothers piled them up.",
+1.0,
+0
+],
+[
+"d5",
+"Rated safe. Paying good interest. Everyone wanted them.",
+0.95,
+0.5
+],
+[
+"e1",
+"Then the lever moved.",
+0.95,
+0.3
+],
+[
+"e2",
+"Step by step, the Fed raised its rate above five percent.",
+1.0,
+0
+],
+[
+"e3",
+"The family's payment jumps. They stop paying.",
+0.95,
+0
+],
+[
+"e4",
+"Millions do the same. House prices fall.",
+1.0,
+0
+],
+[
+"e5",
+"And those safe bundles? Nobody wants them.",
+0.95,
+0
+],
+[
+"e6",
+"September fifteenth, 2008. Lehman Brothers goes bankrupt.",
+0.93,
+0
+],
+[
+"e7",
+"The biggest bankruptcy in American history.",
+0.95,
+0.4
+],
+[
+"f1",
+"So why did India fall?",
+1.0,
+0.5
+],
+[
+"f2",
+"Foreign investors panicked, and sold Indian shares.",
+1.0,
+0
+],
+[
+"f3",
+"Then they swapped their rupees for dollars, and left.",
+1.0,
+0
+],
+[
+"f4",
+"The Sensex fell from over twenty-one thousand to under eight thousand.",
+0.95,
+0
+],
+[
+"f5",
+"The rupee slid from thirty-nine to over fifty a dollar.",
+0.95,
+0
+],
+[
+"f6",
+"Families here had never seen those loans.",
+1.0,
+0
+],
+[
+"g1",
+"The loans were American. The crash was everyone's.",
+0.9,
+0
+]
+]

@@ -616,3 +616,80 @@ def banner(lines, size=120, gold_words=(), w=960):
         if sc < 1: row = row.resize((int(row.width * sc), int(row.height * sc)), Image.LANCZOS)
         im.alpha_composite(row, (int((bw - row.width) / 2), int(35 + lh * k + (lh - row.height) / 2)))
     return im
+
+
+# ---------------------------------------------------------------- more props (9 Dec 2026, 2008 crash reel)
+def line_chart(vals, p=1.0, w=640, col=(196, 62, 52), title='', tags=()):
+    """White card with a line that draws itself left to right (p 0->1). `tags` = ((index, text), ...) labels at points."""
+    return _line_chart(tuple(vals), round(clamp(p), 2), w, col, title, tuple(tags))
+
+
+@functools.lru_cache(maxsize=256)
+def _line_chart(vals, p, w, col, title, tags):
+    h = int(w * 0.62); pn = Pen(w, h)
+    pn.rect([3, 3, w - 3, h - 3], (252, 250, 246), lw=4, r=12)
+    if title: pn.text(title, w / 2, h * 0.11, int(h * 0.075), INK)
+    x0, x1, y0, y1 = w * 0.08, w * 0.92, h * (0.24 if title else 0.12), h * 0.86
+    for k in range(4): pn.line([(x0, y0 + (y1 - y0) * k / 3), (x1, y0 + (y1 - y0) * k / 3)], (226, 222, 214), 2)
+    vmin, vmax = min(vals), max(vals); n = len(vals)
+    pts = [(x0 + (x1 - x0) * i / (n - 1), y1 - (y1 - y0) * (v - vmin) / ((vmax - vmin) or 1)) for i, v in enumerate(vals)]
+    m = p * (n - 1); k = int(m); f = m - k
+    shown = pts[:k + 1] + ([(pts[k][0] + (pts[k + 1][0] - pts[k][0]) * f, pts[k][1] + (pts[k + 1][1] - pts[k][1]) * f)] if k < n - 1 else [])
+    if len(shown) > 1: pn.line(shown, col, 9)
+    if shown: ex, ey = shown[-1]; pn.ell([ex - 11, ey - 11, ex + 11, ey + 11], col, lw=3)
+    for i, s in tags:
+        if i <= m + 0.01:
+            tx, ty = pts[i]; pn.text(s, min(max(tx, w * 0.2), w * 0.8), ty + (-h * 0.07 if ty > h * 0.5 else h * 0.08), int(h * 0.075), INK)
+    return pn.img()
+
+
+def lever(angle=-30, w=300, label='RATE', glow=0.0):
+    """A big control lever on a base; angle in degrees from upright (negative = left/low, positive = right/high)."""
+    return _lever(int(angle), w, label, round(clamp(glow), 2))
+
+
+@functools.lru_cache(maxsize=256)
+def _lever(angle, w, label, glow):
+    h = int(w * 1.15); pn = Pen(w, h); cx, by = w / 2, h * 0.78
+    if glow > 0: pn.ell([cx - w * 0.45, by - w * 0.85, cx + w * 0.45, by + w * 0.05], (255, 214, 90, int(110 * glow)), ol=None)
+    a = math.radians(angle); L = h * 0.44
+    tx, ty = cx + math.sin(a) * L, by - math.cos(a) * L
+    pn.line([(cx, by), (tx, ty)], (90, 92, 104), 18); pn.line([(cx, by), (tx, ty)], (150, 154, 168), 10)
+    pn.ell([tx - w * 0.09, ty - w * 0.09, tx + w * 0.09, ty + w * 0.09], RED, lw=4)
+    pn.rect([w * 0.12, by - h * 0.04, w * 0.88, h * 0.96], (70, 74, 90), lw=4, r=14)
+    pn.text(label, cx, h * 0.88, int(h * 0.08), (255, 255, 255))
+    return pn.img()
+
+
+@functools.lru_cache(maxsize=8)
+def loan_doc(w=150, title='LOAN', col=(250, 248, 240)):
+    """A sheet of paper: a home-loan agreement."""
+    h = int(w * 1.3); pn = Pen(w, h)
+    pn.poly([(3, 3), (w * 0.74, 3), (w - 3, h * 0.2), (w - 3, h - 3), (3, h - 3)], col, lw=3)
+    pn.poly([(w * 0.74, 3), (w * 0.74, h * 0.2), (w - 3, h * 0.2)], (220, 216, 204), lw=3)
+    pn.text(title, w * 0.45, h * 0.16, int(w * 0.15), INK)
+    for k in range(5): pn.line([(w * 0.14, h * (0.34 + k * 0.11)), (w * 0.86, h * (0.34 + k * 0.11))], (176, 170, 160), 3)
+    pn.line([(w * 0.5, h * 0.88), (w * 0.86, h * 0.86)], (60, 90, 170), 3)
+    return pn.img()
+
+
+@functools.lru_cache(maxsize=8)
+def bundle_box(w=300, label='BUNDLE', col=(196, 160, 104), tag=''):
+    """A crate stuffed with loan papers (a mortgage bundle)."""
+    h = int(w * 0.9); pn = Pen(w, h)
+    for k in range(4): pn.rect([w * (0.14 + k * 0.17), h * (0.05 + (k % 2) * 0.05), w * (0.32 + k * 0.17), h * 0.45], (250, 248, 240), lw=3)
+    pn.rect([3, h * 0.3, w - 3, h - 3], col, lw=4, r=8)
+    for k in range(1, 3): pn.line([(6, h * 0.3 + (h * 0.7) * k / 3), (w - 6, h * 0.3 + (h * 0.7) * k / 3)], tuple(int(v * 0.8) for v in col), 3)
+    pn.text(label, w / 2, h * 0.64, int(h * 0.13), INK)
+    if tag: pn.text(tag, w / 2, h * 0.86, int(h * 0.09), INK)
+    return pn.img()
+
+
+@functools.lru_cache(maxsize=8)
+def sale_sign(w=150, label='FOR SALE', col=(196, 62, 52)):
+    """A yard sign on a post."""
+    h = int(w * 1.1); pn = Pen(w, h)
+    pn.rect([w * 0.46, h * 0.3, w * 0.54, h - 3], (150, 104, 66), lw=3)
+    pn.rect([3, 3, w - 3, h * 0.48], col, lw=4, r=6)
+    pn.text(label, w / 2, h * 0.25, int(w * 0.15), (255, 255, 255))
+    return pn.img()
