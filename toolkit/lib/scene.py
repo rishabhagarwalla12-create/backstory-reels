@@ -1,0 +1,527 @@
+"""Illustrated flat-vector scenes for Backstory Daily reels (added 9 Dec 2026, owner's request:
+"change the animations", reference @kamai_kitni's Campa Cola reel). Everything is drawn in code
+(no licensed art, no real logos). Props are drawn at 2x and downscaled for smooth edges, and cached,
+so a frame is mostly cheap pastes.
+
+Layout of a full-bleed street scene (1080x1920): dark header strip 0-230 (scene_frame), sky 230-760,
+shops 760-1360 (GROUND), road below; on_ground() stands vehicles and people on it; captions box from 1460
+(Instagram's own UI covers roughly the bottom 350 px, so keep nothing important there).
+
+Typical frame:
+    world = street_world(['KIRANA STORE', 'SWEETS', 'DAIRY', 'BANSAL CLOTH', 'DHABA'], width=1500)
+    c = view(world, x=pan_x)                                   # camera pan / push-in
+    paste(c, truck(), x, 1250, anchor='c')                      # props move per frame
+    c = scene_frame(c, gt, total, year='1977', sepia_amt=1.0)  # tint + header strip + progress
+    caption(c, line_text)
+"""
+import functools, math
+import numpy as np
+from PIL import Image, ImageDraw
+from reel import (W, H, GOLD, WHITE, RED, clamp, eo, eio, back, paste, text_img, logo, font)
+
+S = 2  # supersampling factor
+INK = (58, 46, 40)
+SKY_T, SKY_B = (160, 200, 226), (230, 240, 240)
+WALLS = [(243, 226, 196), (238, 204, 178), (232, 196, 200), (206, 226, 208), (214, 208, 232), (236, 222, 170)]
+SIGNS = [(222, 108, 58), (58, 98, 158), (128, 72, 124), (46, 124, 84), (196, 62, 52), (190, 140, 30)]
+SKIN = [(224, 172, 130), (198, 140, 100), (170, 112, 80)]
+ROAD, CURB, PAVE = (128, 128, 136), (200, 194, 182), (176, 170, 160)
+GREEN, CREAM, NAVY = (46, 124, 84), (246, 240, 226), (28, 32, 48)
+POPPINS = '/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf'
+GROUND = 1360   # y where the shop row meets the pavement; stand props on it with on_ground()
+SHOP_H = 600
+
+
+def _c(c):
+    if c is None: return None
+    return tuple(int(v) for v in c) if len(c) == 4 else tuple(int(v) for v in c) + (255,)
+
+
+@functools.lru_cache(maxsize=None)
+def pfont(size):
+    from PIL import ImageFont
+    return ImageFont.truetype(POPPINS, size)
+
+
+@functools.lru_cache(maxsize=2048)
+def ptext(s, size, color=(255, 255, 255)):
+    """Poppins Bold text image (signboards, pills, labels)."""
+    f = pfont(size); l, t, r, b = f.getbbox(s); asc, desc = f.getmetrics()
+    im = Image.new('RGBA', (int(r - min(l, 0)) + 6, asc + desc + 6), (0, 0, 0, 0))
+    ImageDraw.Draw(im).text((3 - min(l, 0), 3), s, font=f, fill=_c(color))
+    return im
+
+
+class Pen:
+    """ImageDraw wrapper: coordinates in final pixels, drawn at S x, outlined in INK by default."""
+    def __init__(self, w, h):
+        self.w, self.h = int(w), int(h)
+        self.im = Image.new('RGBA', (self.w * S, self.h * S), (0, 0, 0, 0)); self.d = ImageDraw.Draw(self.im)
+    def _p(self, pts): return [(x * S, y * S) for x, y in pts]
+    def rect(self, box, fill, ol=INK, lw=4, r=0):
+        b = [v * S for v in box]
+        if r: self.d.rounded_rectangle(b, radius=r * S, fill=_c(fill), outline=_c(ol), width=int(lw * S) if ol else 0)
+        else: self.d.rectangle(b, fill=_c(fill), outline=_c(ol), width=int(lw * S) if ol else 0)
+    def ell(self, box, fill, ol=INK, lw=4):
+        self.d.ellipse([v * S for v in box], fill=_c(fill), outline=_c(ol), width=int(lw * S) if ol else 0)
+    def poly(self, pts, fill, ol=INK, lw=4):
+        p = self._p(pts); self.d.polygon(p, fill=_c(fill))
+        if ol: self.d.line(p + [p[0]], fill=_c(ol), width=int(lw * S), joint='curve')
+    def line(self, pts, col=INK, lw=4): self.d.line(self._p(pts), fill=_c(col), width=int(lw * S), joint='curve')
+    def arc(self, box, a0, a1, col=INK, lw=4): self.d.arc([v * S for v in box], a0, a1, fill=_c(col), width=int(lw * S))
+    def text(self, s, cx, cy, size, col=(255, 255, 255)):
+        im = ptext(s, size * S, col); self.im.alpha_composite(im, (int(cx * S - im.width / 2), int(cy * S - im.height / 2)))
+    def img(self): return self.im.resize((self.w, self.h), Image.LANCZOS)
+
+
+def _rng(seed): return np.random.default_rng(seed)
+
+# ---------------------------------------------------------------- backgrounds
+@functools.lru_cache(maxsize=8)
+def sky(w=W, h=H, top=SKY_T, bottom=SKY_B):
+    t = np.linspace(0, 1, h)[:, None, None]
+    a = np.array(top, np.float32)[None, None]; b = np.array(bottom, np.float32)[None, None]
+    img = np.repeat(a * (1 - t) + b * t, w, axis=1)
+    return Image.fromarray(img.astype(np.uint8)).convert('RGBA')
+
+
+@functools.lru_cache(maxsize=32)
+def cloud(w=260, seed=0):
+    r = _rng(seed); h = int(w * 0.45); p = Pen(w, h)
+    blobs = [(0.10, 0.55, 0.30), (0.30, 0.38, 0.38), (0.55, 0.30, 0.42), (0.78, 0.48, 0.30), (0.45, 0.62, 0.40)]
+    for bx, by, br in blobs:
+        rr = br * h * (0.9 + 0.2 * r.random()); cx, cy = bx * w + rr * 0.3, by * h
+        p.ell([cx - rr, cy - rr * 0.8, cx + rr, cy + rr * 0.8], (252, 248, 238), ol=None)
+    p.rect([w * 0.05, h * 0.62, w * 0.95, h * 0.86], (252, 248, 238), ol=None, r=int(h * 0.12))
+    return p.img()
+
+
+@functools.lru_cache(maxsize=8)
+def buildings_back(width=1500, height=420, seed=3):
+    """Pale city blocks behind the shops."""
+    r = _rng(seed); p = Pen(width, height); x = -20
+    while x < width:
+        bw = int(r.integers(120, 220)); bh = int(r.integers(160, height)); col = (226 + int(r.integers(-8, 8)), 222, 214)
+        p.rect([x, height - bh, x + bw, height + 10], col, ol=(176, 168, 160), lw=3)
+        for wy in range(height - bh + 24, height - 30, 46):
+            for wx in range(x + 18, x + bw - 30, 38):
+                p.rect([wx, wy, wx + 20, wy + 26], (206, 214, 222), ol=None)
+        x += bw - 6
+    return p.img()
+
+
+@functools.lru_cache(maxsize=64)
+def shop(label, w=300, h=560, wall=0, sign=0, seed=0):
+    """One shopfront: upper floor with windows, signboard, striped awning, open front with shelves."""
+    r = _rng(seed + 11); wc = WALLS[wall % len(WALLS)]; sc = SIGNS[sign % len(SIGNS)]
+    p = Pen(w, h); up = h * 0.46
+    p.rect([0, 0, w, h], wc, lw=4)
+    for i in range(2):  # upper windows with bars and sill
+        x0 = w * (0.16 + 0.42 * i); x1 = x0 + w * 0.26
+        p.rect([x0, up * 0.22, x1, up * 0.78], (196, 216, 228), lw=4)
+        for k in range(1, 4): p.line([(x0 + (x1 - x0) * k / 4, up * 0.22), (x0 + (x1 - x0) * k / 4, up * 0.78)], INK, 3)
+        p.rect([x0 - 8, up * 0.78, x1 + 8, up * 0.78 + 12], (150, 120, 100), lw=3)
+    if r.random() < 0.6:  # AC unit
+        ax = w * (0.40 + 0.05 * r.random()); p.rect([ax, up * 0.05, ax + 46, up * 0.18], (64, 60, 58), lw=3)
+    sy = up; sh = 58  # signboard
+    p.rect([10, sy, w - 10, sy + sh], sc, lw=4, r=4)
+    fs = 26
+    while fs > 14 and ptext(label, fs * S).width / S > w - 44: fs -= 1
+    p.text(label, w / 2, sy + sh / 2 + 1, fs)
+    ay = sy + sh; ah = 34; n = 8  # awning stripes
+    for i in range(n):
+        x0 = 4 + (w - 8) * i / n; x1 = 4 + (w - 8) * (i + 1) / n
+        p.poly([(x0, ay), (x1, ay), (x1 + 4, ay + ah), (x0 + 4, ay + ah)], sc if i % 2 == 0 else (250, 246, 236), ol=None)
+    p.line([(4, ay + ah), (w - 4, ay + ah)], INK, 4)
+    oy = ay + ah + 6  # open front with shelves
+    p.rect([22, oy, w - 22, h - 4], (96, 78, 66), lw=4)
+    rows = 3; rh = (h - 4 - oy - 20) / rows
+    for k in range(rows):
+        yy = oy + 14 + rh * (k + 1) - 8
+        p.line([(30, yy), (w - 30, yy)], (160, 130, 100), 5)
+        x = 34
+        while x < w - 50:
+            bw = int(r.integers(14, 30)); bh = int(r.integers(16, int(rh) - 14))
+            p.rect([x, yy - bh, x + bw, yy - 2], SIGNS[int(r.integers(0, len(SIGNS)))], ol=None)
+            x += bw + 4
+    return p.img()
+
+
+@functools.lru_cache(maxsize=8)
+def pole_wires(width=1500, height=760, spacing=380, seed=5):
+    """Electric poles with sagging wires, drawn over the shop row."""
+    p = Pen(width, height); xs = list(range(150, width + spacing, spacing))
+    for x in xs:
+        p.rect([x - 7, 40, x + 7, height], (110, 104, 100), lw=3)
+        p.rect([x - 46, 52, x + 46, 64], (110, 104, 100), lw=3)
+    for wi, yo in enumerate([58, 74, 92]):
+        for a, b in zip(xs[:-1], xs[1:]):
+            pts = []
+            for k in range(21):
+                u = k / 20; pts.append((a + (b - a) * u, yo + 38 * 4 * u * (1 - u) + wi * 4))
+            p.line(pts, (70, 64, 60), 2.5)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=8)
+def road(width=1500, height=700):
+    p = Pen(width, height)
+    p.rect([0, 0, width, 34], CURB, ol=INK, lw=3)
+    p.rect([0, 34, width, 70], PAVE, ol=None)
+    p.rect([0, 70, width, height], ROAD, ol=None)
+    for x in range(30, width, 220): p.rect([x, 360, x + 110, 374], (226, 222, 208), ol=None)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=16)
+def street_world(labels=('KIRANA STORE', 'SWEETS', 'DAIRY', 'BANSAL CLOTH', 'DHABA'), width=1500, seed=1,
+                 clouds=True):
+    """Full-bleed street scene, `width` wide (wider than 1080 so the camera can pan). Cached."""
+    c = sky(width, H).copy()
+    if clouds:
+        r = _rng(seed)
+        for i in range(max(3, width // 360)):
+            cw = int(r.integers(200, 320)); cx = int(width * (i + 0.3 + 0.4 * r.random()) / max(3, width // 360))
+            c.alpha_composite(cloud(cw, i + seed), (cx - cw // 2, int(r.integers(270, 470))))
+    bb = buildings_back(width, 420, seed + 2); c.alpha_composite(bb, (0, GROUND - SHOP_H - 380))
+    x = -30; i = 0
+    while x < width:
+        sw = 300
+        c.alpha_composite(shop(labels[i % len(labels)], sw, SHOP_H, wall=i + seed, sign=i * 2 + seed, seed=i + seed), (x, GROUND - SHOP_H))
+        x += sw - 4; i += 1
+    c.alpha_composite(pole_wires(width, 760), (0, GROUND - SHOP_H - 90))
+    c.alpha_composite(road(width, H - GROUND), (0, GROUND))
+    return c
+
+
+def view(world, x=0, y=0, zoom=1.0):
+    """Camera: crop a 1080x1920 window from `world` at (x, y); zoom > 1 pushes in around the window's centre."""
+    x = int(clamp(x, 0, world.width - W)); y = int(clamp(y, 0, world.height - H))
+    if zoom <= 1.001: return world.crop((x, y, x + W, y + H))
+    cw, ch = W / zoom, H / zoom; cx, cy = x + W / 2, y + H * 0.45
+    box = (cx - cw / 2, cy - ch * 0.45, cx + cw / 2, cy + ch * 0.55)
+    return world.crop(tuple(int(v) for v in box)).resize((W, H), Image.BICUBIC)
+
+# ---------------------------------------------------------------- vehicles & people
+@functools.lru_cache(maxsize=16)
+def car(col=(236, 228, 206), w=380):
+    """A rounded Ambassador-style car facing right."""
+    h = int(w * 0.46); p = Pen(w, h); s = w / 380
+    body = [(10, 120), (14, 86), (60, 72), (100, 30), (240, 26), (290, 70), (360, 80), (372, 118), (360, 132), (20, 132)]
+    p.poly([(x * s, y * s) for x, y in body], col, lw=4)
+    p.poly([(x * s, y * s) for x, y in [(110, 38), (180, 36), (180, 72), (84, 74)]], (170, 200, 214), lw=3)
+    p.poly([(x * s, y * s) for x, y in [(192, 36), (236, 34), (276, 72), (192, 72)]], (170, 200, 214), lw=3)
+    p.rect([356 * s, 88 * s, 370 * s, 100 * s], (250, 230, 150), lw=2)
+    p.line([(30 * s, 104 * s), (350 * s, 104 * s)], (180, 172, 160), 3)
+    for wx in (90, 290): wheel(p, wx * s, 128 * s, 30 * s)
+    return p.img()
+
+
+def wheel(p, cx, cy, r):
+    p.ell([cx - r, cy - r, cx + r, cy + r], (44, 40, 38), lw=3)
+    p.ell([cx - r * 0.55, cy - r * 0.55, cx + r * 0.55, cy + r * 0.55], (200, 200, 204), lw=3)
+    for a in range(0, 360, 60):
+        p.line([(cx, cy), (cx + r * 0.5 * math.cos(math.radians(a)), cy + r * 0.5 * math.sin(math.radians(a)))], (110, 110, 116), 2)
+
+
+@functools.lru_cache(maxsize=16)
+def truck(col=(146, 98, 70), w=520, label=''):
+    """Delivery truck facing left: cab + cargo box."""
+    h = int(w * 0.5); p = Pen(w, h); s = w / 520
+    p.rect([150 * s, 20 * s, 510 * s, 220 * s], col, lw=4, r=6)
+    for k in range(1, 7): p.line([((150 + k * 51) * s, 26 * s), ((150 + k * 51) * s, 214 * s)], tuple(max(0, v - 30) for v in col), 3)
+    p.poly([(x * s, y * s) for x, y in [(150, 220), (150, 80), (70, 80), (20, 150), (12, 220)]], (150, 150, 156), lw=4)
+    p.poly([(x * s, y * s) for x, y in [(140, 92), (76, 92), (40, 146), (140, 146)]], (186, 210, 222), lw=3)
+    p.rect([8 * s, 214 * s, 515 * s, 232 * s], (70, 66, 64), lw=3)
+    if label: p.text(label, 330 * s, 120 * s, int(30 * s), (250, 244, 230))
+    for wx in (80, 380, 450): wheel(p, wx * s, 228 * s, 30 * s)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=64)
+def person(kind='man', shirt=(90, 130, 190), skin=0, h=300, wave=0):
+    """Flat character. kind: man | elder | woman | office. `wave`=1 raises the right arm."""
+    w = int(h * 0.42); p = Pen(w, h); s = h / 300; sk = SKIN[skin % len(SKIN)]
+    cx = w / 2
+    def R(x0, y0, x1, y1, f, r=0, lw=3): p.rect([cx + x0 * s, y0 * s, cx + x1 * s, y1 * s], f, lw=lw, r=r)
+    if kind == 'woman':
+        p.poly([(cx - 38 * s, 120 * s), (cx + 38 * s, 120 * s), (cx + 52 * s, 290 * s), (cx - 52 * s, 290 * s)], shirt, lw=3)
+        p.poly([(cx - 38 * s, 120 * s), (cx + 10 * s, 120 * s), (cx + 52 * s, 230 * s), (cx + 30 * s, 240 * s)], tuple(min(255, v + 40) for v in shirt), lw=3)
+        R(-50, 126, -36, 210, sk, 6); R(36, 126, 50, 210, sk, 6)
+    else:
+        top = (246, 244, 236) if kind == 'elder' else shirt
+        long_ = 230 if kind == 'elder' else 190
+        R(-36, 116, 36, long_, top, 12)
+        legs = (236, 232, 222) if kind == 'elder' else ((60, 60, 72) if kind == 'office' else (88, 80, 70))
+        R(-30, long_ - 4, -4, 286, legs, 4); R(4, long_ - 4, 30, 286, legs, 4)
+        R(-34, 282, -2, 294, (50, 40, 36), 4); R(2, 282, 34, 294, (50, 40, 36), 4)
+        R(-50, 122, -36, 206, top, 6)
+        if wave:
+            p.poly([(cx + 36 * s, 126 * s), (cx + 50 * s, 120 * s), (cx + 76 * s, 50 * s), (cx + 62 * s, 46 * s)], top, lw=3)
+            p.ell([cx + 60 * s, 30 * s, cx + 80 * s, 50 * s], sk, lw=2.5)
+        else: R(36, 122, 50, 206, top, 6)
+        if kind == 'office': p.poly([(cx - 5 * s, 120 * s), (cx + 5 * s, 120 * s), (cx + 8 * s, 170 * s), (cx, 180 * s), (cx - 8 * s, 170 * s)], RED, lw=2)
+    R(-9, 96, 9, 122, sk, 0, lw=0)  # neck
+    p.ell([cx - 30 * s, 38 * s, cx + 30 * s, 104 * s], sk, lw=3)  # head
+    hair = (200, 200, 200) if kind == 'elder' else (40, 32, 30)
+    p.d.chord([(cx - 32 * s) * S, (34 * s) * S, (cx + 32 * s) * S, (92 * s) * S], 180, 360, fill=_c(hair))
+    if kind == 'woman': p.ell([cx + 14 * s, 30 * s, cx + 40 * s, 56 * s], hair, lw=2)
+    for ex in (-11, 11): p.ell([cx + (ex - 3) * s, 68 * s, cx + (ex + 3) * s, 75 * s], INK, ol=None)
+    p.arc([cx - 10 * s, 76 * s, cx + 10 * s, 92 * s], 20, 160, INK, 2.5)
+    if kind == 'elder':
+        for ex in (-11, 11): p.ell([cx + (ex - 8) * s, 63 * s, cx + (ex + 8) * s, 79 * s], None, INK, 2)
+    return p.img()
+
+
+def walk_y(t, speed=2.2, amp=4): return -abs(math.sin(t * math.pi * speed)) * amp
+
+
+def on_ground(c, im, x, dy=0, ground=GROUND, scale=1.0, alpha=1.0):
+    """Paste a prop centred at x with its bottom edge at ground+dy (people dy~20, car ~100, truck ~110)."""
+    paste(c, im, x, ground + dy - im.height * scale / 2, scale=scale, alpha=alpha)
+
+# ---------------------------------------------------------------- objects
+@functools.lru_cache(maxsize=32)
+def bottle(liquid=(74, 42, 30), label='', label_col=(46, 124, 84), h=420):
+    """Generic cola bottle (no real logo)."""
+    w = int(h * 0.36); p = Pen(w, h); s = h / 420; cx = w / 2
+    prof = [(18, 0), (18, 40), (24, 70), (52, 130), (60, 180), (54, 230), (58, 280), (62, 330), (60, 400), (54, 418)]
+    pts = [(cx + x * s, y * s) for x, y in prof] + [(cx - x * s, y * s) for x, y in reversed(prof)]
+    p.poly(pts, (214, 230, 236, 150), lw=3)
+    liq = [(cx + x * s, y * s) for x, y in prof[3:]] + [(cx - x * s, y * s) for x, y in reversed(prof[3:])]
+    p.poly(liq, liquid, ol=None)
+    p.rect([cx - 22 * s, 0, cx + 22 * s, 30 * s], (40, 70, 56), lw=3, r=4)
+    p.rect([cx - 61 * s, 236 * s, cx + 61 * s, 300 * s], label_col, lw=3)
+    if label: p.text(label, cx, 268 * s, int(24 * s))
+    p.line([(cx - 34 * s, 150 * s), (cx - 38 * s, 390 * s)], (255, 255, 255, 120), 6 * s)
+    r = _rng(int(h))
+    for _ in range(14):
+        bx, by = cx + r.uniform(-40, 40) * s, r.uniform(140, 400) * s
+        p.ell([bx - 3 * s, by - 3 * s, bx + 3 * s, by + 3 * s], None, (255, 255, 255, 110), 1.5)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=16)
+def coins(n=5, w=90):
+    h = int(w * 0.3 + n * w * 0.12) + 8; p = Pen(w, h)
+    for i in range(n):
+        y = h - 8 - w * 0.3 - i * w * 0.12
+        p.rect([2, y + w * 0.15, w - 2, y + w * 0.27], (196, 146, 40), lw=3)
+        p.ell([2, y, w - 2, y + w * 0.3], GOLD, lw=3)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=16)
+def note(value='₹500', w=220, col=(150, 170, 120)):
+    h = int(w * 0.46); p = Pen(w, h)
+    p.rect([2, 2, w - 2, h - 2], col, lw=3, r=6)
+    p.ell([w * 0.62, h * 0.18, w * 0.9, h * 0.82], tuple(min(255, v + 40) for v in col), lw=2)
+    p.text(value, w * 0.32, h / 2, int(h * 0.36), (40, 50, 34))
+    return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def gavel(w=260):
+    h = int(w * 0.5); p = Pen(w, h)
+    p.rect([w * 0.38, h * 0.42, w * 0.98, h * 0.56], (150, 100, 60), lw=3, r=6)
+    p.rect([w * 0.08, h * 0.08, w * 0.42, h * 0.9], (132, 86, 50), lw=4, r=10)
+    p.rect([w * 0.04, h * 0.2, w * 0.46, h * 0.32], (112, 72, 40), lw=3, r=4)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=8)
+def bank(label='BANK', w=520, col=(236, 230, 214)):
+    h = int(w * 0.82); p = Pen(w, h)
+    p.poly([(w * 0.02, h * 0.26), (w / 2, h * 0.02), (w * 0.98, h * 0.26)], col, lw=4)
+    p.rect([w * 0.05, h * 0.26, w * 0.95, h * 0.36], col, lw=4)
+    p.text(label, w / 2, h * 0.31, int(h * 0.07), INK)
+    for k in range(5):
+        x = w * (0.12 + 0.19 * k); p.rect([x, h * 0.36, x + w * 0.08, h * 0.86], (246, 242, 232), lw=3)
+    p.rect([w * 0.02, h * 0.86, w * 0.98, h * 0.93], col, lw=4)
+    p.rect([0, h * 0.93, w, h - 2], (210, 204, 190), lw=4)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=8)
+def house(w=300, wall=(240, 214, 176), roof=(176, 72, 52)):
+    h = int(w * 0.9); p = Pen(w, h)
+    p.rect([w * 0.12, h * 0.42, w * 0.88, h - 3], wall, lw=4)
+    p.poly([(w * 0.02, h * 0.46), (w / 2, h * 0.06), (w * 0.98, h * 0.46)], roof, lw=4)
+    p.rect([w * 0.42, h * 0.64, w * 0.58, h - 3], (130, 86, 60), lw=3)
+    for x in (0.2, 0.66): p.rect([w * x, h * 0.54, w * (x + 0.14), h * 0.7], (196, 216, 228), lw=3)
+    return p.img()
+
+
+def crack(d, x, y, length, p, col=INK, lw=6, seed=0):
+    """Zig-zag crack growing from (x, y) downward as p goes 0->1 (draw on an ImageDraw at 1x)."""
+    r = _rng(seed); pts = [(x, y)]; n = 9
+    for k in range(1, int(n * clamp(p)) + 1):
+        pts.append((x + r.uniform(-28, 28), y + length * k / n))
+    if len(pts) > 1: d.line(pts, fill=_c(col), width=lw, joint='curve')
+
+# ---------------------------------------------------------------- labels & charts
+@functools.lru_cache(maxsize=256)
+def pill(s, style='dark', size=40):
+    """Rounded label. style: dark (navy, white text) | light (cream, ink outline) | gold | red."""
+    fg = {'dark': (255, 255, 255), 'light': INK, 'gold': (30, 24, 14), 'red': (255, 255, 255)}[style]
+    bg = {'dark': NAVY, 'light': CREAM, 'gold': GOLD, 'red': RED}[style]
+    t = ptext(s, size * S, fg); pw, ph = t.width / S + size * 1.1, t.height / S + size * 0.3
+    p = Pen(pw + 8, ph + 8)
+    p.rect([4, 4, pw + 4, ph + 4], bg, ol=INK if style == 'light' else (12, 12, 16), lw=3.5, r=ph / 2)
+    p.im.alpha_composite(t, (int((pw + 8) * S / 2 - t.width / 2), int((ph + 8) * S / 2 - t.height / 2)))
+    return p.img()
+
+
+def year_pill(c, year, alpha=1.0): paste(c, pill(year, 'light', 46), 90, 300, alpha=alpha, anchor='l')
+
+
+def donut_card(pct, label='', p=1.0, w=360, col=(214, 64, 52)):
+    """White card: big %, a 3D donut filling to pct*p, label below. Cache-friendly when p is rounded."""
+    return _donut(round(pct, 1), label, round(clamp(p), 2), w, col)
+
+
+@functools.lru_cache(maxsize=512)
+def _donut(pct, label, p, w, col):
+    h = int(w * 0.8); pn = Pen(w, h)
+    pn.rect([3, 3, w - 3, h - 3], (252, 250, 246), lw=4, r=10)
+    pn.text(f'{int(round(pct * eo(p)))}%', w / 2, h * 0.17, int(h * 0.16), INK)
+    cx, cy, rx, ry, dep = w / 2, h * 0.55, w * 0.32, w * 0.18, h * 0.06
+    dark = tuple(int(v * 0.65) for v in col)
+    pn.ell([cx - rx, cy - ry + dep, cx + rx, cy + ry + dep], (150, 150, 156), lw=3)
+    pn.ell([cx - rx, cy - ry, cx + rx, cy + ry], (214, 214, 220), lw=3)
+    if p > 0: pn.d.pieslice([(cx - rx) * S, (cy - ry) * S, (cx + rx) * S, (cy + ry) * S], -90, -90 + 360 * pct / 100 * eo(p), fill=_c(col), outline=_c(INK), width=3 * S)
+    pn.ell([cx - rx * 0.5, cy - ry * 0.5, cx + rx * 0.5, cy + ry * 0.5], (252, 250, 246), lw=3)
+    if label: pn.text(label, w / 2, h * 0.88, int(h * 0.075), INK)
+    return pn.img()
+
+
+def bars_card(values, labels, p=1.0, w=520, cols=None, unit=''):
+    return _bars(tuple(values), tuple(labels), round(clamp(p), 2), w, tuple(cols) if cols else None, unit)
+
+
+@functools.lru_cache(maxsize=512)
+def _bars(values, labels, p, w, cols, unit):
+    h = int(w * 0.7); pn = Pen(w, h); n = len(values); vmax = max(values) or 1
+    pn.rect([3, 3, w - 3, h - 3], (252, 250, 246), lw=4, r=10)
+    base = h * 0.82; top = h * 0.16; bw = (w - 80) / n * 0.62
+    for i, v in enumerate(values):
+        q = eo(clamp(p * n - i * 0.6)); x = 40 + (w - 80) * (i + 0.5) / n
+        bh = (base - top) * v / vmax * q; col = (cols[i] if cols else SIGNS[i % len(SIGNS)])
+        if bh > 2: pn.rect([x - bw / 2, base - bh, x + bw / 2, base], col, lw=3, r=4)
+        if q > 0.05: pn.text(f'{v:g}{unit}', x, base - bh - h * 0.05, int(h * 0.07), INK)
+        pn.text(labels[i], x, base + h * 0.07, int(h * 0.06), INK)
+    pn.line([(28, base), (w - 28, base)], INK, 3)
+    return pn.img()
+
+
+def clipboard(title, lines, p=1.0, w=560, title_col=(46, 124, 84)):
+    """Clipboard 'report': title, then lines that appear one by one as p goes 0->1."""
+    return _clip(title, tuple(lines), round(clamp(p), 2), w, title_col)
+
+
+@functools.lru_cache(maxsize=512)
+def _clip(title, lines, p, w, title_col):
+    h = int(w * 1.05); pn = Pen(w, h)
+    pn.rect([3, 30, w - 3, h - 3], (140, 98, 60), lw=4, r=14)
+    pn.rect([30, 56, w - 30, h - 30], (252, 250, 244), lw=3, r=4)
+    pn.rect([w / 2 - 70, 12, w / 2 + 70, 58], (190, 190, 196), lw=4, r=8)
+    pn.text(title, w / 2, 100, int(w * 0.05), title_col)
+    pn.line([(56, 132), (w - 56, 132)], (180, 176, 168), 2)
+    shown = int(len(lines) * p + 0.999) if p > 0 else 0
+    for i, l in enumerate(lines[:shown]):
+        y = 176 + i * (w * 0.1)
+        pn.ell([58, y - 9, 76, y + 9], title_col, ol=None)
+        im = ptext(l, int(w * 0.042) * S, INK); pn.im.alpha_composite(im, (int(92 * S), int(y * S - im.height / 2)))
+    return pn.img()
+
+
+@functools.lru_cache(maxsize=16)
+def icon_person(col=(90, 130, 190), s=60):
+    p = Pen(s, s * 1.3)
+    p.ell([s * 0.3, 2, s * 0.7, s * 0.42], (224, 172, 130), lw=2.5)
+    p.rect([s * 0.12, s * 0.5, s * 0.88, s * 1.28], col, lw=2.5, r=s * 0.3)
+    return p.img()
+
+
+def pyramid(c, cx, top_y, levels, p, max_w=960, row_h=None, top_col=GOLD, col=(90, 130, 190), new_col=(196, 62, 52)):
+    """Pyramid scheme diagram: row k has 2**k people; rows appear as p goes 0->1; the newest row is red."""
+    rows = int(levels * clamp(p) + 0.999) if p > 0 else 0
+    s = int(min(80, max_w / (2 ** (levels - 1)) * 0.92)); row_h = row_h or int(s * 1.75)
+    for k in range(rows):
+        n = 2 ** k; q = eo(clamp(p * levels - k)); y = top_y + k * row_h
+        colk = top_col if k == 0 else (new_col if k == rows - 1 and rows == levels else col)
+        sk = s if k else int(s * 1.25)
+        for i in range(n):
+            x = cx + (i - (n - 1) / 2) * min(s * 1.25, max_w / n)
+            paste(c, icon_person(colk, sk), x, y + 20 * (1 - q), alpha=q)
+
+
+@functools.lru_cache(maxsize=8)
+def coin_face(size=64):
+    """Front-facing gold coin with a rupee sign."""
+    p = Pen(size, size); p.ell([2, 2, size - 2, size - 2], GOLD, lw=3)
+    p.ell([size * 0.16, size * 0.16, size * 0.84, size * 0.84], None, (196, 146, 40), 2.5)
+    im = text_img('₹', 'anton', int(size * 0.5 * S), (150, 104, 24)); p.im.alpha_composite(im, (int(size * S / 2 - im.width / 2), int(size * S / 2 - im.height / 2)))
+    return p.img()
+
+
+def coin_flow(c, pts, t, n=6, speed=0.45, size=56):
+    """Coins moving along polyline `pts` (list of (x, y)) on a loop; use for money flowing between people."""
+    seg = [math.dist(a, b) for a, b in zip(pts[:-1], pts[1:])]; L = sum(seg) or 1
+    im = coin_face(size)
+    for k in range(n):
+        u = ((t * speed + k / n) % 1.0) * L; acc = 0
+        for (a, b), sl in zip(zip(pts[:-1], pts[1:]), seg):
+            if acc + sl >= u:
+                f = (u - acc) / sl; paste(c, im, a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f); break
+            acc += sl
+
+
+def arrow(c, x0, y0, x1, y1, p=1.0, col=INK, lw=10):
+    """Arrow drawing itself from (x0, y0) to (x1, y1)."""
+    if p <= 0: return
+    d = ImageDraw.Draw(c); xe, ye = x0 + (x1 - x0) * eo(p), y0 + (y1 - y0) * eo(p)
+    d.line([(x0, y0), (xe, ye)], fill=_c(col), width=lw)
+    a = math.atan2(ye - y0, xe - x0); L = 34
+    d.polygon([(xe + 8 * math.cos(a), ye + 8 * math.sin(a)), (xe - L * math.cos(a - 0.45), ye - L * math.sin(a - 0.45)),
+               (xe - L * math.cos(a + 0.45), ye - L * math.sin(a + 0.45))], fill=_c(col))
+
+# ---------------------------------------------------------------- tint, header, captions
+def sepia(im, amount=1.0):
+    if amount <= 0.01: return im
+    a = np.asarray(im.convert('RGB')).astype(np.float32)
+    g = a @ np.array([0.30, 0.59, 0.11], np.float32)
+    sp = np.stack([g * 0.95 + 38, g * 0.86 + 24, g * 0.66 + 8], -1)
+    out = np.clip(a * (1 - amount) + sp * amount, 0, 255).astype(np.uint8)
+    return Image.fromarray(out).convert('RGBA')
+
+
+@functools.lru_cache(maxsize=1)
+def _header():
+    im = Image.new('RGBA', (W, 260), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, W, 226], fill=(14, 13, 12, 255))
+    for k in range(34): d.line([(0, 226 + k), (W, 226 + k)], fill=(14, 13, 12, int(255 * (1 - k / 34) ** 2)))
+    lg = logo(64); t = text_img('THE BACKSTORY DAILY', 'dms', 34, GOLD, 800, spacing=6)
+    x0 = int((W - (lg.width + 16 + t.width)) / 2); y0 = 104
+    im.alpha_composite(lg, (x0, y0)); im.alpha_composite(t, (x0 + lg.width + 16, y0 + (lg.height - t.height) // 2 + 2))
+    return im
+
+
+def scene_frame(c, gt, total, year=None, sepia_amt=0.0, year_alpha=1.0):
+    """Finish a scene frame: optional sepia (history), year pill, dark header strip, gold progress bar."""
+    if sepia_amt > 0: c = sepia(c, sepia_amt)
+    if year: year_pill(c, year, year_alpha)
+    c.alpha_composite(_header()); d = ImageDraw.Draw(c)
+    d.rectangle([80, 196, W - 80, 199], fill=(60, 52, 36, 255))
+    d.rectangle([80, 196, 80 + int((W - 160) * clamp(gt / total)), 199], fill=GOLD + (255,))
+    return c
+
+
+def src_pill(c, s, alpha=1.0, y=1405, size=28):
+    """Source line on a dark pill so it reads over light scenes."""
+    if not s or alpha <= 0: return
+    while size > 18 and text_img(s, 'dms', size, (220, 216, 208), 500).width > 860: size -= 1
+    t = text_img(s, 'dms', size, (220, 216, 208), 500)
+    box = Image.new('RGBA', (t.width + 36, t.height + 12), (0, 0, 0, 0))
+    ImageDraw.Draw(box).rounded_rectangle([0, 0, box.width - 1, box.height - 1], radius=box.height // 2, fill=(14, 13, 12, 170))
+    box.alpha_composite(t, (18, 6)); paste(c, box, W / 2, y, alpha=alpha)

@@ -4,12 +4,12 @@ Instagram: @thebackstory.daily (Creator account). Bio: "One explainer a day. No 
 Owner: Rishabh Agarwalla. Posts twice a day: **1:30 PM IST** and **7:00 PM IST**, on Instagram (Reels) and YouTube (Shorts).
 
 ## What a reel is
-- Vertical 1080x1920, 30 fps, **35–50 s** (60 s hard max), explaining ONE interesting concept in plain, layman language (anyone should understand it).
-- Topics: business, money, economy, how-things-work, world concepts. Finshots (finshots.in) is a good source of ideas.
+- Vertical 1080x1920, 30 fps, **90–150 s (60 s minimum, 170 s hard max)**, explaining ONE interesting concept in depth, in plain, layman language (anyone should understand it). Owner's instruction, 9 Dec 2026: "don't just do 1 min reels. Do reels less than 3 mins. And it should be more informative and more interesting." The 170 s cap keeps us under Instagram's 3-minute line: longer reels aren't recommended to non-followers (Buffer, Nov 2026), and nearly all our viewers are non-followers. Length follows the story; never pad (DEPTH AND PACE).
+- Topics: business, money, economy, how-things-work, world concepts, and **big concepts told through one real case study** (owner's examples, 9 Dec 2026: a pyramid scheme through a real case, the 2008 financial crisis, or something already going on). Finshots (finshots.in) is a good source of ideas.
 - Informative only: **no opinions, no advice**. Never recommend stocks or say buy/sell; no live stock prices (SEBI finfluencer rules allow education only; historical data only, 3+ months old). Add "Not investment advice." in captions on finance topics.
 - Corruption / crime / allegations: attribute every claim to its source (CBI, CCI, court, regulator) and say "alleged"/"says". Never generalise ("all X are corrupt").
 - Male narrator: Kokoro TTS voice `am_fenrir` (owner's pick, 25 Nov 2026; was am_michael), speed 1.05 (story pace), American English; settings live at the top of `toolkit/vo.py`. Delivery follows STORY VOICE below. Check phonemes for Indian words and fix them (lakh -> lˈɑːk, Paytm -> pˈeɪtˌiːˈɛm, karo -> kəɹˈoʊ, Dubai -> duːbˈaɪ).
-- Look: gold-on-black, brand header "B. THE BACKSTORY DAILY" with the "B." mark (white B, gold full stop; replaced the "?" logo on 8 Dec 2026 at the owner's request; profile pictures in `brand/`), thin gold progress bar, burnt-in captions box near the bottom, source line in grey. Anton for headlines, DM Sans for body. Red for warnings, blue for "frozen" etc. No logo end card (dropped 8 Dec 2026): the reel ends on the kicker (ENDING RULES); the header brands every frame.
+- Look (from 9 Dec 2026): **illustrated, animated scenes** (ANIMATION STYLE below), with the brand kept on top: the header strip, gold accents, Anton/DM Sans, captions box, progress bar. Before 9 Dec it was: gold-on-black, brand header "B. THE BACKSTORY DAILY" with the "B." mark (white B, gold full stop; replaced the "?" logo on 8 Dec 2026 at the owner's request; profile pictures in `brand/`), thin gold progress bar, burnt-in captions box near the bottom, source line in grey. Anton for headlines, DM Sans for body. Red for warnings, blue for "frozen" etc. No logo end card (dropped 8 Dec 2026): the reel ends on the kicker (ENDING RULES); the header brands every frame.
 - Music and SFX are synthesized in code (no licensed audio). Loudness -14 LUFS.
 
 ## HOOK RULES (owner's feedback, mandatory)
@@ -47,13 +47,14 @@ The narration should feel like someone telling a story with a bit of curiosity, 
 6. **Delivery shape** (owner's feedback, 8 Dec 2026: "do the delivery better"): fast in, slow out. Hook at speed_mult 1.0 with no pause; middle lines 1.0; reveals 0.92–0.95; the kicker 0.9 after the music drops (ENDING RULES). One voice line = one new thing on screen, and numbers appear on screen the moment they're spoken.
 7. **Energy**: every line should end on its strongest word ("...didn't.", "...sixty-six seats."), never on a filler phrase, so each line lands. Cut "basically", "actually", "you see". Read the script aloud in your head as a storyteller would; if a line sounds like a news bulletin, rewrite it.
 
-## KEEP IT LIGHT (owner's feedback, 22 Nov 2026, mandatory)
-Interesting, appealing and educational, but never more info than people can process in one watch.
-1. **One core idea per reel** (e.g. "astrology apps run on a per-minute meter"). Everything in the script serves that idea.
-2. **Max 3 numbers** in the whole reel, rounded and simple. The hook number counts.
-3. **~10–12 short voice lines (~85–100 words, voice total ≈ 34–44 s including story pauses)**, one visual per line, with breathing room (Timeline gap=0.3, scene_gap=0.45).
-4. Cut facts that aren't needed for the core idea, however interesting; extras can go in the caption.
-5. End on a kicker that calls back to the hook with something new (ENDING RULES).
+## DEPTH AND PACE (owner's feedback, 9 Dec 2026, mandatory; replaces KEEP IT LIGHT's 35–50 s limits)
+More informative and more interesting, but still easy to follow in one watch.
+1. **One core concept, told through one real case study** (a pyramid scheme through a real scheme that collapsed; 2008 through one bank or one family's loan; a ₹10 cola through where each rupee goes). Everything in the script serves that concept. More informative means more cause and effect, mechanism and consequence, not more adjectives.
+2. **Chapters with re-hooks.** Hook (0–5 s, HOOK RULE 6) → set-up (a time, a place, a person) → how it works (the mechanism, shown as a moving diagram) → the case and its twist → the collapse or consequence → what it means for the viewer today → kicker (ENDING RULES). Every 20–30 s, open a new loop with a turn line ("But here's where it breaks.", "Then 2008 happened.", "So who was left holding it?"), because viewers drop at chapter seams.
+3. **~25–40 short voice lines, ~210–350 words** (≈ 90–150 s with story pauses; ~2.3 words a second at our voice speed). No line over ~4 s. One voice line = one new thing on screen.
+4. **Numbers**: as many as the story needs (rough ceiling 8), one per line, rounded, each shown on screen the moment it's spoken.
+5. Breathing room: Timeline gap=0.3, scene_gap=0.45. Cut any fact that doesn't move the story, however interesting; extras go in the caption.
+6. The scorecards stay: 3-second skip rate ≤ 52% (the hook), plus average watch time in seconds (it should rise with length; watched % will fall, which is expected).
 
 ## COVER RULES (owner's feedback, 25 Nov 2026, mandatory)
 The profile grid must show what every reel is about. A bare number ("+12%", "10 DAYS") or a dark first frame is not enough.
@@ -64,6 +65,16 @@ The profile grid must show what every reel is about. A bare number ("+12%", "10 
 5. Command (after the final mp4 exists):
    `python3 toolkit/cover.py reels/YYYY-MM-DD-<slug>.jpg --kicker "YOUR MONEY" --title "Why *tyres* keep getting *costlier*" --bg reels/YYYY-MM-DD-<slug>.mp4 --t 5`
    Then LOOK at the cover cropped to 3:4 (`Image.open(f).crop((0,240,1080,1680))`): the title must be readable at thumbnail size, with no cut-off words.
+
+## ANIMATION STYLE (owner's feedback, 9 Dec 2026, mandatory: "change the animations too")
+Reference the owner sent: @kamai_kitni's "₹10 ki Campa bottle mein Reliance ko kitna?" (30 Nov 2026: 16.4K likes, 188 comments, 3,791 sends, 2,145 saves). It looks like a short animated film, not slides of text, and that's the bar.
+1. **Every scene is an illustrated place**, not a text card on black: a street of shops, a bank, an office, a stadium, a port, a home, a factory. Flat-vector style: warm, light colours, dark outlines, simple shapes, Indian details (kirana and dhaba signboards, overhead wires, Ambassador taxis, a cow).
+2. **Story objects act**: a truck drives in, a gavel slams, coins flow between people, a pyramid of recruits grows row by row, a bank cracks, bottles line up. Something moves every second, and the camera slowly pans or pushes in.
+3. **Time is a place**: a year pill top-left ("1977", "2008"); history scenes in sepia, today in full colour.
+4. **Text is small and purposeful**: a label pill ("The fight's on"), a number card, an in-scene chart (donut, bars) or a clipboard "report". Giant slammed text only for the hook's frame 0 and the kicker (HOOK RULE 6, ENDING RULES).
+5. **People** show who did what: flat characters (a shopkeeper, an elderly man in a kurta, a woman in a saree, an office worker), walking in or reacting.
+6. **Kept from before**: brand header (now on a dark strip so it reads over light scenes), burnt-in captions box, progress bar, grey source line (on a dark pill), frame-0 hook rules, safe zones, COVER RULES. No real logos or brand marks drawn: generic bottles, shops and labels only (a label may name the product in plain text).
+7. **Toolkit**: `toolkit/lib/scene.py` has the props (sky, clouds, shop row with signboards, poles and wires, road, car, truck, people, bottle, coins, banknote, gavel, bank, house, pills, donut, bars, clipboard, pyramid of people, coin flow, sepia, pan/push-in) and `scene_frame()` for the header strip over a full-bleed scene. `toolkit/examples/illustrated/demo.py` shows them in use; copy its patterns into the auction template's structure (Timeline, audio drop, kicker). Add new props to `scene.py` whenever a reel needs one, so the library grows.
 
 ## YOU'RE IN CHARGE (owner's instruction, 25 Nov 2026)
 The owner wants this page run by you, not by him. Think about what would make the page better and decide; don't ask him to choose.
@@ -83,12 +94,12 @@ The owner wants this page run by you, not by him. Think about what would make th
 2. **Track what the algorithm rewards**: the table now has Likes and YT views. Watch likes per reach and shares per reach alongside skip rate and watch time; a reel that holds people but gets no likes or sends has an ending problem.
 3. Log in the run's PERFORMANCE note how many comments were answered.
 
-## TOPIC SCORE (simplified at the 6 Dec 2026 weekly review)
-The old score (big stage + fan test + banking-product + size-stat + new-cost sub-rules) went 2 breakouts from 15 advance picks, no better than the page average (6 of 34), because each sub-rule was fitted to the last few reels. This version keeps only what holds across all 34 reels. Score the candidate 0–3, one point each, and **pick only 3/3**:
-- **Subject**: something nearly every Indian viewer holds, relies on or follows, and the thing itself: not a banking product (loan, EMI, card, account, wallet, fee) and not someone else's fortune (a boardroom, an industry's size, a star's pay, a film's gross). The subjects that have broken out: the rupee, fuel/oil, gold, cricket, big games: **6 of 13 reels on them broke out, 0 of 21 on anything else**. A new subject is fine if it passes the same test (e.g. silver, phones, trains). **Repeats**: a second reel on the same subject within two weeks went 1 for 7 (petrol, GTA 6 sales, gold loans, the pay cap, LPG and Kohli's pay missed; Dhoni, with his own big event, hit), so a repeat needs its own big event, not a side angle of the last hit.
-- **Fresh**: something happened in the last 7 days (check the date and year).
-- **Hook**: the first line passes HOOK RULE 1 (the viewer's own stake, not someone else's money or a new cost).
-If no 3/3 topic exists, look harder (a launch/result day, a court or regulator decision this week, a big price move in something people hold) before settling. Foreign or history topics need an Indian stake in the first line. Skip anniversaries unless something new happened. Judge each pick by its skip rate (≤ 52%) as well as views.
+## TOPIC SCORE (rewritten 9 Dec 2026 at the owner's request, for 90–150 s reels; the 6 Dec version required a 7-day news peg, which ruled out the concept reels the owner now wants)
+Two kinds of reel, both welcome: **(A) a concept explained through a real case** (a pyramid scheme, a Ponzi, the 2008 crash, a bubble, hyperinflation, how a ₹10 cola makes money) and **(B) something already going on, explained in depth**. Score the candidate 0–3, one point each, and **pick only 3/3**:
+- **Subject**: something nearly every Indian viewer holds, relies on or follows, or has heard of but couldn't explain ("pyramid scheme", "2008", "recession", what's inside a ₹10 bottle). The five that broke out at 35–50 s still count most: the rupee, fuel/oil, gold, cricket, big games (6 of 15 broke out, 0 of 23 on anything else). Not a banking-product mechanic for its own sake (loan, EMI, card, fee) and not someone else's fortune with no link to the viewer. **Repeats**: a second reel on the same subject within two weeks needs its own big event (1 for 7 so far).
+- **Story**: a real case with people, dates, a turn and an ending (who did what, how it worked, how it broke, who paid), enough for 90–150 s without padding. Crime, fraud and collapse cases follow the fact rules: attribute every claim to a court, regulator or agency (SEBI, ED, CBI, SEC, a judgment) and say "alleged" where nothing's proven.
+- **Now**: a reason to watch today. For (B), something happened in the last 7 days (check the date and year). For (A), a live link said in the first 15 s: a similar scheme busted this month, a market people are comparing to 2008, the product in today's news, or the viewer's own life (the WhatsApp forward promising doubled money). No anniversary-only pegs.
+The first line must still pass HOOK RULE 1 and 6 (the viewer's own stake, a turn, an open loop; "Someone in your family has been offered this deal." beats "In 1920, Charles Ponzi…"). History and foreign topics need the Indian stake in the first line; at 35–50 s, history openers flopped (weekend 73.6% skip, demonetisation 76.7%), so the hook carries more weight than ever. Judge each pick by skip rate (≤ 52%) and average watch time.
 
 ## Experiments (one at a time; started and ended by the daily strategy session, logged in STRATEGY.md)
 **Running: "Follow promise" caption line, 9–20 Dec 2026.**
@@ -137,7 +148,7 @@ cd /home/claude/tts && for f in kokoro-v1.0.onnx voices-v1.0.bin; do curl -sSL -
 ```
 1. Write `/home/claude/tts/<slug>.json` (list of [key, line] or [key, line, speed_mult, pause_after_s]) and optional `<slug>_fix.json` (phoneme fixes). Run `python3 vo.py <slug>.json /home/claude/<slug>/vo` and check TOTAL ≈ 34–44 s (trim lines if longer; see KEEP IT LIGHT and STORY VOICE).
 2. Copy `toolkit/examples/auction/build.py` (the current template: frame-0 hook, `lead=0.05`, ENDING RULES kicker, music drop and `boom`, `tail=0.3`) to `/home/claude/<slug>/build.py`, change paths, SCENES and scene functions. (`examples/tenders` is the old style; don't copy its end card.) Helpers in `lib/reel.py`: pop, rise, stamp, text, paste, overlay, envelope, check, cross, logo, caption, src_line (grey source line that shrinks itself to fit x 80–1000; use it for every source line), Timeline, render_scene. `lib/audio.py` builds music+SFX+voice mix. `examples/oilglut/build.py` (8 Dec 2026) has reusable barrel, down-arrow, tanker, fire, price-chart, petrol-pump and price-tag drawings.
-3. `python3 build.py info` (total ≤ 60 s), `python3 build.py still <t> ...` and LOOK at the frames (overlaps, text off-screen, safe zone x 80–1000, y 230–1420), fix, then `python3 build.py audio` and `python3 build.py scene`.
+3. `python3 build.py info` (total ≤ 170 s), `python3 build.py still <t> ...` and LOOK at the frames (overlaps, text off-screen, safe zone x 80–1000, y 230–1420), fix, then `python3 build.py audio` and `python3 build.py scene`.
 4. Join + mux:
 ```
 ls parts/*.mp4 | sed "s/^/file '/;s/$/'/" > list.txt && ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -c copy joined.mp4 && ffmpeg -y -loglevel error -i joined.mp4 -i mix_full.wav -map 0:v -map 1:a -c:v copy -af "loudnorm=I=-14:TP=-1.5:LRA=11" -ar 48000 -c:a aac -b:a 192k -shortest -movflags +faststart <Name>_reel.mp4
