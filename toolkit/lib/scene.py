@@ -17,7 +17,7 @@ Typical frame:
 import functools, math
 import numpy as np
 from PIL import Image, ImageDraw
-from reel import (W, H, GOLD, WHITE, RED, clamp, eo, eio, back, paste, text_img, logo, font)
+from reel import (W, H, GOLD, WHITE, RED, clamp, eo, eio, back, paste, text_img, logo, font, overlay)
 
 S = 2  # supersampling factor
 INK = (58, 46, 40)
@@ -900,4 +900,122 @@ def hall(night=False, width=1080):
     p.rect([90, 1176, width - 90, 1500], (104, 68, 44), lw=4)
     p.rect([130, 1210, width - 130, 1470], (116, 78, 52), lw=3, r=8)
     c.alpha_composite(p.img())
+    return c
+
+
+# ---------------------------------------------------------------- more props (10 Dec 2026, Nobel Prize reel)
+def dynamite(w=260, fuse=1.0, t=0.0, spark=True):
+    """Three red sticks taped together with a fuse. fuse = share of the fuse left (0..1); a spark burns at its tip."""
+    h = int(w * 1.25); p = Pen(w, h)
+    sw = w * 0.26; top = h * 0.34
+    for k, dx in enumerate((-1, 0, 1)):
+        x = w / 2 + dx * sw * 0.95 - sw / 2
+        p.rect([x, top + (6 if k != 1 else 0), x + sw, h - 6], (204, 52, 44), lw=4, r=sw * 0.18)
+        p.rect([x + sw * 0.18, top + 18, x + sw * 0.38, h - 24], (230, 110, 96), ol=None, r=6)
+    for yy in (0.52, 0.8):
+        p.rect([w / 2 - sw * 1.55, h * yy, w / 2 + sw * 1.55, h * yy + h * 0.07], (60, 52, 46), lw=3, r=4)
+    L = fuse
+    pts = [(w / 2, top), (w / 2 + w * 0.06, top - h * 0.1), (w / 2 - w * 0.02, top - h * 0.2), (w / 2 + w * 0.08, top - h * 0.3)]
+    n = max(1, int(round(L * (len(pts) - 1) * 10)))
+    seg = []
+    for i in range(n + 1):
+        u = i / 10.0; j = min(int(u), len(pts) - 2); f = u - j
+        seg.append((pts[j][0] + (pts[j + 1][0] - pts[j][0]) * f, pts[j][1] + (pts[j + 1][1] - pts[j][1]) * f))
+    p.line(seg, (90, 80, 70), 6)
+    if spark and L > 0.02:
+        sx, sy = seg[-1]
+        for k in range(8):
+            a = k * math.pi / 4 + t * 9; r = w * (0.05 + 0.03 * math.sin(t * 23 + k))
+            p.line([(sx, sy), (sx + r * math.cos(a), sy + r * math.sin(a))], (255, 200, 60), 4)
+        p.ell([sx - w * 0.03, sy - w * 0.03, sx + w * 0.03, sy + w * 0.03], (255, 240, 170), ol=None)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=32)
+def medal(w=260, label='', ribbon=(40, 70, 150), glow=0.0):
+    """Gold prize medal on a V ribbon, with an optional label under the face. Generic (no real medal design)."""
+    h = int(w * 1.45); p = Pen(w, h)
+    p.poly([(w * 0.22, 0), (w * 0.44, 0), (w * 0.6, h * 0.42), (w * 0.4, h * 0.46)], ribbon, lw=3)
+    p.poly([(w * 0.78, 0), (w * 0.56, 0), (w * 0.4, h * 0.42), (w * 0.6, h * 0.46)], tuple(min(255, v + 40) for v in ribbon), lw=3)
+    cy = h * 0.66; r = w * 0.4
+    if glow: p.ell([w / 2 - r * 1.25, cy - r * 1.25, w / 2 + r * 1.25, cy + r * 1.25], (255, 236, 150, int(110 * glow)), ol=None)
+    p.ell([w / 2 - r, cy - r, w / 2 + r, cy + r], (232, 184, 64), lw=4)
+    p.ell([w / 2 - r * 0.8, cy - r * 0.8, w / 2 + r * 0.8, cy + r * 0.8], (246, 206, 96), (190, 140, 40), 3)
+    for k in range(9):  # laurel dots
+        a = math.pi * (0.62 + 0.76 * k / 8)
+        for sgn in (-1, 1):
+            x = w / 2 + sgn * r * 0.66 * math.cos(a) * -1; y = cy + r * 0.66 * math.sin(a)
+            p.ell([x - 5, y - 8, x + 5, y + 8], (190, 140, 40), ol=None)
+    if label: p.text(label, w / 2, cy, int(w * 0.13), (90, 60, 20))
+    return p.img()
+
+
+@functools.lru_cache(maxsize=16)
+def newspaper(w=760, mast='LE JOURNAL', head=('LE MARCHAND DE', 'LA MORT EST MORT'), date='1888', col=(244, 238, 222)):
+    """A broadsheet front page: masthead, big headline, grey columns."""
+    h = int(w * 1.05); p = Pen(w, h)
+    p.rect([4, 4, w - 4, h - 4], col, lw=4, r=6)
+    p.text(mast, w / 2, h * 0.08, int(w * 0.075), INK)
+    p.line([(w * 0.05, h * 0.135), (w * 0.95, h * 0.135)], INK, 3); p.line([(w * 0.05, h * 0.15), (w * 0.95, h * 0.15)], INK, 1.5)
+    p.text(date, w * 0.12, h * 0.175, int(w * 0.03), INK)
+    im = p.img()
+    for k, l in enumerate(head):
+        t_ = text_img(l, 'anton', int(w * 0.105), INK)
+        sc = min(1.0, w * 0.9 / t_.width)
+        if sc < 1: t_ = t_.resize((int(t_.width * sc), int(t_.height * sc)), Image.LANCZOS)
+        im.alpha_composite(t_, (int(w / 2 - t_.width / 2), int(h * 0.2 + k * w * 0.125)))
+    p2 = Pen(w, h)
+    y0 = h * 0.2 + len(head) * w * 0.125 + 20
+    for cx in range(3):
+        x0 = w * 0.06 + cx * w * 0.3
+        for k in range(int((h * 0.94 - y0) / 22)):
+            ww = w * 0.26 * (0.7 if k % 5 == 4 else 1)
+            p2.line([(x0, y0 + k * 22), (x0 + ww, y0 + k * 22)], (170, 162, 150), 5)
+    im.alpha_composite(p2.img())
+    return im
+
+
+@functools.lru_cache(maxsize=8)
+def factory(w=220, col=(196, 120, 84)):
+    """Small brick factory with a saw-tooth roof and a chimney (add smoke yourself)."""
+    h = int(w * 0.9); p = Pen(w, h)
+    p.rect([w * 0.7, h * 0.05, w * 0.84, h * 0.6], (150, 90, 70), lw=3)
+    pts = [(4, h * 0.45)]
+    for k in range(3): pts += [(4 + k * w * 0.22, h * 0.3), (4 + (k + 1) * w * 0.22, h * 0.45)]
+    pts += [(w - 4, h * 0.45), (w - 4, h - 4), (4, h - 4)]
+    p.poly(pts, col, lw=3)
+    for k in range(3): p.rect([w * 0.1 + k * w * 0.28, h * 0.6, w * 0.26 + k * w * 0.28, h * 0.78], (250, 226, 150), lw=3)
+    return p.img()
+
+
+def smoke(c, x, y, t, n=4, size=40, col=(200, 196, 190)):
+    for k in range(n):
+        u = (t * 0.6 + k / n) % 1.0
+        r = size * (0.5 + u)
+        overlay(c, lambda d, lay, u=u, r=r: d.ellipse([x + 30 * u - r, y - 160 * u - r, x + 30 * u + r, y - 160 * u + r], fill=col + (int(170 * (1 - u)),)))
+
+
+def magnifier(w=260):
+    h = w; p = Pen(w, h); r = w * 0.32
+    p.line([(w * 0.62, h * 0.62), (w * 0.95, h * 0.95)], (90, 60, 40), 22)
+    p.ell([w * 0.34 - r, h * 0.34 - r, w * 0.34 + r, h * 0.34 + r], (210, 230, 240, 120), INK, 8)
+    return p.img()
+
+
+def stage(width=1080, curtain=(150, 30, 44), floor=(120, 84, 60), spot=0.0):
+    """A ceremony stage: curtains, a dark back wall, a wooden floor from y 1180, optional spotlight cone (0..1)."""
+    c = Image.new('RGBA', (width, H), (0, 0, 0, 255)); p = Pen(width, H)
+    p.rect([-10, 230, width + 10, 1200], (30, 34, 58), ol=None)
+    for k in range(9):
+        x = k * width / 8; p.rect([x - 40, 230, x + 40, 1200], (36, 40, 66), ol=None)
+    p.rect([-10, 1180, width + 10, H + 10], floor, ol=None)
+    for k in range(8): p.line([(0, 1180 + k * 70), (width, 1180 + k * 70)], tuple(max(0, v - 20) for v in floor), 3)
+    for side in (0, 1):
+        x0 = 0 if side == 0 else width - 170
+        p.rect([x0, 230, x0 + 170, 1260], curtain, ol=None)
+        for k in range(4): p.line([(x0 + 20 + k * 40, 240), (x0 + 30 + k * 40, 1250)], tuple(max(0, v - 40) for v in curtain), 6)
+    p.rect([-10, 230, width + 10, 300], curtain, ol=None)
+    c.alpha_composite(p.img())
+    if spot:
+        overlay(c, lambda d, lay: d.polygon([(width / 2 - 70, 230), (width / 2 + 70, 230), (width / 2 + 330, 1300), (width / 2 - 330, 1300)], fill=(255, 244, 200, int(70 * spot))))
     return c
