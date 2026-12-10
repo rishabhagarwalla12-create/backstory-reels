@@ -3,7 +3,7 @@
 Update the table every run (Instagram insights: views, reach, ig_reels_avg_watch_time, reels_skip_rate, saved, shares) for the last ~20 reels. Skip rate is the hook's scorecard (see the 6 Dec weekly review).
 Watched % = avg watch time / reel length. Decisions go in the log at the bottom with the date and the reason.
 
-## Reels (Instagram, lifetime, as of 2026-12-09 17:58 IST for the last 21 rows (Likes and YT views too), older rows from 8 Dec 11:45 IST / 6 Dec 11:50 IST. Likes and YT views (YouTube Shorts views, via Zapier) added 8 Dec; the first 4 YouTube uploads were the owner's, so — . Skip % = reels_skip_rate, the share of views that swiped away in the first 3 s, first pulled 6 Dec; bold = ≤53%)
+## Reels (Instagram, lifetime, as of 2026-12-10 11:44 IST for the last 20 rows (Likes and YT views too), older rows from 9 Dec 17:58 IST / 8 Dec 11:45 IST / 6 Dec 11:50 IST. Likes and YT views (YouTube Shorts views, via Zapier) added 8 Dec; the first 4 YouTube uploads were the owner's, so — . Skip % = reels_skip_rate, the share of views that swiped away in the first 3 s, first pulled 6 Dec; bold = ≤53%)
 | Date | Slot | Reel | Len s | Views | Reach | Avg watch s | Watched % | Skip % | Saves | Shares | Likes | YT views |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 11-19 | 1:30 PM | Dubai: City of Gold | ~60 | 218 | 175 | 10.5 | ~18% | 62 | 0 | 0 | 5 | — |
@@ -28,26 +28,26 @@ Watched % = avg watch time / reel length. Decisions go in the log at the bottom 
 | 11-28 | 7 PM | How free Jio data won India: 2 in 3 telcos gone | 41 | 232 | 198 | 8.4 | 20% | **51.2** | 0 | 0 | 1 | 30 |
 | 11-29 | 1:30 PM | Charities own two-thirds of Tata, and just sued it | 42 | 143 | 123 | 2.8 | 7% | 79.7 | 0 | 0 | 0 | 40 |
 | 11-29 | 7 PM | GTA 6's ₹35,000 crore day vs India's cinemas | 40 | 205 | 177 | 8.6 | 21% | 55.1 | 0 | 4 | 4 | 54 |
-| 11-30 | 1:30 PM | Your gold lost ₹50,000+ per 10 g: the reason is in America | 48 | **959** | 843 | 9.3 | 19% | **52.8** | 4 | 1 | 7 | 39 |
+| 11-30 | 1:30 PM | Your gold lost ₹50,000+ per 10 g: the reason is in America | 48 | **959** | 843 | 9.3 | 19% | **52.8** | **4** | 1 | 7 | 39 |
 | 11-30 | 7 PM | India's 7.9% growth could raise your EMI | 47 | 127 | 116 | 7.5 | 16% | 66.1 | 0 | 0 | 3 | 15 |
 | 12-01 | 1:30 PM | Your next phone up to ₹10,000 costlier: blame AI | 44 | 152 | 125 | 7.6 | 17% | 61.6 | 1 | 0 | 3 | 28 |
 | 12-01 | 7 PM | Your taxes paid for "free" UPI | 41 | 126 | 108 | 5.4 | 13% | 60 | 0 | 0 | 1 | 15 |
 | 12-02 | 1:30 PM | Your ₹1 lakh in the bank is losing ₹3,400 a year | 44 | 131 | 120 | 7.1 | 16% | 59 | 1 | 0 | 2 | 22 |
-| 12-02 | 7 PM | Never missed a gold loan payment? Your gold can still be auctioned | 42 | 125 | 101 | 6.0 | 14% | 69.7 | 1 | 0 | 1 | 29 |
-| 12-03 | 1:30 PM | Dhoni quit the IPL: why he could wear yellow again, in South Africa | 46 | **1,046** | 886 | **13.7** | 30% | **52.1** | 0 | 3 | 23 | **736** |
+| 12-02 | 7 PM | Never missed a gold loan payment? Your gold can still be auctioned | 42 | 125 | 101 | 6.0 | 14% | 69.7 | 1 | 0 | 1 | 30 |
+| 12-03 | 1:30 PM | Dhoni quit the IPL: why he could wear yellow again, in South Africa | 46 | **1,046** | 886 | **13.7** | 30% | **52.1** | 0 | **3** | 23 | **736** |
 | 12-03 | 7 PM | IPL team bid ₹25 crore, the player gets ₹18 crore: the overseas pay cap | 43 | 170 | 145 | 9.4 | 22% | 71.5 | 1 | 0 | 2 | 78 |
 | 12-04 | 1:30 PM | India's emergency cooking gas stock: about 2 days | 41 | 128 | 111 | 5.8 | 14% | 65.5 | 1 | 0 | 1 | 20 |
 | 12-04 | 7 PM | Ramayana made ~₹1,900 crore, its makers got about half | 42 | 140 | 116 | 6.7 | 16% | 71.9 | 0 | 0 | 1 | 6 |
 | 12-05 | 1:30 PM | Warren Buffett made over 95% of his money after 60 | 40 | 123 | 99 | 4.1 | 10% | 79 | 0 | 0 | 1 | **519** |
-| 12-05 | 7 PM | India pays Kohli ₹3 crore a year, his IPL team ₹21 crore | 46 | 121 | 113 | 9.8 | 21% | 71.6 | 0 | 0 | 2 | **835** |
+| 12-05 | 7 PM | India pays Kohli ₹3 crore a year, his IPL team ₹21 crore | 46 | 125 | 114 | 9.9 | 22% | 71.8 | 0 | 0 | 2 | **835** |
 | 12-06 | 1:30 PM | Your silver lost 60% since January: solar is why | 44 | 349 | 285 | 5.4 | 12% | 74.8 | 0 | 0 | 1 | 79 |
 | 12-06 | 7 PM | Your WhatsApp could stop working on 1 Jan if its SIM isn't in your phone | 43 | 112 | 90 | 6.4 | 15% | 72.8 | 1 | 0 | 0 | 45 |
-| 12-07 | 1:30 PM | Your rupee's best month in 8 years: the AI India doesn't have | 43 | 150 | 125 | **13.1** | 30% | **46.1** | 0 | 0 | 2 | 38 |
-| 12-07 | 7 PM | Your phone can't run BGMI? In 3 days, it might: BGMI Air | 42 | 130 | 115 | 5.8 | 14% | 72.3 | 0 | 0 | 0 | 46 |
-| 12-08 | 1:30 PM | Sehwag's son made the IPL auction list, Warner didn't | 40 | 187 | 148 | **14.8** | 37% | **42.8** | 0 | 0 | 3 | **515** |
-| 12-08 | 7 PM | India's oil got cheaper in a war: the world has too much oil (first ENDING RULES reel) | 37 | 123 | 100 | 7.5 | 20% | 57.3 | 0 | 0 | 2 | 74 |
-| 12-09 | 1:30 PM | Why every pyramid scheme collapses: Korvio Coin (first 90–150 s illustrated reel; ~4.5 h) | 93 | 129 | 112 | **11.5** | 12% | **52.2** | 0 | 0 | 1 | 11 |
-| 12-09 | 7 PM | How 2008 crashed India's market: one US home loan to Lehman to the Sensex (owner's idea; numbers next run) | 92 | — | — | — | — | — | — | — | — | — |
+| 12-07 | 1:30 PM | Your rupee's best month in 8 years: the AI India doesn't have | 43 | 150 | 125 | **13.1** | 30% | **46.1** | 0 | 0 | 2 | 40 |
+| 12-07 | 7 PM | Your phone can't run BGMI? In 3 days, it might: BGMI Air | 42 | 130 | 115 | 5.8 | 14% | 72.3 | 0 | 0 | 0 | 47 |
+| 12-08 | 1:30 PM | Sehwag's son made the IPL auction list, Warner didn't | 40 | 187 | 148 | **14.8** | 37% | **42.8** | 0 | 0 | 3 | **598** |
+| 12-08 | 7 PM | India's oil got cheaper in a war: the world has too much oil (first ENDING RULES reel) | 37 | 123 | 103 | 7.4 | 20% | 60.2 | 0 | 0 | 2 | 94 |
+| 12-09 | 1:30 PM | Why every pyramid scheme collapses: Korvio Coin (first 90–150 s illustrated reel) | 93 | 130 | 115 | 11.2 | 12% | 53.5 | 0 | 0 | 1 | 12 |
+| 12-09 | 7 PM | How 2008 crashed India's market: one US home loan to Lehman to the Sensex (owner's idea; ~16 h) | 92 | 141 | 114 | **16.4** | 18% | 53.9 | 0 | 0 | 2 | 23 |
 
 ## What the numbers say (25 Nov)
 - Every reel gets a test audience of ~100–200. Only the ones that **held people 13+ seconds on average** (rupee, oil, PlayStation) got pushed to 500–1,200. Watch time is the lever.

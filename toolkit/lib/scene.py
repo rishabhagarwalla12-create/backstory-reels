@@ -693,3 +693,211 @@ def sale_sign(w=150, label='FOR SALE', col=(196, 62, 52)):
     pn.rect([3, 3, w - 3, h * 0.48], col, lw=4, r=6)
     pn.text(label, w / 2, h * 0.25, int(w * 0.15), (255, 255, 255))
     return pn.img()
+
+
+# ---------------------------------------------------------------- more props (10 Dec 2026, Gukesh world-title reel)
+PIECE_W, PIECE_B = (246, 240, 226), (44, 46, 58)
+
+
+@functools.lru_cache(maxsize=64)
+def chess_piece(kind='king', side='w', h=200):
+    """Side-view Staunton-style piece. kind: king | queen | rook | bishop | knight | pawn; side 'w' or 'b'."""
+    w = int(h * 0.62); p = Pen(w, h); s = h / 200; cx = w / 2
+    fill = PIECE_W if side == 'w' else PIECE_B
+    ol = INK if side == 'w' else (150, 154, 170)
+    def X(v): return cx + v * s
+    def Y(v): return v * s
+    # base + collar common to all
+    p.rect([X(-52), Y(176), X(52), Y(196)], fill, ol, 3.5, r=6)
+    p.rect([X(-42), Y(162), X(42), Y(178)], fill, ol, 3.5, r=5)
+    if kind == 'pawn':
+        p.poly([(X(-20), Y(80)), (X(20), Y(80)), (X(34), Y(164)), (X(-34), Y(164))], fill, ol, 3.5)
+        p.rect([X(-26), Y(74), X(26), Y(86)], fill, ol, 3, r=4)
+        p.ell([X(-24), Y(30), X(24), Y(78)], fill, ol, 3.5)
+    elif kind == 'rook':
+        p.poly([(X(-28), Y(60)), (X(28), Y(60)), (X(36), Y(164)), (X(-36), Y(164))], fill, ol, 3.5)
+        p.rect([X(-38), Y(30), X(38), Y(64)], fill, ol, 3.5, r=3)
+        for k in (-1, 1):
+            p.rect([X(-12 + k * 0) - 1, Y(28), X(12), Y(44)], (0, 0, 0, 0) if False else fill, None, 0)
+        p.rect([X(-14), Y(28), X(-6), Y(42)], (255, 255, 255, 0), None, 0)
+        for x0 in (-24, 4):  # notches
+            p.rect([X(x0), Y(28), X(x0 + 10), Y(42)], (210, 200, 180) if side == 'w' else (24, 26, 34), ol, 2.5)
+    elif kind == 'bishop':
+        p.poly([(X(-18), Y(88)), (X(18), Y(88)), (X(32), Y(164)), (X(-32), Y(164))], fill, ol, 3.5)
+        p.rect([X(-28), Y(82), X(28), Y(94)], fill, ol, 3, r=4)
+        p.ell([X(-26), Y(22), X(26), Y(90)], fill, ol, 3.5)
+        p.ell([X(-6), Y(8), X(6), Y(22)], fill, ol, 3)
+        p.line([(X(6), Y(34)), (X(-10), Y(58))], ol, 4)
+    elif kind == 'knight':
+        p.poly([(X(-34), Y(164)), (X(34), Y(164)), (X(30), Y(110)), (X(14), Y(70)), (X(26), Y(66)), (X(40), Y(76)), (X(46), Y(60)),
+                (X(16), Y(26)), (X(4), Y(10)), (X(-6), Y(24)), (X(-26), Y(40)), (X(-36), Y(86)), (X(-22), Y(120))], fill, ol, 3.5)
+        p.ell([X(12), Y(36), X(20), Y(44)], ol, None)
+    elif kind in ('queen', 'king'):
+        p.poly([(X(-22), Y(70)), (X(22), Y(70)), (X(36), Y(164)), (X(-36), Y(164))], fill, ol, 3.5)
+        p.rect([X(-32), Y(62), X(32), Y(76)], fill, ol, 3, r=4)
+        if kind == 'queen':
+            p.poly([(X(-30), Y(64)), (X(-36), Y(24)), (X(-18), Y(44)), (X(0), Y(16)), (X(18), Y(44)), (X(36), Y(24)), (X(30), Y(64))], fill, ol, 3.5)
+            for bx in (-36, 0, 36): p.ell([X(bx - 6), Y(10 if bx == 0 else 18), X(bx + 6), Y(22 if bx == 0 else 30)], fill, ol, 2.5)
+        else:
+            p.poly([(X(-30), Y(64)), (X(-26), Y(36)), (X(26), Y(36)), (X(30), Y(64))], fill, ol, 3.5)
+            p.rect([X(-5), Y(4), X(5), Y(38)], fill, ol, 3)
+            p.rect([X(-15), Y(13), X(15), Y(23)], fill, ol, 3)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=8)
+def chess_board(w=900, depth=320, inset=0.16, light=(240, 218, 176), dark=(170, 116, 74)):
+    """Board seen from the front at an angle: a trapezoid of 8x8 squares plus its front edge. Cached."""
+    h = depth + 40; p = Pen(w, h); x0n, x1n = 0, w; x0f, x1f = w * inset, w * (1 - inset)
+    def pt(f, r):  # f, r in 0..8 (r=0 near edge)
+        y = depth - depth * r / 8; xl = x0n + (x0f - x0n) * r / 8; xr = x1n + (x1f - x1n) * r / 8
+        return (xl + (xr - xl) * f / 8, y)
+    p.poly([(0, depth), (w, depth), (w, depth + 34), (0, depth + 34)], (120, 78, 48), lw=3.5)
+    for r in range(8):
+        for f in range(8):
+            col = light if (f + r) % 2 else dark
+            p.poly([pt(f, r), pt(f + 1, r), pt(f + 1, r + 1), pt(f, r + 1)], col, ol=None)
+    p.poly([pt(0, 0), pt(8, 0), pt(8, 8), pt(0, 8)], None, lw=4)
+    return p.img()
+
+
+def board_xy(cx, top_y, f, r, w=900, depth=320, inset=0.16):
+    """Screen point (and a depth scale) of square centre (file f, rank r, 0..7, r=0 nearest) on a chess_board pasted with
+    its top-left at (cx - w/2, top_y). Stand a piece with on_ground(c, piece, x, ground=y, scale=sc)."""
+    ff, rr = f + 0.5, r + 0.5
+    y = depth - depth * rr / 8; xl = (w * inset) * rr / 8; xr = w + (w * (1 - inset) - w) * rr / 8
+    return cx - w / 2 + xl + (xr - xl) * ff / 8, top_y + y + depth * 0.03, 1 - 0.28 * rr / 8
+
+
+@functools.lru_cache(maxsize=8)
+def crown(w=220, col=(232, 184, 64)):
+    h = int(w * 0.62); p = Pen(w, h)
+    p.poly([(w * 0.08, h * 0.9), (w * 0.02, h * 0.22), (w * 0.3, h * 0.52), (w * 0.5, h * 0.06), (w * 0.7, h * 0.52), (w * 0.98, h * 0.22), (w * 0.92, h * 0.9)], col, lw=4)
+    p.rect([w * 0.07, h * 0.78, w * 0.93, h * 0.97], tuple(int(v * 0.85) for v in col), lw=4, r=6)
+    for bx, by in ((0.02, 0.22), (0.5, 0.06), (0.98, 0.22)): p.ell([w * bx - 12, h * by - 12, w * bx + 12, h * by + 12], (196, 62, 52), lw=3)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=8)
+def flag(country='india', w=150):
+    """Simple national flag on a pole-less card: 'india' or 'uzbekistan'."""
+    h = int(w * 0.66); p = Pen(w, h)
+    if country == 'india':
+        for i, col in enumerate([(255, 153, 51), (255, 255, 255), (19, 136, 8)]): p.rect([2, 2 + i * (h - 4) / 3, w - 2, 2 + (i + 1) * (h - 4) / 3], col, ol=None)
+        r = h / 7; p.ell([w / 2 - r, h / 2 - r, w / 2 + r, h / 2 + r], None, (0, 0, 128), 2.5)
+        for k in range(12):
+            a = k * math.pi / 6; p.line([(w / 2, h / 2), (w / 2 + r * math.cos(a), h / 2 + r * math.sin(a))], (0, 0, 128), 1.2)
+    else:  # Uzbekistan: blue / white / green with thin red lines, white crescent
+        for i, col in enumerate([(30, 150, 200), (255, 255, 255), (30, 160, 70)]): p.rect([2, 2 + i * (h - 4) / 3, w - 2, 2 + (i + 1) * (h - 4) / 3], col, ol=None)
+        for yy in ((h - 4) / 3 + 2, 2 * (h - 4) / 3 + 2): p.rect([2, yy - 2, w - 2, yy + 2], (206, 30, 40), ol=None)
+        r = h * 0.11; cx0, cy0 = w * 0.16, h * 0.17
+        p.ell([cx0 - r, cy0 - r, cx0 + r, cy0 + r], (255, 255, 255), ol=None)
+        p.ell([cx0 - r + r * 0.45, cy0 - r, cx0 + r + r * 0.45, cy0 + r], (30, 150, 200), ol=None)
+        for k in range(5): p.ell([w * 0.28 + k * w * 0.07 - 3, h * 0.12 - 3, w * 0.28 + k * w * 0.07 + 3, h * 0.12 + 3], (255, 255, 255), ol=None)
+    p.rect([2, 2, w - 2, h - 2], None, lw=3)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=32)
+def chess_clock(w=420, left='7:30', right='PM', press='l'):
+    """Two-faced tournament clock with text on each face; `press` = which button is down."""
+    h = int(w * 0.62); p = Pen(w, h)
+    for side, bx in (('l', 0.25), ('r', 0.75)):
+        top = h * (0.08 if side != press else 0.13)
+        p.rect([w * bx - w * 0.06, top, w * bx + w * 0.06, top + h * 0.1], (196, 62, 52) if side == press else (90, 92, 104), lw=3, r=6)
+    p.rect([w * 0.03, h * 0.2, w * 0.97, h * 0.96], (92, 64, 44), lw=4, r=18)
+    for txt, bx in ((left, 0.27), (right, 0.73)):
+        p.rect([w * bx - w * 0.2, h * 0.36, w * bx + w * 0.2, h * 0.8], (236, 240, 230), lw=3.5, r=10)
+        size = int(h * 0.24) if len(txt) <= 5 else int(h * 0.17)
+        p.text(txt, w * bx, h * 0.58, size, INK)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=8)
+def balloon(col=(196, 62, 52), w=90):
+    h = int(w * 2.2); p = Pen(w, h)
+    p.line([(w / 2, w * 1.15), (w / 2 - 8, h * 0.75), (w / 2 + 6, h - 4)], INK, 2.5)
+    p.ell([4, 4, w - 4, w * 1.18], col, lw=3.5)
+    p.ell([w * 0.24, w * 0.2, w * 0.4, w * 0.42], (255, 255, 255, 150), ol=None)
+    p.poly([(w / 2 - 7, w * 1.2), (w / 2 + 7, w * 1.2), (w / 2, w * 1.1)], col, lw=2.5)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def cake(w=220):
+    h = int(w * 0.9); p = Pen(w, h)
+    p.rect([w * 0.1, h * 0.45, w * 0.9, h * 0.94], (246, 214, 222), lw=4, r=12)
+    p.rect([w * 0.1, h * 0.45, w * 0.9, h * 0.6], (250, 248, 240), lw=4, r=12)
+    for k in range(3):
+        x = w * (0.3 + k * 0.2); p.rect([x - 6, h * 0.22, x + 6, h * 0.46], (90, 130, 190), lw=2.5)
+        p.ell([x - 8, h * 0.08, x + 8, h * 0.22], (250, 190, 60), ol=(200, 120, 40), lw=2)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def lakeside_world(width=1500, seed=6):
+    """Alpine lake town (Geneva-like): sky, snowy ridges, a blue lake band, a waterfront of pale villas. Cached.
+    The lake spans y 980-1180; draw a fountain jet or boats on it per frame."""
+    c = sky(width, H, (150, 196, 228), (228, 238, 242)).copy(); r = _rng(seed)
+    for i in range(4):
+        cw = int(r.integers(200, 300)); c.alpha_composite(cloud(cw, i + seed), (int(width * (i + 0.3) / 4), int(r.integers(270, 420))))
+    c.alpha_composite(hills(width, 520, seed), (0, 520))
+    p = Pen(width, 460)
+    p.rect([-10, 0, width + 10, 200], (86, 150, 196), ol=None)
+    for k in range(9):
+        yy = 30 + k * 20; p.line([(r.uniform(0, width), yy), (r.uniform(0, width), yy)], (140, 190, 222), 3)
+    p.rect([-10, 196, width + 10, 214], (200, 194, 182), lw=3)
+    x = -20
+    while x < width:
+        bw = int(r.integers(170, 250)); bh = int(r.integers(140, 230)); col = WALLS[int(r.integers(0, len(WALLS)))]
+        p.rect([x, 214 + 230 - bh, x + bw, 470], col, lw=3)
+        p.poly([(x - 8, 214 + 230 - bh), (x + bw / 2, 214 + 230 - bh - 50), (x + bw + 8, 214 + 230 - bh)], (176, 92, 70), lw=3)
+        for wy in range(214 + 230 - bh + 24, 430, 50):
+            for wx in range(x + 22, x + bw - 34, 46): p.rect([wx, wy, wx + 22, wy + 30], (206, 222, 232), lw=2)
+        x += bw + int(r.integers(10, 40))
+    c.alpha_composite(p.img(), (0, 980))
+    c.alpha_composite(road(width, H - 1440), (0, 1440))
+    return c
+
+
+@functools.lru_cache(maxsize=4)
+def skyline(width=1500, height=640, seed=8):
+    """Generic modern skyline of glass towers (no real landmark)."""
+    r = _rng(seed); p = Pen(width, height); x = -20
+    while x < width:
+        bw = int(r.integers(90, 170)); bh = int(r.integers(240, height)); col = (186 + int(r.integers(-10, 10)), 206, 220)
+        p.rect([x, height - bh, x + bw, height + 10], col, ol=(120, 140, 156), lw=3)
+        if r.random() < 0.4: p.poly([(x, height - bh), (x + bw / 2, height - bh - 40), (x + bw, height - bh)], col, ol=(120, 140, 156), lw=3)
+        for wy in range(height - bh + 20, height - 20, 34): p.line([(x + 10, wy), (x + bw - 10, wy)], (150, 176, 196), 2)
+        x += bw + int(r.integers(-10, 20))
+    return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def hall(night=False, width=1080):
+    """Indoor match hall: panelled wall, a big window (lake and mountains by day, dark blue by night), a wooden table front
+    whose top edge is at y 1130. Put chess_board() on it at top y ~ 1130 - depth."""
+    c = Image.new('RGBA', (width, H), (0, 0, 0, 255)); p = Pen(width, H)
+    wall = (232, 222, 204) if not night else (120, 112, 120)
+    p.rect([-10, 230, width + 10, 1500], wall, ol=None)
+    for x in range(40, width, 250): p.rect([x, 900, x + 210, 1100], tuple(max(0, v - 18) for v in wall), lw=3, r=6)
+    wx0, wx1, wy0, wy1 = 170, width - 170, 330, 820
+    p.rect([wx0 - 16, wy0 - 16, wx1 + 16, wy1 + 16], (150, 112, 80), lw=4, r=8)
+    if night:
+        p.rect([wx0, wy0, wx1, wy1], (28, 40, 78), lw=3)
+        rr = _rng(3)
+        for _ in range(26): sx, sy = rr.uniform(wx0 + 10, wx1 - 10), rr.uniform(wy0 + 10, wy0 + 300); p.ell([sx - 3, sy - 3, sx + 3, sy + 3], (250, 246, 220), ol=None)
+        p.ell([wx1 - 170, wy0 + 50, wx1 - 90, wy0 + 130], (250, 244, 214), ol=None)
+        p.poly([(wx0, wy1 - 120), (wx0 + 200, wy1 - 260), (wx0 + 380, wy1 - 140), (wx0 + 560, wy1 - 280), (wx1, wy1 - 150), (wx1, wy1), (wx0, wy1)], (44, 54, 92), ol=None)
+    else:
+        p.rect([wx0, wy0, wx1, wy1], (170, 208, 232), lw=3)
+        p.poly([(wx0, wy1 - 150), (wx0 + 200, wy1 - 330), (wx0 + 380, wy1 - 170), (wx0 + 560, wy1 - 340), (wx1, wy1 - 180), (wx1, wy1 - 90), (wx0, wy1 - 90)], (196, 210, 222), lw=3)
+        for px, py in ((wx0 + 200, wy1 - 330), (wx0 + 560, wy1 - 340)): p.poly([(px, py), (px + 40, py + 46), (px - 40, py + 46)], (252, 252, 252), ol=None)
+        p.rect([wx0, wy1 - 90, wx1, wy1], (86, 150, 196), ol=None)
+    p.line([((wx0 + wx1) / 2, wy0), ((wx0 + wx1) / 2, wy1)], (150, 112, 80), 10)
+    p.rect([-10, 1500, width + 10, H + 10], (150, 108, 76) if not night else (90, 66, 50), ol=None)
+    p.rect([60, 1130, width - 60, 1180], (126, 84, 54), lw=4, r=6)
+    p.rect([90, 1176, width - 90, 1500], (104, 68, 44), lw=4)
+    p.rect([130, 1210, width - 130, 1470], (116, 78, 52), lw=3, r=8)
+    c.alpha_composite(p.img())
+    return c
