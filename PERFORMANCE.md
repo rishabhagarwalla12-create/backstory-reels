@@ -48,6 +48,7 @@ Watched % = avg watch time / reel length. Decisions go in the log at the bottom 
 | 12-08 | 7 PM | India's oil got cheaper in a war: the world has too much oil (first ENDING RULES reel) | 37 | 123 | 103 | 7.4 | 20% | 60.2 | 0 | 0 | 2 | 94 |
 | 12-09 | 1:30 PM | Why every pyramid scheme collapses: Korvio Coin (first 90–150 s illustrated reel) | 93 | 130 | 115 | 11.2 | 12% | 53.5 | 0 | 0 | 1 | 12 |
 | 12-09 | 7 PM | How 2008 crashed India's market: one US home loan to Lehman to the Sensex (owner's idea; ~16 h) | 92 | 141 | 114 | **16.4** | 18% | 53.9 | 0 | 0 | 2 | 23 |
+| 12-10 | 1:30 PM | Gukesh can lose his world title tonight, with a draw: how a chess title match is scored (first chess reel; numbers next run) | 98 | — | — | — | — | — | — | — | — | — |
 
 ## What the numbers say (25 Nov)
 - Every reel gets a test audience of ~100–200. Only the ones that **held people 13+ seconds on average** (rupee, oil, PlayStation) got pushed to 500–1,200. Watch time is the lever.
