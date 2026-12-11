@@ -3,7 +3,7 @@
 Update the table every run (Instagram insights: views, reach, ig_reels_avg_watch_time, reels_skip_rate, saved, shares) for the last ~20 reels. Skip rate is the hook's scorecard (see the 6 Dec weekly review).
 Watched % = avg watch time / reel length. Decisions go in the log at the bottom with the date and the reason.
 
-## Reels (Instagram, lifetime, as of 2026-12-10 ~17:50 IST for the last 20 rows (Likes and YT views too; only Gukesh, 2008 and a few YT counts moved since 11:44), older rows from 9 Dec 17:58 IST / 8 Dec 11:45 IST / 6 Dec 11:50 IST. Likes and YT views (YouTube Shorts views, via Zapier) added 8 Dec; the first 4 YouTube uploads were the owner's, so — . Skip % = reels_skip_rate, the share of views that swiped away in the first 3 s, first pulled 6 Dec; bold = ≤53%)
+## Reels (Instagram, lifetime, as of 2026-12-11 ~12:00 IST for the last 20 rows (Likes and YT views too; only Gukesh, Nobel, Kohli and the auction list moved since 10 Dec 17:50), older rows from 9 Dec 17:58 IST / 8 Dec 11:45 IST / 6 Dec 11:50 IST. Likes and YT views (YouTube Shorts views, via Zapier) added 8 Dec; the first 4 YouTube uploads were the owner's, so — . Skip % = reels_skip_rate, the share of views that swiped away in the first 3 s, first pulled 6 Dec; bold = ≤53%)
 | Date | Slot | Reel | Len s | Views | Reach | Avg watch s | Watched % | Skip % | Saves | Shares | Likes | YT views |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 11-19 | 1:30 PM | Dubai: City of Gold | ~60 | 218 | 175 | 10.5 | ~18% | 62 | 0 | 0 | 5 | — |
@@ -39,17 +39,18 @@ Watched % = avg watch time / reel length. Decisions go in the log at the bottom 
 | 12-04 | 1:30 PM | India's emergency cooking gas stock: about 2 days | 41 | 128 | 111 | 5.8 | 14% | 65.5 | 1 | 0 | 1 | 20 |
 | 12-04 | 7 PM | Ramayana made ~₹1,900 crore, its makers got about half | 42 | 140 | 116 | 6.7 | 16% | 71.9 | 0 | 0 | 1 | 6 |
 | 12-05 | 1:30 PM | Warren Buffett made over 95% of his money after 60 | 40 | 123 | 99 | 4.1 | 10% | 79 | 0 | 0 | 1 | **519** |
-| 12-05 | 7 PM | India pays Kohli ₹3 crore a year, his IPL team ₹21 crore | 46 | 125 | 114 | 9.9 | 22% | 71.8 | 0 | 0 | 2 | **835** |
+| 12-05 | 7 PM | India pays Kohli ₹3 crore a year, his IPL team ₹21 crore | 46 | 126 | 115 | 9.8 | 21% | 71.2 | 0 | 0 | 2 | **835** |
 | 12-06 | 1:30 PM | Your silver lost 60% since January: solar is why | 44 | 349 | 285 | 5.4 | 12% | 74.8 | 0 | 0 | 1 | 79 |
 | 12-06 | 7 PM | Your WhatsApp could stop working on 1 Jan if its SIM isn't in your phone | 43 | 112 | 90 | 6.4 | 15% | 72.8 | 1 | 0 | 0 | 45 |
 | 12-07 | 1:30 PM | Your rupee's best month in 8 years: the AI India doesn't have | 43 | 150 | 125 | **13.1** | 30% | **46.1** | 0 | 0 | 2 | 40 |
 | 12-07 | 7 PM | Your phone can't run BGMI? In 3 days, it might: BGMI Air | 42 | 130 | 115 | 5.8 | 14% | 72.3 | 0 | 0 | 0 | 47 |
-| 12-08 | 1:30 PM | Sehwag's son made the IPL auction list, Warner didn't | 40 | 187 | 148 | **14.8** | 37% | **42.8** | 0 | 0 | 3 | **607** |
+| 12-08 | 1:30 PM | Sehwag's son made the IPL auction list, Warner didn't | 40 | 188 | 149 | **14.7** | 37% | **43.1** | 0 | 0 | 3 | **607** |
 | 12-08 | 7 PM | India's oil got cheaper in a war: the world has too much oil (first ENDING RULES reel) | 37 | 123 | 103 | 7.4 | 20% | 60.2 | 0 | 0 | 2 | 97 |
 | 12-09 | 1:30 PM | Why every pyramid scheme collapses: Korvio Coin (first 90–150 s illustrated reel) | 93 | 130 | 115 | 11.2 | 12% | 53.5 | 0 | 0 | 1 | 12 |
 | 12-09 | 7 PM | How 2008 crashed India's market: one US home loan to Lehman to the Sensex (owner's idea) | 92 | 142 | 116 | **16.3** | 18% | 54.3 | 0 | 0 | 2 | 31 |
-| 12-10 | 1:30 PM | Gukesh can lose his world title tonight, with a draw: how a chess title match is scored (first chess reel; ~4.5 h) | 98 | **910** | 618 | **32.7** | 33% | **19.1** | 0 | **3** | **25** | **248** |
-| 12-10 | 7 PM | The Nobel Peace Prize runs on dynamite money: why an explosives maker paid for peace (ceremony day; numbers next run) | 92 | — | — | — | — | — | — | — | — | — |
+| 12-10 | 1:30 PM | Gukesh can lose his world title tonight, with a draw: how a chess title match is scored (first chess reel; ~28 h) | 98 | **1,292** | 1,080 | **31.8** | 32% | **26.5** | 0 | **7** | **44** | **1,023** |
+| 12-10 | 7 PM | The Nobel Peace Prize runs on dynamite money: why an explosives maker paid for peace (ceremony day; ~17 h) | 92 | 130 | 108 | **20.5** | 22% | **45** | 0 | 1 | 2 | 24 |
+| 12-11 | 1:30 PM | Gukesh lost his world title to a 21-year-old: how Uzbekistan built Sindarov, and his road through India (numbers next run) | 108 | — | — | — | — | — | — | — | — | — |
 
 ## What the numbers say (25 Nov)
 - Every reel gets a test audience of ~100–200. Only the ones that **held people 13+ seconds on average** (rupee, oil, PlayStation) got pushed to 500–1,200. Watch time is the lever.

@@ -932,8 +932,20 @@ def dynamite(w=260, fuse=1.0, t=0.0, spark=True):
 
 
 @functools.lru_cache(maxsize=32)
-def medal(w=260, label='', ribbon=(40, 70, 150), glow=0.0):
-    """Gold prize medal on a V ribbon, with an optional label under the face. Generic (no real medal design)."""
+def medal(w=260, label='', ribbon=(40, 70, 150), glow=0.0, metal='gold'):
+    """Prize medal on a V ribbon, with an optional label on the face. metal: gold | silver | bronze (11 Dec 2026).
+    Generic (no real medal design)."""
+    if metal != 'gold':
+        im = medal(w, '', ribbon, glow, 'gold'); a = np.array(im).astype(np.float32)
+        tint = {'silver': (196, 200, 210), 'bronze': (196, 124, 72)}[metal]
+        face = (a[..., 0] > 150) & (a[..., 1] > 100) & (a[..., 2] < 140) & (a[..., 3] > 0)
+        lum = (0.3 * a[..., 0] + 0.59 * a[..., 1] + 0.11 * a[..., 2]) / 200.0
+        for ch in range(3): a[..., ch] = np.where(face, np.clip(tint[ch] * lum, 0, 255), a[..., ch])
+        im = Image.fromarray(a.astype(np.uint8), 'RGBA')
+        if label:
+            t = text_img(label, 'anton', int(w * 0.16), (60, 50, 40)); h = int(w * 1.45)
+            im.alpha_composite(t, (int(w / 2 - t.width / 2), int(h * 0.66 - t.height / 2)))
+        return im
     h = int(w * 1.45); p = Pen(w, h)
     p.poly([(w * 0.22, 0), (w * 0.44, 0), (w * 0.6, h * 0.42), (w * 0.4, h * 0.46)], ribbon, lw=3)
     p.poly([(w * 0.78, 0), (w * 0.56, 0), (w * 0.4, h * 0.42), (w * 0.6, h * 0.46)], tuple(min(255, v + 40) for v in ribbon), lw=3)
@@ -1019,3 +1031,44 @@ def stage(width=1080, curtain=(150, 30, 44), floor=(120, 84, 60), spot=0.0):
     if spot:
         overlay(c, lambda d, lay: d.polygon([(width / 2 - 70, 230), (width / 2 + 70, 230), (width / 2 + 330, 1300), (width / 2 - 330, 1300)], fill=(255, 244, 200, int(70 * spot))))
     return c
+
+
+# ---------------------------------------------------------------- more props (11 Dec 2026, Sindarov reel)
+@functools.lru_cache(maxsize=4)
+def beach_world(width=1500, seed=11):
+    """Goa-like beach: warm sky, sea band (y 900-1120), sand below, palm trees and a beach shack. Cached."""
+    c = sky(width, H, (120, 190, 230), (250, 226, 190)).copy(); r = _rng(seed)
+    for i in range(4): c.alpha_composite(cloud(220, i + seed), (int(80 + i * 360), int(300 + (i % 2) * 110)))
+    p = Pen(width, H)
+    p.ell([width - 380, 520, width - 220, 680], (255, 214, 120), ol=None)
+    p.rect([-10, 900, width + 10, 1120], (40, 140, 186), ol=None)
+    for k in range(14):
+        y = 930 + k * 14; x = (k * 157) % width; p.line([(x, y), (x + 120, y)], (150, 210, 236), 3)
+    p.poly([(-10, 1120), (width + 10, 1100), (width + 10, H + 10), (-10, H + 10)], (238, 210, 160), ol=None)
+    p.poly([(-10, 1120), (width + 10, 1100), (width + 10, 1135), (-10, 1150)], (250, 250, 246), ol=None)
+    for x, hgt, lean in ((120, 620, 0.10), (380, 520, -0.06), (1180, 600, -0.10), (1400, 500, 0.07)):
+        base = 1200 + (x % 3) * 20; top = (x + lean * hgt, base - hgt)
+        p.poly([(x - 16, base), (x + 16, base), (top[0] + 9, top[1]), (top[0] - 9, top[1])], (140, 100, 64), lw=3)
+        for a in range(7):
+            ang = math.pi * (1.05 + a * 0.15); L = 170
+            p.poly([top, (top[0] + L * math.cos(ang) * 0.6, top[1] + L * math.sin(ang) * 0.35 - 30),
+                    (top[0] + L * math.cos(ang), top[1] + L * math.sin(ang) * 0.5 + 40)], (60, 150, 80), lw=3)
+        p.ell([top[0] - 22, top[1] - 6, top[0] + 6, top[1] + 22], (120, 84, 50), ol=None)
+    p.rect([640, 1010, 900, 1180], (200, 150, 96), lw=3)
+    p.poly([(610, 1020), (770, 930), (930, 1020)], (176, 120, 70), lw=3)
+    p.rect([660, 1040, 880, 1080], (250, 230, 200), lw=2, r=6)
+    c.alpha_composite(p.img())
+    return c
+
+
+def trophy(w=240, col=(232, 184, 64), label=''):
+    """Generic cup trophy on a plinth, optional label on the plinth."""
+    h = int(w * 1.3); p = Pen(w, h)
+    p.rect([w * 0.2, h * 0.82, w * 0.8, h * 0.98], (60, 46, 36), lw=3, r=6)
+    p.rect([w * 0.38, h * 0.62, w * 0.62, h * 0.84], col, lw=3)
+    p.poly([(w * 0.12, h * 0.06), (w * 0.88, h * 0.06), (w * 0.74, h * 0.48), (w * 0.5, h * 0.64), (w * 0.26, h * 0.48)], col, lw=4)
+    p.arc([w * -0.06, h * 0.1, w * 0.3, h * 0.4], 90, 270, (12, 12, 16), 6)
+    p.arc([w * 0.7, h * 0.1, w * 1.06, h * 0.4], 270, 90, (12, 12, 16), 6)
+    p.poly([(w * 0.2, h * 0.1), (w * 0.34, h * 0.1), (w * 0.3, h * 0.42)], (255, 236, 170), ol=None)
+    if label: p.text(label, w / 2, h * 0.9, int(w * 0.09), (240, 220, 160))
+    return p.img()
