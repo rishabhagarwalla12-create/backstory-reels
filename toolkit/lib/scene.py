@@ -1072,3 +1072,65 @@ def trophy(w=240, col=(232, 184, 64), label=''):
     p.poly([(w * 0.2, h * 0.1), (w * 0.34, h * 0.1), (w * 0.3, h * 0.42)], (255, 236, 170), ol=None)
     if label: p.text(label, w / 2, h * 0.9, int(w * 0.09), (240, 220, 160))
     return p.img()
+
+
+# ---------------------------------------------------------------- more props (11 Dec 2026 7 PM, SpiceJet / airlines reel)
+@functools.lru_cache(maxsize=8)
+def jet(w=520, body=(246, 246, 250), tail=(200, 52, 48), stripe=None, grey=False):
+    """Side view of a generic airliner facing right (no airline marks): body, coloured tail, engine, windows.
+    grey=True draws it faded and dusty (a grounded plane)."""
+    h = int(w * 0.40); p = Pen(w, h)
+    if grey: body, tail = (200, 198, 192), (150, 146, 140)
+    wing = (190, 196, 206) if not grey else (170, 168, 162)
+    p.poly([(w * 0.08, h * 0.52), (w * 0.02, h * 0.06), (w * 0.14, h * 0.06), (w * 0.26, h * 0.46)], tail, lw=3)      # fin
+    p.poly([(w * 0.40, h * 0.56), (w * 0.60, h * 0.30), (w * 0.67, h * 0.30), (w * 0.58, h * 0.58)], wing, lw=3)    # far wing
+    p.rect([w * 0.04, h * 0.44, w * 0.96, h * 0.72], body, lw=3, r=int(h * 0.14))                                  # fuselage
+    p.poly([(w * 0.86, h * 0.44), (w * 0.99, h * 0.56), (w * 0.86, h * 0.72)], body, lw=3)                          # nose
+    if stripe: p.rect([w * 0.06, h * 0.62, w * 0.94, h * 0.66], stripe, ol=None)
+    for k in range(10): p.ell([w * (0.24 + k * 0.057), h * 0.50, w * (0.26 + k * 0.057), h * 0.56], (110, 150, 186) if not grey else (130, 130, 130), ol=None)
+    p.poly([(w * 0.84, h * 0.47), (w * 0.92, h * 0.49), (w * 0.91, h * 0.54), (w * 0.84, h * 0.54)], (60, 80, 110), lw=2)  # cockpit
+    p.poly([(w * 0.38, h * 0.64), (w * 0.56, h * 0.92), (w * 0.64, h * 0.92), (w * 0.58, h * 0.64)], wing, lw=3)    # near wing
+    p.rect([w * 0.44, h * 0.74, w * 0.58, h * 0.86], (160, 166, 176) if not grey else (150, 148, 144), lw=3, r=int(h * 0.05))  # engine
+    for x in (0.30, 0.78):
+        p.line([(w * x, h * 0.72), (w * x, h * 0.92)], INK, 3); p.ell([w * x - 9, h * 0.90, w * x + 9, h * 0.99], (40, 40, 44), lw=2)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def airport_world(width=1500, seed=13):
+    """Airport apron: sky, clouds, terminal with a control tower and big windows, tarmac with markings. Ground y = 1300."""
+    c = sky(width, H).copy(); r = _rng(seed)
+    for i in range(4): c.alpha_composite(cloud(int(r.integers(200, 300)), i + seed), (int(i * width / 4 + r.integers(0, 120)), int(r.integers(280, 460))))
+    p = Pen(width, H)
+    p.rect([width * 0.70, 520, width * 0.70 + 70, 1000], (226, 222, 214), lw=4)                     # control tower
+    p.poly([(width * 0.70 - 40, 520), (width * 0.70 + 110, 520), (width * 0.70 + 90, 440), (width * 0.70 - 20, 440)], (120, 170, 200), lw=4)
+    p.rect([width * 0.70 - 50, 500, width * 0.70 + 120, 524], (90, 96, 110), lw=3)
+    p.rect([-10, 760, width + 10, 1010], (232, 228, 218), lw=4)                                      # terminal
+    p.poly([(-10, 760), (width + 10, 760), (width + 10, 720), (-10, 700)], (196, 200, 208), lw=4)
+    for x in range(30, width, 120): p.rect([x, 800, x + 96, 960], (150, 196, 222), ol=(110, 130, 150), lw=3)
+    p.rect([width * 0.30, 712, width * 0.30 + 360, 760], NAVY, ol=None, r=8)
+    p.rect([-10, 1010, width + 10, H], (150, 150, 156), ol=None)                                     # tarmac
+    p.rect([-10, 1010, width + 10, 1030], (120, 120, 128), ol=None)
+    for x in range(-40, width, 260): p.rect([x, 1420, x + 150, 1436], (244, 214, 90), ol=None)
+    p.line([(-10, 1300), (width + 10, 1300)], (236, 236, 236), 4)
+    c.alpha_composite(p.img())
+    t = ptext('AIRPORT', 36, (255, 255, 255)); c.alpha_composite(t, (int(width * 0.30 + 180 - t.width / 2), int(736 - t.height / 2)))
+    return c
+
+
+def dep_board(rows, shown=99, w=820, title='DEPARTURES'):
+    """Airport departures board: rows of (city, status, colour) shown one by one (first `shown`)."""
+    return _dep_board(tuple(rows), int(shown), w, title)
+
+
+@functools.lru_cache(maxsize=64)
+def _dep_board(rows, shown, w, title):
+    rh = 78; h = 110 + rh * len(rows) + 20; p = Pen(w, h)
+    p.rect([3, 3, w - 3, h - 3], (22, 24, 32), ol=(12, 12, 16), lw=5, r=18)
+    p.text(title, w / 2, 56, 40, GOLD)
+    for i, (city, status, col) in enumerate(rows):
+        y = 110 + i * rh
+        p.rect([24, y, w - 24, y + rh - 12], (36, 40, 52), ol=None, r=8)
+        p.text(city, 30 + (w * 0.42) / 2, y + (rh - 12) / 2, 32, (236, 236, 236))
+        if i < shown: p.text(status, w * 0.72, y + (rh - 12) / 2, 32, col)
+    return p.img()
