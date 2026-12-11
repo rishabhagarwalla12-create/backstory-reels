@@ -110,12 +110,15 @@ def s_night(c, t, cu):
     if t < cu['b3']:
         pcs.append(('bishop', 'b', 2 + 3 * bq * 0 , 5, 0, 1))  # bishop waits on c6
         if bq > 0:
-            pcs.append(('bishop', 'b', 2 + 3 * bq, 5 - 3 * bq, 0, 0.55))  # ghost: the move that wins
+            pcs.append(('bishop', 'b', 2 + 3 * bq, 5 - 3 * bq, 0, 0.8))  # ghost: the move that wins
     else:
         pcs.append(('bishop', 'b', 2, 5))
         mq = eio(prog(t, cu['b3'] + 0.2, 0.6))      # what he played instead: queen check
         pcs[6] = ('queen', 'b', 3 + 1 * mq, 4 - 1 * mq)
     board(c, pcs, gl)
+    if cu['b2'] + 0.9 <= t < cu['b3'] + 0.2:
+        x0, y0, _ = board_xy(540, BT, 2, 5); x1, y1, _ = board_xy(540, BT, 5, 2)
+        arrow(c, x0, y0 - 30, x1, y1 - 30, eo(prog(t, cu['b2'] + 0.9, 0.6)), GOLD, 14)
     if cu['b2'] <= t < cu['b3']:
         pin(c, '1 WINNING MOVE', 'gold', 50, W / 2, 560, t, cu['b2'] + 0.9)
         pin(c, 'ONLY ONE', 'red', 40, W / 2, 660, t, cu['b2'] + 2.3)
@@ -133,11 +136,11 @@ def s_night(c, t, cu):
         if t < cu['b5']:
             pin(c, '68 MOVES · DRAW', 'light', 42, W / 2, 660, t, cu['b4'] + 0.3)
     if t >= cu['b5']:
-        stamp(c, 'WORLD CHAMPION', W / 2, 650, t, cu['b5'] + 0.2, 80, SIN, rot=-4)
+        stamp(c, 'WORLD CHAMPION', W / 2, 690, t, cu['b5'] + 0.2, 80, SIN, rot=-4)
         cq = eo(prog(t, cu['b5'] + 0.5, 0.6))
-        paste(c, crown(150), 820, 760 - 80 * (1 - cq), alpha=cq)
-        paste(c, flag('uzbekistan', 130), 820, 880, alpha=cq)
-        pin(c, 'With a game to spare', 'dark', 36, 300, 830, t, cu['b5'] + 1.4)
+        paste(c, crown(150), 820, 820 - 80 * (1 - cq), alpha=cq)
+        paste(c, flag('uzbekistan', 130), 820, 930, alpha=cq)
+        pin(c, 'With a game to spare', 'dark', 36, 290, 870, t, cu['b5'] + 1.4)
     src_pill(c, 'Source: FIDE & chess.com, 10 Dec 2026 (Game 13, 68 moves; ...Bf8 was the only win)', alpha=eo(prog(t, cu['b2'], 0.3)), y=1380)
 
 
@@ -225,16 +228,15 @@ def s_chennai(c, t, cu):
         for i in range(4):
             on_ground(c, person('man', (30, 150, 200) if i else (40, 120, 170), skin=i % 2, h=400 - (50 if i == 1 else 0)), ux + i * 100,
                       dy=walk_y(t + i) * (1 - g), ground=1450)
-        if t < cu['d6']:
-            paste(c, flag('uzbekistan', 110), ux + 150, 960, alpha=g)
-            pin(c, 'Sindarov, 16', 'gold', 32, ux + 100, 1010 - 20, t, cu['d3'] + 1.6)
+        if t < cu['d5']:
+            paste(c, flag('uzbekistan', 110), ux + 150, 925, alpha=g)
+            pin(c, 'Sindarov, 16', 'gold', 32, ux + 100, 1008, t, cu['d3'] + 1.6)
     if t >= cu['d4']:
         g2 = eo(prog(t, cu['d4'], 0.9)); ix = -300 + 480 * g2
         for i in range(3):
             on_ground(c, person('man', (255, 153, 51) if i == 1 else (60, 90, 160), skin=1, h=400), ix + i * 100, dy=walk_y(t + i) * (1 - g2), ground=1450)
-        if t < cu['d6']:
-            paste(c, flag('india', 110), ix + 100, 960, alpha=g2)
-            pin(c, 'India 2 · Round 10', 'dark', 34, W / 2, 540, t, cu['d4'] + 0.4)
+        if t < cu['d5']: paste(c, flag('india', 110), ix + 100, 940, alpha=g2)
+        if t < cu['d6']: pin(c, 'India 2 · Round 10', 'dark', 34, W / 2, 540, t, cu['d4'] + 0.4)
         if t < cu['d6']:
             # evaluation bar: Gukesh winning, then it flips
             fl = eio(prog(t, cu['d5'] + 0.4, 0.9))
@@ -245,8 +247,8 @@ def s_chennai(c, t, cu):
             paste(c, bar.img(), W / 2, 680, alpha=eo(prog(t, cu['d4'] + 2.0, 0.3)))
     if cu['d5'] <= t < cu['d6']:
         qq = prog(t, cu['d5'], 0.35)
-        paste(c, chess_clock(320, '0:58', '4:10', 'l'), 360, 830, scale=0.6 + 0.4 * back(qq), alpha=eo(qq))
-        stamp(c, 'LOST', 760, 830, t, cu['d5'] + 1.0, 80, RED)
+        paste(c, chess_clock(320, '0:58', '4:10', 'l'), 330, 880, scale=0.6 + 0.4 * back(qq), alpha=eo(qq))
+        stamp(c, 'LOST', 760, 880, t, cu['d5'] + 1.0, 80, RED)
     if t >= cu['d6']:
         for i, (lab, metal, rib, x, fl_) in enumerate((('1', 'gold', (30, 150, 200), 360, 'uzbekistan'), ('3', 'bronze', (255, 153, 51), 720, 'india'))):
             qq = prog(t, cu['d6'] + (0 if i == 0 else 1.9), 0.4)
