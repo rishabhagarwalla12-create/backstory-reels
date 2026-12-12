@@ -1,4 +1,4 @@
-import json, sys, os
+import json, sys, os, re
 import soundfile as sf, numpy as np
 from kokoro_onnx import Kokoro
 
@@ -10,6 +10,23 @@ from kokoro_onnx import Kokoro
 VOICE = 'am_fenrir'       # owner's pick, 25 Nov 2026. A Kokoro voice name, or a blend like 'am_michael+am_onyx:0.55'
 LANG = 'en-us'
 SPEED = 1.05              # story pace (was 1.2 before 25 Nov 2026)
+
+# Spoken-text fixes applied to EVERY line before phonemizing (added 12 Dec 2026 after a viewer
+# wrote "Broo It's 'I P L' not epel" on the 6-7 reel: espeak reads "IPL" before a full stop or
+# comma as the word "ipple"; it also reads ED as "Ed", LIC as "lick", AQI as "acky", vs as "V S").
+# 1) SAY: words Indian viewers say a set way. 2) Any other ALL-CAPS token of 2-5 letters is spelled
+# out letter by letter (IPL -> I-P-L, RBI -> R-B-I) unless it's in KEEP (said as a word).
+SAY = {'SEBI': 'Say-bee', 'vs': 'versus', 'vs.': 'versus', 'lakh': 'laakh', 'lakhs': 'laakhs',
+       'Lakh': 'Laakh', 'Lakhs': 'Laakhs'}
+KEEP = {'ISRO', 'NASA', 'OPEC', 'FIFA', 'NATO', 'BRICS', 'UNESCO', 'UNICEF', 'COVID', 'NEET',
+        'SAARC', 'ASEAN', 'AIIMS', 'GRAP', 'JAXA', 'IRAS'}
+
+def say(text):
+    for a, b in SAY.items():
+        text = re.sub(r'(?<![\w-])' + re.escape(a) + r'(?![\w-])', b, text)
+    # letter A is spelled "Eigh": a bare "A" inside D-G-C-A is read as the article ("uh")
+    spell = lambda w: '-'.join('Eigh' if c == 'A' else c for c in w)
+    return re.sub(r"\b([A-Z]{2,5})(?=\b)", lambda m: m.group(1) if m.group(1) in KEEP else spell(m.group(1)), text)
 
 k = Kokoro('/home/claude/tts/kokoro-v1.0.onnx', '/home/claude/tts/voices-v1.0.bin')
 if '+' in VOICE:
@@ -30,7 +47,9 @@ for row in lines:
     mult = row[2] if len(row) > 2 else 1.0
     pause = row[3] if len(row) > 3 else 0.0
     if ONLY and key not in ONLY: continue
-    ph = k.tokenizer.phonemize(text, LANG)
+    spoken = say(text)
+    if spoken != text: print('  said as:', spoken)
+    ph = k.tokenizer.phonemize(spoken, LANG)
     for a, b in FIX: ph = ph.replace(a, b)
     s, sr = k.create(ph, voice=STYLE, speed=SPEED * mult, lang=LANG, is_phonemes=True)
     a = np.abs(s); idx = np.where(a > 0.01)[0]
