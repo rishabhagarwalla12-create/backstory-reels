@@ -780,13 +780,16 @@ def crown(w=220, col=(232, 184, 64)):
 
 @functools.lru_cache(maxsize=8)
 def flag(country='india', w=150):
-    """Simple national flag on a pole-less card: 'india' or 'uzbekistan'."""
+    """Simple national flag on a pole-less card: 'india', 'uae' or 'uzbekistan'."""
     h = int(w * 0.66); p = Pen(w, h)
     if country == 'india':
         for i, col in enumerate([(255, 153, 51), (255, 255, 255), (19, 136, 8)]): p.rect([2, 2 + i * (h - 4) / 3, w - 2, 2 + (i + 1) * (h - 4) / 3], col, ol=None)
         r = h / 7; p.ell([w / 2 - r, h / 2 - r, w / 2 + r, h / 2 + r], None, (0, 0, 128), 2.5)
         for k in range(12):
             a = k * math.pi / 6; p.line([(w / 2, h / 2), (w / 2 + r * math.cos(a), h / 2 + r * math.sin(a))], (0, 0, 128), 1.2)
+    elif country == 'uae':
+        for i, col in enumerate([(0, 132, 61), (255, 255, 255), (20, 20, 20)]): p.rect([w * 0.26, 2 + i * (h - 4) / 3, w - 2, 2 + (i + 1) * (h - 4) / 3], col, ol=None)
+        p.rect([2, 2, w * 0.26, h - 2], (206, 30, 40), ol=None)
     else:  # Uzbekistan: blue / white / green with thin red lines, white crescent
         for i, col in enumerate([(30, 150, 200), (255, 255, 255), (30, 160, 70)]): p.rect([2, 2 + i * (h - 4) / 3, w - 2, 2 + (i + 1) * (h - 4) / 3], col, ol=None)
         for yy in ((h - 4) / 3 + 2, 2 * (h - 4) / 3 + 2): p.rect([2, yy - 2, w - 2, yy + 2], (206, 30, 40), ol=None)
@@ -1173,14 +1176,14 @@ def padlock(w=160, col=(90, 96, 110)):
     return p.img()
 
 
-def search_phone(w=440, query='', results=(), shown=99, typed=1.0):
+def search_phone(w=440, query='', results=(), shown=99, typed=1.0, start=1, title='TRENDING IN INDIA 2026'):
     """Generic phone with a search bar (query typed up to `typed` 0..1) and a ranked list of results (first `shown`).
     results = ((text, highlight_bool), ...). No real search-engine logo."""
-    return _search_phone(w, query[:int(round(len(query) * clamp(typed)))], tuple(results), int(shown))
+    return _search_phone(w, query[:int(round(len(query) * clamp(typed)))], tuple(results), int(shown), int(start), title)
 
 
 @functools.lru_cache(maxsize=128)
-def _search_phone(w, query, results, shown):
+def _search_phone(w, query, results, shown, start=1, title='TRENDING IN INDIA 2026'):
     h = int(w * 1.95); p = Pen(w, h)
     p.rect([4, 4, w - 4, h - 4], (34, 34, 40), lw=5, r=int(w * 0.12))
     p.rect([w * 0.06, h * 0.05, w * 0.94, h * 0.95], (250, 248, 244), ol=None, r=int(w * 0.07))
@@ -1188,12 +1191,12 @@ def _search_phone(w, query, results, shown):
     p.ell([w * 0.14, h * 0.105, w * 0.20, h * 0.135], None, (120, 120, 126), 3); p.line([(w * 0.195, h * 0.132), (w * 0.22, h * 0.145)], (120, 120, 126), 3)
     if query:
         t = ptext(query, int(w * 0.062) * S, INK); p.im.alpha_composite(t, (int(w * 0.25 * S), int(h * 0.12 * S - t.height / 2)))
-    p.text('TRENDING IN INDIA 2026', w / 2, h * 0.20, int(w * 0.05), (120, 110, 100))
+    p.text(title, w / 2, h * 0.20, int(w * 0.05), (120, 110, 100))
     y = h * 0.24
     for i, (txt, hi) in enumerate(results[:shown]):
         rh = h * 0.085
         p.rect([w * 0.10, y, w * 0.90, y + rh], GOLD if hi else (255, 255, 255), ol=(200, 196, 188), lw=2, r=int(w * 0.03))
-        p.text(str(i + 1), w * 0.17, y + rh / 2, int(w * 0.06), INK)
+        p.text(str(i + start), w * 0.17, y + rh / 2, int(w * 0.06), INK)
         t = ptext(txt, int(w * 0.058) * S, INK); p.im.alpha_composite(t, (int(w * 0.25 * S), int((y + rh / 2) * S - t.height / 2)))
         y += rh + h * 0.02
     return p.img()
@@ -1208,3 +1211,165 @@ def city_world(width=1500, seed=21, label='BANK OF ENGLAND'):
     b = bank(label, 900, (232, 226, 210)); c.alpha_composite(b, (int(width / 2 - 450), GROUND - b.height + 6))
     c.alpha_composite(road(width, H - GROUND), (0, GROUND))
     return c
+
+
+# ---------------------------------------------------------------- more props (12 Dec 2026, "67" meme reel)
+@functools.lru_cache(maxsize=256)
+def gesture_kid(h=300, shirt=(222, 108, 58), skin=0, phase=0.0, shout=False, hair=(40, 32, 30), cap=None):
+    """A young person doing the "6-7" hand move: forearms out, palms up, hands going up and down alternately.
+    phase -1..1 (pass round(math.sin(t * 9), 1) for the bounce). shout=True opens the mouth. cap = colour for a cap."""
+    w = int(h * 0.8); p = Pen(w, h); s = h / 300; sk = SKIN[skin % len(SKIN)]; cx = w / 2
+    def R(x0, y0, x1, y1, f, r=0, lw=3): p.rect([cx + x0 * s, y0 * s, cx + x1 * s, y1 * s], f, lw=lw, r=r)
+    R(-34, 116, 34, 196, shirt, 12)
+    R(-28, 192, -4, 286, (60, 74, 110), 4); R(4, 192, 28, 286, (60, 74, 110), 4)
+    R(-34, 282, -2, 294, (240, 240, 240), 4); R(2, 282, 34, 294, (240, 240, 240), 4)
+    for sd in (-1, 1):
+        dy = 26 * phase * sd
+        sh = (cx + sd * 34 * s, 128 * s); el = (cx + sd * 54 * s, 190 * s); hd = (cx + sd * 96 * s, (170 + dy) * s)
+        p.line([sh, el, hd], INK, 22 * s); p.line([sh, el, hd], shirt, 15 * s)
+        p.ell([hd[0] - 20 * s, hd[1] - 9 * s, hd[0] + 20 * s, hd[1] + 7 * s], sk, lw=2.5)
+    R(-9, 96, 9, 122, sk, 0, lw=0)
+    p.ell([cx - 30 * s, 38 * s, cx + 30 * s, 104 * s], sk, lw=3)
+    p.d.chord([(cx - 32 * s) * S, (34 * s) * S, (cx + 32 * s) * S, (92 * s) * S], 180, 360, fill=_c(hair))
+    if cap:
+        p.d.chord([(cx - 33 * s) * S, (30 * s) * S, (cx + 33 * s) * S, (88 * s) * S], 180, 360, fill=_c(cap))
+        p.rect([cx - 4 * s, 54 * s, cx + 48 * s, 62 * s], cap, lw=2, r=3)
+    for ex in (-11, 11): p.ell([cx + (ex - 3) * s, 66 * s, cx + (ex + 3) * s, 73 * s], INK, ol=None)
+    if shout: p.ell([cx - 9 * s, 78 * s, cx + 9 * s, 96 * s], (90, 30, 30), lw=2.5)
+    else: p.arc([cx - 11 * s, 74 * s, cx + 11 * s, 92 * s], 20, 160, INK, 2.5)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=8)
+def basketball(w=120):
+    p = Pen(w, w); p.ell([3, 3, w - 3, w - 3], (226, 120, 40), lw=4)
+    p.line([(w / 2, 4), (w / 2, w - 4)], INK, 3); p.line([(4, w / 2), (w - 4, w / 2)], INK, 3)
+    p.arc([-w * 0.25, w * 0.1, w * 0.38, w * 0.9], 300, 60, INK, 3); p.arc([w * 0.62, w * 0.1, w * 1.25, w * 0.9], 120, 240, INK, 3)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def court_world(width=1500, seed=31):
+    """An indoor basketball gym: bleachers with a crowd, a hoop on the right, a wooden floor (people stand at GROUND)."""
+    c = Image.new('RGBA', (width, H), (0, 0, 0, 255)); p = Pen(width, H); r = _rng(seed)
+    p.rect([-10, 230, width + 10, 1180], (196, 204, 214), ol=None)
+    for x in range(0, width, 120): p.line([(x, 230), (x, 640)], (180, 188, 200), 3)
+    p.rect([-10, 230, width + 10, 300], (60, 70, 96), ol=None)
+    for k in range(6):
+        y = 640 + k * 90; p.rect([-10, y, width + 10, y + 90], (150 - k * 6, 112 - k * 4, 84 - k * 3), ol=(110, 80, 60), lw=3)
+        x = 20 + int(r.integers(0, 50))
+        while x < width:
+            col = SIGNS[int(r.integers(0, len(SIGNS)))]; sk = SKIN[int(r.integers(0, 3))]
+            p.rect([x, y + 30, x + 44, y + 88], col, lw=2, r=10); p.ell([x + 8, y + 2, x + 36, y + 32], sk, lw=2)
+            x += 58 + int(r.integers(0, 30))
+    p.rect([-10, 1180, width + 10, H + 10], (214, 164, 104), ol=None)
+    for k in range(10): p.line([(0, 1180 + k * 60), (width, 1180 + k * 60)], (196, 146, 90), 3)
+    p.arc([width * 0.18, 1220, width * 0.82, 1640], 180, 360, (255, 255, 255), 6)
+    hx = width - 230
+    p.rect([hx + 120, 480, hx + 150, 1360], (90, 96, 110), lw=3)
+    p.rect([hx - 60, 420, hx + 140, 560], (250, 250, 252), lw=5, r=6); p.rect([hx - 10, 470, hx + 60, 530], None, (196, 62, 52), 4)
+    p.ell([hx - 60, 548, hx + 40, 578], None, (226, 96, 40), 6)
+    for k in range(6): p.line([(hx - 56 + k * 18, 566), (hx - 46 + k * 14, 640)], (250, 250, 250), 2)
+    c.alpha_composite(p.img())
+    return c
+
+
+@functools.lru_cache(maxsize=8)
+def classroom(board=('6-7',), width=1080, board_col=(46, 84, 64)):
+    """A school classroom: wall, a chalkboard with `board` lines (chalk text), a teacher's desk; floor from y 1200."""
+    c = Image.new('RGBA', (width, H), (0, 0, 0, 255)); p = Pen(width, H)
+    p.rect([-10, 230, width + 10, 1220], (236, 226, 196), ol=None)
+    p.rect([-10, 1000, width + 10, 1220], (214, 200, 168), ol=None)
+    p.rect([-10, 1200, width + 10, H + 10], (170, 128, 92), ol=None)
+    for k in range(8): p.line([(0, 1200 + k * 60), (width, 1200 + k * 60)], (150, 110, 78), 3)
+    p.rect([110, 330, width - 110, 760], board_col, ol=(120, 84, 56), lw=14, r=6)
+    p.rect([140, 760, width - 140, 780], (150, 110, 78), lw=3)
+    for k, l in enumerate(board):
+        p.text(l, width / 2, 450 + k * 120 - (len(board) - 1) * 60 + 90, 76 if len(l) < 14 else 56, (244, 244, 236))
+    p.ell([width - 200, 250, width - 120, 330], (250, 250, 246), lw=4); p.line([(width - 160, 290), (width - 160, 262)], INK, 4); p.line([(width - 160, 290), (width - 140, 300)], INK, 4)
+    c.alpha_composite(p.img())
+    return c
+
+
+@functools.lru_cache(maxsize=8)
+def school_desk(w=260):
+    h = int(w * 0.6); p = Pen(w, h)
+    p.rect([6, 6, w - 6, h * 0.28], (196, 150, 100), lw=4, r=6)
+    p.rect([20, h * 0.28, 34, h - 4], (100, 104, 114), lw=3); p.rect([w - 34, h * 0.28, w - 20, h - 4], (100, 104, 114), lw=3)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=16)
+def dict_book(w=640, word='6-7', sub='WORD OF THE YEAR 2025', glow=0.0):
+    """An open dictionary with a headword and a gold label (generic, no publisher logo)."""
+    h = int(w * 0.62); p = Pen(w, h)
+    p.poly([(10, 40), (w / 2, 70), (w - 10, 40), (w - 10, h - 10), (w / 2, h - 30), (10, h - 10)], (110, 40, 40), lw=4)
+    p.poly([(26, 30), (w / 2, 56), (w / 2, h - 44), (26, h - 24)], (252, 248, 236), lw=3)
+    p.poly([(w / 2, 56), (w - 26, 30), (w - 26, h - 24), (w / 2, h - 44)], (252, 248, 236), lw=3)
+    for k in range(7):
+        y = 110 + k * 34; p.line([(56, y), (w / 2 - 40, y + 6)], (200, 194, 180), 3)
+    t = text_img(word, 'anton', int(h * 0.36), INK); p.im.alpha_composite(t.resize((t.width * S, t.height * S)), (int((w * 0.75) * S - t.width * S / 2), int(h * 0.18 * S)))
+    q = ptext(sub, int(w * 0.034) * S, (30, 24, 14)); bw = q.width / S + 30
+    p.rect([w * 0.75 - bw / 2, h * 0.68, w * 0.75 + bw / 2, h * 0.68 + q.height / S + 10], GOLD, lw=3, r=12)
+    p.im.alpha_composite(q, (int((w * 0.75) * S - q.width / 2), int((h * 0.68 + 5) * S)))
+    return p.img()
+
+
+@functools.lru_cache(maxsize=8)
+def mic(w=60):
+    h = int(w * 2.6); p = Pen(w, h)
+    p.rect([w * 0.36, h * 0.36, w * 0.64, h - 4], (60, 60, 68), lw=3, r=6)
+    p.ell([4, 4, w - 4, w - 4], (170, 174, 184), lw=4)
+    for k in range(3): p.line([(w * 0.2, w * (0.3 + k * 0.2)), (w * 0.8, w * (0.3 + k * 0.2))], (120, 124, 134), 2)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=8)
+def music_note(w=80, col=(231, 184, 74)):
+    p = Pen(w, int(w * 1.3)); p.ell([4, w * 0.8, w * 0.52, w * 1.25], col, lw=3)
+    p.rect([w * 0.44, 8, w * 0.54, w * 1.02], col, lw=3); p.poly([(w * 0.5, 8), (w - 4, w * 0.28), (w - 4, w * 0.48), (w * 0.5, w * 0.28)], col, lw=3)
+    return p.img()
+
+
+def notes_float(c, x, y, t, n=4, w=70, spread=260):
+    """Music notes drifting up from (x, y)."""
+    for k in range(n):
+        q = ((t * 0.5 + k / n) % 1.0)
+        paste(c, music_note(w), x + math.sin(q * 6 + k) * spread * 0.3 + (k - n / 2) * spread / n, y - q * 360, alpha=math.sin(q * math.pi), rot=math.sin(q * 5 + k) * 15)
+
+
+@functools.lru_cache(maxsize=8)
+def height_ruler(h=760, label="6' 7\"", w=120):
+    """A tall measuring tape with foot marks and a gold label at the top."""
+    p = Pen(w, h); p.rect([w * 0.3, 4, w * 0.7, h - 4], (250, 220, 80), lw=4, r=6)
+    for k in range(0, 80): 
+        y = h - 4 - k * (h - 8) / 79; L = 0.4 if k % 12 == 0 else (0.25 if k % 6 == 0 else 0.15)
+        p.line([(w * 0.3, y), (w * (0.3 + L), y)], INK, 3 if k % 12 == 0 else 2)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=32)
+def speech(s, w=560, size=40, tail='left'):
+    """A white speech bubble with Poppins text (wraps to two lines on ' / ')."""
+    lines = s.split(' / '); ims = [ptext(l, size * S, INK) for l in lines]
+    bw = max(i.width for i in ims) / S + 60; bh = sum(i.height for i in ims) / S + 40
+    p = Pen(bw + 10, bh + 50)
+    p.rect([5, 5, bw + 5, bh + 5], (255, 255, 255), lw=4, r=26)
+    tx = 50 if tail == 'left' else bw - 50
+    p.poly([(tx - 18, bh + 2), (tx + 18, bh + 2), (tx - 6 if tail == 'left' else tx + 6, bh + 44)], (255, 255, 255), lw=4)
+    p.rect([tx - 20, bh - 10, tx + 20, bh + 3], (255, 255, 255), ol=None)
+    y = 25
+    for i in ims: p.im.alpha_composite(i, (int(((bw + 10) / 2) * S - i.width / 2), int(y * S))); y += i.height / S
+    return p.img()
+
+
+@functools.lru_cache(maxsize=16)
+def video_tile(w=150, seed=0, tag='#67'):
+    """A small vertical short-video tile with a play icon and a tag (no app logo)."""
+    h = int(w * 1.6); p = Pen(w, h); r = _rng(seed)
+    col = SIGNS[int(r.integers(0, len(SIGNS)))]
+    p.rect([3, 3, w - 3, h - 3], tuple(min(255, v + 60) for v in col), lw=3, r=14)
+    p.ell([w * 0.32, h * 0.3, w * 0.68, h * 0.3 + w * 0.36], (255, 255, 255, 200), ol=None)
+    p.poly([(w * 0.45, h * 0.3 + w * 0.1), (w * 0.45, h * 0.3 + w * 0.26), (w * 0.58, h * 0.3 + w * 0.18)], col, ol=None)
+    p.text(tag, w / 2, h * 0.82, int(w * 0.16), (255, 255, 255))
+    return p.img()
