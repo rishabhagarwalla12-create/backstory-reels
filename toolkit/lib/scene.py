@@ -1134,3 +1134,77 @@ def _dep_board(rows, shown, w, title):
         p.text(city, 30 + (w * 0.42) / 2, y + (rh - 12) / 2, 32, (236, 236, 236))
         if i < shown: p.text(status, w * 0.72, y + (rh - 12) / 2, 32, col)
     return p.img()
+
+
+# ---------------------------------------------------------------- more props (12 Dec 2026, India's gold reel)
+@functools.lru_cache(maxsize=32)
+def gold_bar(w=200, label='', shine=0.0):
+    """A gold bar (trapezoid top + front face) with an optional stamped label; shine 0..1 moves a highlight across it."""
+    h = int(w * 0.5); p = Pen(w, h)
+    p.poly([(w * 0.03, h * 0.60), (w * 0.97, h * 0.60), (w * 0.97, h * 0.95), (w * 0.03, h * 0.95)], (206, 150, 44), lw=3.5)
+    p.poly([(w * 0.17, h * 0.06), (w * 0.83, h * 0.06), (w * 0.97, h * 0.60), (w * 0.03, h * 0.60)], (244, 200, 86), lw=3.5)
+    p.poly([(w * 0.24, h * 0.16), (w * 0.76, h * 0.16), (w * 0.84, h * 0.50), (w * 0.16, h * 0.50)], (250, 218, 120), ol=None)
+    if label: p.text(label, w / 2, h * 0.33, int(h * 0.19), (150, 100, 28))
+    if shine > 0:
+        x = w * (-0.2 + 1.4 * shine)
+        p.poly([(x, h * 0.08), (x + w * 0.10, h * 0.08), (x - w * 0.04, h * 0.92), (x - w * 0.14, h * 0.92)], (255, 250, 225, 110), ol=None)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=16)
+def gold_stack(rows=(3, 2, 1), bw=150, label='', shine=0.0):
+    """A pyramid of gold bars, `rows` from the bottom up (e.g. (4, 3, 2, 1))."""
+    bar = gold_bar(bw, label, shine); step = int(bar.height * 0.56); sp = int(bw * 0.9)
+    w = sp * (rows[0] - 1) + bw + 4; h = bar.height + step * (len(rows) - 1) + 4
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    for k, n in enumerate(rows):
+        x0 = (w - (sp * (n - 1) + bw)) / 2; y = h - bar.height - k * step - 2
+        for i in range(n): im.alpha_composite(bar, (int(x0 + i * sp), int(y)))
+    return im
+
+
+@functools.lru_cache(maxsize=8)
+def padlock(w=160, col=(90, 96, 110)):
+    h = int(w * 1.2); p = Pen(w, h)
+    p.arc([w * 0.2, h * 0.04, w * 0.8, h * 0.62], 180, 360, (70, 74, 84), lw=w * 0.11)
+    p.line([(w * 0.2, h * 0.33), (w * 0.2, h * 0.48)], (70, 74, 84), w * 0.11); p.line([(w * 0.8, h * 0.33), (w * 0.8, h * 0.48)], (70, 74, 84), w * 0.11)
+    p.rect([w * 0.06, h * 0.44, w * 0.94, h * 0.97], col, lw=4, r=int(w * 0.1))
+    p.ell([w * 0.42, h * 0.60, w * 0.58, h * 0.74], (30, 30, 34), ol=None); p.rect([w * 0.46, h * 0.68, w * 0.54, h * 0.86], (30, 30, 34), ol=None)
+    return p.img()
+
+
+def search_phone(w=440, query='', results=(), shown=99, typed=1.0):
+    """Generic phone with a search bar (query typed up to `typed` 0..1) and a ranked list of results (first `shown`).
+    results = ((text, highlight_bool), ...). No real search-engine logo."""
+    return _search_phone(w, query[:int(round(len(query) * clamp(typed)))], tuple(results), int(shown))
+
+
+@functools.lru_cache(maxsize=128)
+def _search_phone(w, query, results, shown):
+    h = int(w * 1.95); p = Pen(w, h)
+    p.rect([4, 4, w - 4, h - 4], (34, 34, 40), lw=5, r=int(w * 0.12))
+    p.rect([w * 0.06, h * 0.05, w * 0.94, h * 0.95], (250, 248, 244), ol=None, r=int(w * 0.07))
+    p.rect([w * 0.10, h * 0.09, w * 0.90, h * 0.15], (255, 255, 255), ol=(190, 186, 180), lw=3, r=int(h * 0.03))
+    p.ell([w * 0.14, h * 0.105, w * 0.20, h * 0.135], None, (120, 120, 126), 3); p.line([(w * 0.195, h * 0.132), (w * 0.22, h * 0.145)], (120, 120, 126), 3)
+    if query:
+        t = ptext(query, int(w * 0.062) * S, INK); p.im.alpha_composite(t, (int(w * 0.25 * S), int(h * 0.12 * S - t.height / 2)))
+    p.text('TRENDING IN INDIA 2026', w / 2, h * 0.20, int(w * 0.05), (120, 110, 100))
+    y = h * 0.24
+    for i, (txt, hi) in enumerate(results[:shown]):
+        rh = h * 0.085
+        p.rect([w * 0.10, y, w * 0.90, y + rh], GOLD if hi else (255, 255, 255), ol=(200, 196, 188), lw=2, r=int(w * 0.03))
+        p.text(str(i + 1), w * 0.17, y + rh / 2, int(w * 0.06), INK)
+        t = ptext(txt, int(w * 0.058) * S, INK); p.im.alpha_composite(t, (int(w * 0.25 * S), int((y + rh / 2) * S - t.height / 2)))
+        y += rh + h * 0.02
+    return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def city_world(width=1500, seed=21, label='BANK OF ENGLAND'):
+    """A city square: sky, clouds, glass towers behind, a big columned bank in front, road. Ground y = GROUND."""
+    c = sky(width, H, (176, 196, 214), (232, 236, 238)).copy(); r = _rng(seed)
+    for i in range(4): c.alpha_composite(cloud(int(r.integers(200, 300)), i + seed), (int(i * width / 4 + r.integers(0, 120)), int(r.integers(280, 460))))
+    sk = skyline(width, 620, seed); c.alpha_composite(sk, (0, GROUND - 620))
+    b = bank(label, 900, (232, 226, 210)); c.alpha_composite(b, (int(width / 2 - 450), GROUND - b.height + 6))
+    c.alpha_composite(road(width, H - GROUND), (0, GROUND))
+    return c
