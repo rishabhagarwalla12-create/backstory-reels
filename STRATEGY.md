@@ -6,6 +6,10 @@ Written by the daily growth strategy session (7:32 PM IST, set up 8 Dec 2026 at 
 **"Follow promise" caption line, 9–20 Dec 2026** (PLAYBOOK → Experiments). Every caption names the next story instead of the generic follow line; every run logs `followers_count`. Baseline 12 followers (8 Dec, 7:35 PM). Success = 30+ by Sun 20 Dec. Check at the 13 Dec review; end or keep on 20 Dec. Status: 12 Dec 7:35 PM, **14 followers (day 5), flat since 9 Dec**; 11 Dec 7:40 PM, 14 (day 4) (10 Dec: 14, after the Gukesh breakout reached 1,087 with a follow-promise line). Kept running to 20 Dec; see Sunday item.
 
 ## Items for Sunday's review (13 Dec)
+**Decided at the 13 Dec weekly review (11:41 AM run; PERFORMANCE.md → Weekly review, 13 Dec)**: YouTube titles become their own step (PLAYBOOK → YOUTUBE TITLES); a TOPIC SCORE tiebreak puts same-day stakes on a followed name first, then subjects India is searching; the hook gate gets a voice check; followers and YouTube subscribers are logged every run. Dropped: the ≤ 60 s YouTube cut, the result-reel rule, an on-screen follow line, a standing playlist step, the business-discovery scan. Slots stay; a slot test (stronger pick at 7 PM on alternate days) starts after 20 Dec. The items below are kept for the record.
+
+**For the 20 Dec review**: end or keep the follow-promise line (14 followers on 13 Dec vs the 30 target); set up the slot test for 21–27 Dec; first read of the TOPIC SCORE tiebreak (Kohli, 13 Dec) and of YOUTUBE TITLES on the week's Shorts.
+
 - **First item (12 Dec 11:41 AM run): "hook holds, no second wave" now has 6 reels** (rupee/AI 46.1, auction 43.1, pyramid 53.5, 2008 54.3, Nobel 45.5, SpiceJet 33.5% skip with a 25.6 s hold), all under 190 views with 0–1 shares, 4 picked after the pattern was named: past the 5-reel bar. The reels that travelled all had 3+ shares within hours (Gukesh 7, Dhoni 3, PlayStation 11). Decide what changes.
 - Why the rupee/AI reel (46% skip, 13 s hold) got no second wave (PERFORMANCE.md, 8 Dec note). Same for the auction reel (42.7%, 14.7 s, 185 views).
 - First results of the ENDING RULES (likes and shares per reach vs the ~1.6% / ~0 baseline).
