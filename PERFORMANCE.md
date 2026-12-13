@@ -3,7 +3,7 @@
 Update the table every run (Instagram insights: views, reach, ig_reels_avg_watch_time, reels_skip_rate, saved, shares) for the last ~20 reels. Skip rate is the hook's scorecard (see the 6 Dec weekly review).
 Watched % = avg watch time / reel length. Decisions go in the log at the bottom with the date and the reason.
 
-## Reels (Instagram, lifetime, as of 2026-12-13 ~17:50 IST for the last 20 rows (Likes and YT views too; Kohli is new at ~4 h, the rest moved little), older rows from 9 Dec 17:58 IST / 8 Dec 11:45 IST / 6 Dec 11:50 IST. Likes and YT views (YouTube Shorts views, via Zapier) added 8 Dec; the first 4 YouTube uploads were the owner's, so — . Skip % = reels_skip_rate, the share of views that swiped away in the first 3 s, first pulled 6 Dec; bold = ≤53%)
+## Reels (Instagram, lifetime, as of 2026-12-13 ~17:50 IST for the last 20 rows (Likes and YT views too; Kohli and Geminids updated ~19:40 IST by the strategy session, plus 6-7, gold, SpiceJet and Sindarov, which didn't move), older rows from 9 Dec 17:58 IST / 8 Dec 11:45 IST / 6 Dec 11:50 IST. Likes and YT views (YouTube Shorts views, via Zapier) added 8 Dec; the first 4 YouTube uploads were the owner's, so — . Skip % = reels_skip_rate, the share of views that swiped away in the first 3 s, first pulled 6 Dec; bold = ≤53%)
 | Date | Slot | Reel | Len s | Views | Reach | Avg watch s | Watched % | Skip % | Saves | Shares | Likes | YT views |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 11-19 | 1:30 PM | Dubai: City of Gold | ~60 | 218 | 175 | 10.5 | ~18% | 62 | 0 | 0 | 5 | — |
@@ -54,8 +54,8 @@ Watched % = avg watch time / reel length. Decisions go in the log at the bottom 
 | 12-11 | 7 PM | SpiceJet flew 1 in 7 Indian flyers, now almost none: why India keeps losing its airlines | 110 | 187 | 160 | **25.4** | 23% | **33.5** | 0 | 0 | 2 | 265 |
 | 12-12 | 1:30 PM | India's gold is coming home; in 1991 it had to fly out (Google's No. 1 trend of 2026 + RBI's 60 t) | 109 | 176 | 142 | **26.0** | 24% | **40.6** | 0 | 1 | 5 | **1,029** |
 | 12-12 | 7 PM | 6-7 beat Gemini on India's Google trends: what a meaningless meme means, and what killed it in class | 103 | 143 | 102 | 10.7 | 10% | 68.5 | 0 | 0 | 3 | **940** |
-| 12-13 | 1:30 PM | Kohli can pass Sachin today, with one hundred: 60 List A hundreds each, 1st ODI vs Sri Lanka at 2 PM (at ~4 h) | 91 | 67 | 52 | **20.6** | 23% | **29.8** | 0 | 0 | 0 | 171 |
-| 12-13 | 7 PM | Tonight's shooting stars aren't stars, they're pieces of an asteroid: the Geminids and 3200 Phaethon (first Science & space reel; numbers next run) | 104 | — | — | — | — | — | — | — | — | — |
+| 12-13 | 1:30 PM | Kohli can pass Sachin today, with one hundred: 60 List A hundreds each, 1st ODI vs Sri Lanka at 2 PM (at ~6 h; he made the 61st that afternoon) | 91 | 74 | 63 | **21.6** | 24% | **30.2** | 0 | 0 | 0 | 240 |
+| 12-13 | 7 PM | Tonight's shooting stars aren't stars, they're pieces of an asteroid: the Geminids and 3200 Phaethon (first Science & space reel; at ~35 min, tiny sample) | 104 | 113 | 9 | 3.5 | 3% | 5.9 | 0 | **4** | 2 | 4 |
 
 ## What the numbers say (25 Nov)
 - Every reel gets a test audience of ~100–200. Only the ones that **held people 13+ seconds on average** (rupee, oil, PlayStation) got pushed to 500–1,200. Watch time is the lever.
