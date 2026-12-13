@@ -1517,3 +1517,193 @@ def match_tile(date, place, w=280, hot=False):
     p.text(date, w / 2, h * 0.36, int(w * 0.14), (30, 24, 14) if hot else INK)
     p.text(place, w / 2, h * 0.72, int(w * 0.085), (30, 24, 14) if hot else (110, 100, 90))
     return p.img()
+
+
+# ---------------------------------------------------------------- more props (13 Dec 2026 7 PM, Geminids reel)
+@functools.lru_cache(maxsize=8)
+def night_sky(width=1500, height=H, seed=7, n=220, top=(10, 14, 36), bottom=(40, 46, 92)):
+    """A starry night (or space, with darker colours): gradient plus n stars of mixed size. Cached."""
+    c = sky(width, height, top, bottom).copy(); p = Pen(width, height); r = _rng(seed)
+    for _ in range(n):
+        x, y = r.uniform(0, width), r.uniform(0, height) ** 1.0; s = r.choice([1.2, 1.6, 2.2, 3.2], p=[0.45, 0.3, 0.18, 0.07])
+        a = int(r.uniform(150, 255)); p.ell([x - s, y - s, x + s, y + s], (255, 250, 230, a), ol=None)
+    c.alpha_composite(p.img())
+    return c
+
+
+def twinkle(c, t, seed=3, n=14, x0=0, x1=W, y0=240, y1=900):
+    """Draw n small four-point stars that twinkle with time t (call every frame)."""
+    r = _rng(seed); pts = [(r.uniform(x0, x1), r.uniform(y0, y1), r.uniform(0, 6.28), r.uniform(1.5, 3.0)) for _ in range(n)]
+    def fn(d, lay):
+        for x, y, ph, sp in pts:
+            a = 0.5 + 0.5 * math.sin(t * sp + ph); s = 4 + 7 * a
+            col = (255, 250, 225, int(120 + 135 * a))
+            d.line([(x - s, y), (x + s, y)], fill=col, width=2); d.line([(x, y - s), (x, y + s)], fill=col, width=2)
+            d.ellipse([x - 2.5, y - 2.5, x + 2.5, y + 2.5], fill=col)
+    overlay(c, fn)
+
+
+def meteor(c, x, y, ang=-35, length=420, p=1.0, alpha=1.0, w=6, col=(255, 248, 220)):
+    """A shooting-star streak whose head is at (x, y), travelling along `ang` degrees (0 = right, -35 = down-right on screen
+    when y grows downward... use ang in screen degrees). p 0->1 grows the tail; alpha fades it."""
+    if alpha <= 0.01: return
+    a = math.radians(ang); L = length * clamp(p)
+    def fn(d, lay):
+        n = 18
+        for k in range(n):
+            f0, f1 = k / n, (k + 1) / n
+            xa, ya = x - math.cos(a) * L * f0, y - math.sin(a) * L * f0
+            xb, yb = x - math.cos(a) * L * f1, y - math.sin(a) * L * f1
+            d.line([(xa, ya), (xb, yb)], fill=col + (int(255 * alpha * (1 - f0) ** 1.6),), width=max(1, int(w * (1 - f0 * 0.7))))
+        d.ellipse([x - w * 1.3, y - w * 1.3, x + w * 1.3, y + w * 1.3], fill=(255, 255, 255, int(255 * alpha)))
+        d.ellipse([x - w * 2, y - w * 2, x + w * 2, y + w * 2], fill=col + (int(110 * alpha),))
+        d.ellipse([x - w * 1.3, y - w * 1.3, x + w * 1.3, y + w * 1.3], fill=(255, 255, 255, int(255 * alpha)))
+    overlay(c, fn)
+
+
+def meteor_rain(c, t, seed=1, rate=1.4, x0=-100, x1=1200, y0=240, y1=900, ang=35, length=460, w=7, life=0.9):
+    """A steady shower: a meteor starts every 1/rate s at a random spot, all from the same radiant direction (ang)."""
+    r = _rng(seed); starts = []
+    k0 = int(max(0, (t - life) * rate)); k1 = int(t * rate) + 1
+    for k in range(k0, k1 + 1):
+        rr = _rng(seed * 1000 + k); ts = k / rate + rr.uniform(0, 0.5 / rate)
+        q = (t - ts) / life
+        if 0 <= q <= 1:
+            sx, sy = rr.uniform(x0, x1), rr.uniform(y0, y1); a = math.radians(ang + rr.uniform(-6, 6)); dist = 520 * q
+            meteor(c, sx + math.cos(a) * dist, sy + math.sin(a) * dist, ang, length * rr.uniform(0.6, 1.1), p=min(1, q * 3),
+                   alpha=(1 - q) ** 0.7 if q > 0.3 else 1, w=w * rr.uniform(0.7, 1.2))
+
+
+@functools.lru_cache(maxsize=32)
+def asteroid(size=300, seed=3, hot=0.0, cracks=0.0):
+    """A lumpy rocky asteroid with craters. hot 0..1 tints it orange-red with a glow (baked near the Sun);
+    cracks 0..1 grows dark cracks across it. Round hot/cracks to 2 decimals for caching."""
+    pad = int(size * 0.25); w = size + pad * 2; p = Pen(w, w); r = _rng(seed); cx = cy = w / 2
+    if hot > 0:
+        for k in range(6, 0, -1):
+            rr = size * (0.5 + 0.04 * k); p.ell([cx - rr, cy - rr, cx + rr, cy + rr], (255, 150, 50, int(45 * hot)), ol=None)
+    pts = []
+    for k in range(22):
+        a = k / 22 * 2 * math.pi; rad = size * 0.46 * (0.82 + 0.22 * r.random())
+        pts.append((cx + math.cos(a) * rad, cy + math.sin(a) * rad * 0.86))
+    base = (128, 116, 104); h = clamp(hot)
+    col = tuple(int(base[i] * (1 - h) + (214, 96, 52)[i] * h) for i in range(3))
+    p.poly(pts, col, lw=5)
+    # shading on the lower-right
+    sh = [(cx + (x - cx) * 0.9 + size * 0.05, cy + (y - cy) * 0.9 + size * 0.05) for x, y in pts[2:13]]
+    p.poly(sh + [(cx, cy)], tuple(max(0, v - 26) for v in col) + (150,), ol=None)
+    for _ in range(7):
+        a, d_ = r.uniform(0, 6.28), r.uniform(0, size * 0.3); cr = size * r.uniform(0.04, 0.1)
+        x, y = cx + math.cos(a) * d_, cy + math.sin(a) * d_ * 0.86
+        p.ell([x - cr, y - cr * 0.8, x + cr, y + cr * 0.8], tuple(max(0, v - 30) for v in col), (70, 60, 52), 2.5)
+    if cracks > 0:
+        rc = _rng(seed + 11)
+        for k in range(5):
+            x, y = cx + rc.uniform(-0.25, 0.25) * size, cy + rc.uniform(-0.3, 0.1) * size; seg = [(x, y)]
+            n = int(1 + 7 * clamp(cracks))
+            for m in range(n):
+                x += rc.uniform(-0.07, 0.07) * size; y += size * 0.05; seg.append((x, y))
+            p.line(seg, (40, 26, 20), 4 + 2 * h)
+            if h > 0.3: p.line(seg, (255, 200, 90, int(200 * h)), 1.5)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=8)
+def comet(w=620, tail=1.0, ang=0):
+    """A comet: icy nucleus at the left end, a glowing coma and a dust tail streaming right (tail 0..1)."""
+    h = int(w * 0.42); p = Pen(w, h); cx, cy = h * 0.5, h / 2; L = (w - h * 0.5) * clamp(tail)
+    for k in range(10):
+        f = k / 10; tw = h * (0.12 + 0.34 * f)
+        p.poly([(cx, cy - h * 0.1), (cx + L * (0.4 + 0.6 * f), cy - tw), (cx + L * (0.4 + 0.6 * f), cy + tw * 0.7), (cx, cy + h * 0.1)],
+               (220, 236, 255, int(95 - 7 * k)), ol=None)
+    for k in range(5, 0, -1):
+        rr = h * 0.05 * k; p.ell([cx - rr, cy - rr, cx + rr, cy + rr], (225, 242, 255, 70 + 25 * (5 - k)), ol=None)
+    p.ell([cx - h * 0.08, cy - h * 0.08, cx + h * 0.08, cy + h * 0.08], (240, 248, 255), (90, 110, 140), 3)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=8)
+def sun_disc(size=420):
+    """A glowing cartoon Sun with soft halo."""
+    pad = int(size * 0.4); w = size + 2 * pad; p = Pen(w, w); c = w / 2
+    for k in range(8, 0, -1):
+        rr = size / 2 + k * size * 0.045; p.ell([c - rr, c - rr, c + rr, c + rr], (255, 214, 110, 30 + 12 * (8 - k)), ol=None)
+    p.ell([c - size / 2, c - size / 2, c + size / 2, c + size / 2], (255, 196, 60), (230, 130, 30), 6)
+    p.ell([c - size * 0.36, c - size * 0.36, c + size * 0.3, c + size * 0.3], (255, 226, 120), ol=None)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=8)
+def earth_globe(size=260):
+    """A flat cartoon Earth: blue ocean, green land blobs, thin air glow."""
+    pad = int(size * 0.12); w = size + 2 * pad; p = Pen(w, w); c = w / 2; R = size / 2
+    p.ell([c - R - pad * 0.7, c - R - pad * 0.7, c + R + pad * 0.7, c + R + pad * 0.7], (140, 200, 255, 60), ol=None)
+    p.ell([c - R, c - R, c + R, c + R], (60, 120, 200), (30, 50, 90), 5)
+    for (dx, dy, rx, ry) in ((-0.25, -0.2, 0.3, 0.22), (0.2, 0.1, 0.22, 0.35), (-0.1, 0.35, 0.18, 0.12), (0.3, -0.35, 0.14, 0.1)):
+        p.ell([c + (dx - rx) * R, c + (dy - ry) * R, c + (dx + rx) * R, c + (dy + ry) * R], (86, 170, 96), ol=None)
+    p.arc([c - R * 0.8, c - R * 0.8, c + R * 0.8, c + R * 0.8], 200, 260, (255, 255, 255, 120), 5)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def space_probe(w=300, col=(220, 200, 120)):
+    """A generic small spacecraft (gold-foil box, two solar wings, a dish). No real mission's livery."""
+    h = int(w * 0.5); p = Pen(w, h); cx, cy = w / 2, h / 2
+    for s in (-1, 1):
+        x0 = cx + s * w * 0.14; x1 = cx + s * w * 0.48
+        p.rect([min(x0, x1), cy - h * 0.16, max(x0, x1), cy + h * 0.16], (40, 70, 140), (20, 30, 60), 3)
+        for k in range(1, 4): xx = x0 + (x1 - x0) * k / 4; p.line([(xx, cy - h * 0.16), (xx, cy + h * 0.16)], (120, 160, 220), 2)
+    p.rect([cx - w * 0.13, cy - h * 0.3, cx + w * 0.13, cy + h * 0.3], col, lw=4, r=6)
+    p.ell([cx - w * 0.07, cy - h * 0.48, cx + w * 0.07, cy - h * 0.26], (236, 236, 240), lw=3)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def ir_satellite(w=320):
+    """A generic 1980s space telescope: a white tube with a sunshade, a solar panel wing."""
+    h = int(w * 0.6); p = Pen(w, h)
+    p.rect([w * 0.05, h * 0.3, w * 0.28, h * 0.7], (40, 70, 140), (20, 30, 60), 3)
+    p.rect([w * 0.28, h * 0.25, w * 0.8, h * 0.75], (236, 234, 226), lw=4, r=10)
+    p.poly([(w * 0.8, h * 0.25), (w * 0.97, h * 0.08), (w * 0.97, h * 0.75), (w * 0.8, h * 0.75)], (210, 206, 196), lw=4)
+    p.line([(w * 0.35, h * 0.5), (w * 0.75, h * 0.5)], (180, 176, 166), 3)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def terrace_world(width=1500, seed=5, moon=True):
+    """An Indian rooftop terrace at night: starry sky, a thin crescent Moon low in the west, a dark city skyline with lit windows,
+    a water tank, a clothesline and the terrace floor with a parapet. People stand at GROUND (y 1360). Cached."""
+    c = night_sky(width, H, seed, 260).copy(); p = Pen(width, H); r = _rng(seed)
+    if moon:
+        mx, my, mr = 160, 1000, 46
+        p.ell([mx - mr, my - mr, mx + mr, my + mr], (252, 244, 206), ol=None)
+        p.ell([mx - mr + 22, my - mr - 8, mx + mr + 22, my + mr - 8], (36, 42, 86), ol=None)
+    # skyline silhouette with windows
+    x = -20
+    while x < width:
+        bw = int(r.integers(80, 170)); bh = int(r.integers(120, 330)); top = 1120 - bh
+        p.rect([x, top, x + bw, 1200], (24, 26, 44), ol=(14, 14, 26), lw=2)
+        for wy in range(top + 16, 1180, 34):
+            for wx in range(x + 12, x + bw - 18, 28):
+                if r.random() < 0.35: p.rect([wx, wy, wx + 12, wy + 16], (255, 214, 120, 220), ol=None)
+        x += bw + int(r.integers(4, 24))
+    # water tank and clothesline
+    tx = int(width * 0.78)
+    p.rect([tx - 70, 1010, tx + 70, 1170], (70, 74, 92), lw=4, r=10)
+    for k in range(3): p.line([(tx - 70, 1050 + k * 40), (tx + 70, 1050 + k * 40)], (54, 58, 76), 3)
+    for lx in (tx - 60, tx + 60): p.line([(lx, 1170), (lx, 1240)], (54, 58, 76), 6)
+    p.line([(width * 0.08, 1060), (width * 0.08, 1250)], (90, 84, 80), 6); p.line([(width * 0.46, 1050), (width * 0.46, 1250)], (90, 84, 80), 6)
+    p.line([(width * 0.08, 1066), (width * 0.27, 1082), (width * 0.46, 1056)], (150, 150, 150), 3)
+    for k, (cx_, col) in enumerate(((width * 0.15, (200, 90, 80)), (width * 0.22, (90, 140, 200)), (width * 0.36, (220, 190, 90)))):
+        p.rect([cx_ - 34, 1078, cx_ + 34, 1150], col + (230,), (30, 30, 40), 2, r=4)
+    # parapet wall and terrace floor
+    p.rect([-10, 1180, width + 10, 1250], (150, 132, 118), (60, 50, 46), 3)
+    for k in range(0, width, 120): p.line([(k, 1180), (k, 1250)], (120, 104, 94), 2)
+    p.rect([-10, 1250, width + 10, H + 10], (112, 100, 96), ol=None)
+    for k in range(0, width + 200, 160): p.line([(k, 1250), (k - 160, H)], (98, 88, 86), 2)
+    # a potted tulsi plant
+    px = int(width * 0.6)
+    p.rect([px - 40, 1290, px + 40, 1360], (176, 90, 60), lw=3, r=6)
+    for k in range(7): a = -1.2 + k * 0.4; p.ell([px + math.sin(a) * 34 - 16, 1250 - math.cos(a) * 20 - 14, px + math.sin(a) * 34 + 16, 1250 - math.cos(a) * 20 + 14], (70, 140, 76), lw=2)
+    c.alpha_composite(p.img())
+    return c
