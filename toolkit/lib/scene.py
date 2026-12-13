@@ -1373,3 +1373,147 @@ def video_tile(w=150, seed=0, tag='#67'):
     p.poly([(w * 0.45, h * 0.3 + w * 0.1), (w * 0.45, h * 0.3 + w * 0.26), (w * 0.58, h * 0.3 + w * 0.18)], col, ol=None)
     p.text(tag, w / 2, h * 0.82, int(w * 0.16), (255, 255, 255))
     return p.img()
+
+
+# ---------------------------------------------------------------- more props (13 Dec 2026, Kohli vs Sachin reel)
+@functools.lru_cache(maxsize=8)
+def stadium_world(width=1500, night=False, seed=41, screen=''):
+    """A cricket stadium: floodlight towers, tiered stands with a crowd, a big screen (optional text),
+    boundary boards, a striped outfield and a pitch with stumps. Players stand at GROUND (outfield). Cached."""
+    r = _rng(seed)
+    c = (sky(width, H, (22, 30, 60), (52, 62, 98)) if night else sky(width, H, (150, 196, 232), (226, 236, 240))).copy()
+    if not night:
+        for i in range(4): c.alpha_composite(cloud(220 + 30 * (i % 2), i + seed), (int(i * 380 + 60), 270 + (i % 2) * 90))
+    p = Pen(width, H)
+    # floodlight towers
+    for tx in (int(width * 0.12), int(width * 0.88)):
+        p.poly([(tx - 14, 1000), (tx + 14, 1000), (tx + 6, 420), (tx - 6, 420)], (120, 126, 140), lw=3)
+        p.rect([tx - 70, 330, tx + 70, 430], (70, 76, 92), lw=4, r=6)
+        for k in range(3):
+            for m in range(4): p.ell([tx - 62 + m * 33, 340 + k * 31, tx - 38 + m * 33, 362 + k * 31], (255, 250, 220) if night else (236, 236, 228), lw=2)
+    # roof canopy and stands
+    p.poly([(-10, 640), (width + 10, 640), (width + 10, 600), (-10, 600)], (200, 204, 214) if not night else (90, 96, 116), lw=3)
+    for k in range(6):
+        y = 640 + k * 74
+        p.rect([-10, y, width + 10, y + 74], tuple(int(v) for v in ((120 - k * 6, 130 - k * 6, 150 - k * 5) if not night else (52 - k * 3, 58 - k * 3, 80 - k * 3))), ol=(70, 74, 90), lw=2)
+        x = 12 + int(r.integers(0, 40))
+        while x < width:
+            col = SIGNS[int(r.integers(0, len(SIGNS)))] if r.random() < 0.55 else (40, 90, 170)
+            sk = SKIN[int(r.integers(0, 3))]
+            p.rect([x, y + 30, x + 34, y + 72], col, lw=1.5, r=8); p.ell([x + 6, y + 6, x + 28, y + 30], sk, lw=1.5)
+            x += 44 + int(r.integers(0, 22))
+    # big screen
+    sx = width // 2
+    p.rect([sx - 230, 430, sx + 230, 600], (20, 22, 32), lw=5, r=8)
+    if screen: p.text(screen, sx, 515, 54, GOLD)
+    # boundary boards
+    for k in range(0, width, 180):
+        col = [(40, 90, 170), (230, 120, 40), (46, 124, 84), (196, 62, 52)][(k // 180) % 4]
+        p.rect([k, 1084, k + 180, 1134], col, lw=3)
+        p.rect([k + 30, 1100, k + 150, 1118], (255, 255, 255, 180), ol=None, r=6)
+    # outfield
+    for k in range(9):
+        y = 1134 + k * 92
+        p.rect([-10, y, width + 10, y + 92], (86, 160, 76) if k % 2 == 0 else (98, 172, 86), ol=None)
+    if night: p.rect([-10, 1134, width + 10, H + 10], (0, 0, 40, 60), ol=None)
+    # pitch
+    cx = width / 2
+    p.poly([(cx - 70, 1180), (cx + 70, 1180), (cx + 150, H + 10), (cx - 150, H + 10)], (214, 190, 140), lw=3)
+    for sy, sh in ((1180, 46), (1760, 80)):
+        for dx in (-12, 0, 12):
+            hw = 4 if sy < 1300 else 6
+            p.rect([cx + dx * (1 if sy < 1300 else 1.6) - hw, sy - sh, cx + dx * (1 if sy < 1300 else 1.6) + hw, sy], (250, 246, 236), lw=2)
+    c.alpha_composite(p.img())
+    if night:
+        glow = Image.new('RGBA', (width, H), (0, 0, 0, 0)); d = ImageDraw.Draw(glow)
+        for tx in (int(width * 0.12), int(width * 0.88)):
+            for k in range(8): d.ellipse([tx - 160 - k * 30, 220 - k * 22, tx + 160 + k * 30, 540 + k * 22], fill=(255, 250, 210, 10))
+        c.alpha_composite(glow)
+    return c
+
+
+@functools.lru_cache(maxsize=16)
+def cricket_bat(h=360, col=(232, 200, 140)):
+    """A cricket bat, standing upright (handle at the top). Rotate it with paste(rot=)."""
+    w = int(h * 0.2); p = Pen(w, h)
+    p.rect([w * 0.38, 0, w * 0.62, h * 0.34], (30, 30, 40), lw=3, r=6)          # grip
+    for k in range(6): p.line([(w * 0.38, h * (0.03 + k * 0.05)), (w * 0.62, h * (0.05 + k * 0.05))], (70, 70, 84), 2)
+    p.rect([w * 0.08, h * 0.32, w * 0.92, h * 0.99], col, lw=4, r=int(w * 0.18))   # blade
+    p.line([(w * 0.5, h * 0.36), (w * 0.5, h * 0.95)], (210, 176, 118), 3)
+    p.rect([w * 0.08, h * 0.42, w * 0.92, h * 0.5], (40, 90, 170), lw=2)           # sticker band (generic)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=16)
+def cricket_ball(w=90, col=(186, 36, 40)):
+    """A red (or white) leather ball with its seam."""
+    p = Pen(w, w)
+    p.ell([4, 4, w - 4, w - 4], col, lw=4)
+    p.arc([w * 0.18, w * 0.02, w * 1.1, w * 0.98], 120, 240, (250, 240, 230), 3)
+    p.arc([w * 0.24, w * 0.02, w * 1.16, w * 0.98], 120, 240, (250, 240, 230), 2)
+    p.ell([w * 0.22, w * 0.18, w * 0.42, w * 0.34], (255, 255, 255, 110), ol=None)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=32)
+def batter(h=380, shirt=(40, 90, 170), skin=1, raise_=0.0):
+    """A generic batter in helmet and pads. raise_=0: bat held down at the side; 1: bat raised overhead
+    (a hundred is up). No real player's likeness or number."""
+    w = int(h * 0.62); p = Pen(w, h); s = h / 300; sk = SKIN[skin % len(SKIN)]; cx = w / 2
+    def R(x0, y0, x1, y1, f, r=0, lw=3): p.rect([cx + x0 * s, y0 * s, cx + x1 * s, y1 * s], f, lw=lw, r=r)
+    R(-34, 116, 34, 194, shirt, 12)                                    # shirt
+    R(-30, 190, 30, 214, (236, 236, 240), 4)                           # trouser top
+    R(-32, 210, -4, 288, (250, 250, 252), 6); R(4, 210, 32, 288, (250, 250, 252), 6)   # pads
+    for yy in (226, 246, 266):
+        p.line([(cx - 28 * s, yy * s), (cx - 8 * s, yy * s)], (200, 200, 210), 2); p.line([(cx + 8 * s, yy * s), (cx + 28 * s, yy * s)], (200, 200, 210), 2)
+    R(-34, 284, -2, 296, (240, 240, 244), 4); R(2, 284, 34, 296, (240, 240, 244), 4)   # shoes
+    R(-9, 98, 9, 120, sk, 0, lw=0)
+    p.ell([cx - 28 * s, 42 * s, cx + 28 * s, 104 * s], sk, lw=3)                       # face
+    p.d.chord([(cx - 34 * s) * S, (30 * s) * S, (cx + 34 * s) * S, (100 * s) * S], 180, 360, fill=_c((24, 40, 90)))  # helmet
+    p.rect([cx - 36 * s, 62 * s, cx + 36 * s, 68 * s], (24, 40, 90), lw=2)          # peak
+    for gx in (-18, -6, 6, 18): p.line([(cx + gx * s, 68 * s), (cx + gx * s, 100 * s)], (150, 156, 170), 2)   # grille
+    p.line([(cx - 26 * s, 82 * s), (cx + 26 * s, 82 * s)], (150, 156, 170), 2)
+    bat_h = 150 * s
+    if raise_ < 0.5:
+        R(-48, 122, -34, 196, shirt, 6)                                   # left arm down
+        p.poly([(cx + 34 * s, 124 * s), (cx + 48 * s, 124 * s), (cx + 58 * s, 196 * s), (cx + 44 * s, 198 * s)], shirt, lw=3)
+        p.ell([cx + 42 * s, 190 * s, cx + 64 * s, 212 * s], (250, 250, 252), lw=2.5)     # glove
+        bat = cricket_bat(int(bat_h)).rotate(160, expand=True, resample=Image.BICUBIC)
+        p.im.alpha_composite(bat.resize((bat.width * S, bat.height * S)), (int((cx + 34 * s) * S), int(196 * s * S)))
+    else:
+        R(-48, 122, -34, 196, shirt, 6)
+        p.poly([(cx + 34 * s, 128 * s), (cx + 48 * s, 120 * s), (cx + 70 * s, 50 * s), (cx + 56 * s, 46 * s)], shirt, lw=3)
+        p.ell([cx + 52 * s, 30 * s, cx + 76 * s, 54 * s], (250, 250, 252), lw=2.5)
+        bat = cricket_bat(int(bat_h)).rotate(-12, expand=True, resample=Image.BICUBIC)
+        p.im.alpha_composite(bat.resize((bat.width * S, bat.height * S)), (int((cx + 44 * s) * S), int((40 * s - bat_h * 0.98) * S)) if 40 * s - bat_h * 0.98 >= 0 else (int((cx + 44 * s) * S), 0))
+    return p.img()
+
+
+def tally_card(rows, shown, w=920, cols=20, title=''):
+    """Rows of small balls, one per hundred: rows = ((name, ((n, colour), (n, colour)...)), ...);
+    shown = tuple of how many balls are visible in each row. The total is printed at the right."""
+    d_ = 34; gap = 6; rows_per = 3; block = 56 + rows_per * (d_ + gap) + 20
+    h = 40 + (60 if title else 0) + block * len(rows); p = Pen(w, h)
+    p.rect([3, 3, w - 3, h - 3], (252, 250, 246), lw=4, r=24)
+    y0 = 30
+    if title: p.text(title, w / 2, y0 + 18, 34, INK); y0 += 60
+    x0 = (w - cols * (d_ + gap)) / 2
+    for k, (name, parts) in enumerate(rows):
+        yb = y0 + k * block
+        n_show = shown[k]; total = sum(n for n, _ in parts)
+        p.im.alpha_composite(ptext(name, 38 * S, INK), (int(x0 * S), int(yb * S)))
+        num = ptext(str(min(n_show, total)), 44 * S, (30, 24, 14)); p.im.alpha_composite(num, (int((w - x0) * S - num.width), int((yb - 4) * S)))
+        cols_ = [col for n, col in parts for _ in range(n)]
+        for i in range(min(n_show, total)):
+            cx = x0 + (i % cols) * (d_ + gap) + d_ / 2; cy = yb + 60 + (i // cols) * (d_ + gap) + d_ / 2
+            p.ell([cx - d_ / 2, cy - d_ / 2, cx + d_ / 2, cy + d_ / 2], cols_[i], lw=2)
+    return p.img()
+
+
+def match_tile(date, place, w=280, hot=False):
+    """A fixture tile: date on top, venue below; hot=True draws it gold (today's match)."""
+    h = int(w * 0.62); p = Pen(w, h)
+    p.rect([3, 3, w - 3, h - 3], GOLD if hot else (252, 250, 246), lw=4, r=20)
+    p.text(date, w / 2, h * 0.36, int(w * 0.14), (30, 24, 14) if hot else INK)
+    p.text(place, w / 2, h * 0.72, int(w * 0.085), (30, 24, 14) if hot else (110, 100, 90))
+    return p.img()

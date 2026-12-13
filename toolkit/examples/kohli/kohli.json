@@ -1,0 +1,188 @@
+[
+ [
+  "a1",
+  "Kohli can pass Sachin today. With one hundred.",
+  1.0,
+  0
+ ],
+ [
+  "a2",
+  "But didn't he pass Sachin back in twenty twenty-three?",
+  1.0,
+  0.5
+ ],
+ [
+  "b1",
+  "He did. November twenty twenty-three, a World Cup semi-final in Mumbai.",
+  1.0,
+  0
+ ],
+ [
+  "b2",
+  "Kohli hit his fiftieth ODI hundred.",
+  1.0,
+  0
+ ],
+ [
+  "b3",
+  "One more than Sachin's forty-nine.",
+  0.95,
+  0
+ ],
+ [
+  "b4",
+  "And Sachin was in the stands, watching.",
+  1.0,
+  0.3
+ ],
+ [
+  "b5",
+  "But Sachin still holds another one-day hundreds record.",
+  0.95,
+  0.5
+ ],
+ [
+  "c1",
+  "Count every official fifty-over match.",
+  1.0,
+  0
+ ],
+ [
+  "c2",
+  "Not just for India. For their state teams too.",
+  1.0,
+  0
+ ],
+ [
+  "c3",
+  "Cricket calls it List Eigh.",
+  0.95,
+  0.2
+ ],
+ [
+  "c4",
+  "Sachin made sixty hundreds in it.",
+  0.95,
+  0
+ ],
+ [
+  "c4b",
+  "Forty-nine for India. Eleven in other one-day games.",
+  1.0,
+  0
+ ],
+ [
+  "c5",
+  "Kohli drew level this September, against the West Indies.",
+  1.0,
+  0
+ ],
+ [
+  "c6",
+  "An unbeaten one thirty-nine.",
+  1.0,
+  0
+ ],
+ [
+  "c7",
+  "Sixty each. One more, and the record is his alone.",
+  0.95,
+  0.4
+ ],
+ [
+  "d1",
+  "And look where he bats today.",
+  1.0,
+  0.2
+ ],
+ [
+  "d2",
+  "Visakhapatnam. Eight one-day internationals here. Three hundreds.",
+  1.0,
+  0
+ ],
+ [
+  "d3",
+  "He averages a hundred and eight at this ground.",
+  0.95,
+  0
+ ],
+ [
+  "d4",
+  "The opponent? Sri Lanka.",
+  1.0,
+  0.2
+ ],
+ [
+  "d5",
+  "He has ten ODI hundreds against them.",
+  1.0,
+  0
+ ],
+ [
+  "d6",
+  "January twenty twenty-three: one sixty-six, not out.",
+  1.0,
+  0
+ ],
+ [
+  "d7",
+  "India won by three hundred and seventeen runs. A world record.",
+  0.95,
+  0.3
+ ],
+ [
+  "e1",
+  "But here's the catch.",
+  0.95,
+  0.5
+ ],
+ [
+  "e2",
+  "He's thirty-eight now, and plays only one-day internationals.",
+  1.0,
+  0
+ ],
+ [
+  "e3",
+  "Last month in New Zealand: eighty-six runs in four innings.",
+  1.0,
+  0
+ ],
+ [
+  "e4",
+  "This series has just three games.",
+  1.0,
+  0
+ ],
+ [
+  "e5",
+  "The first ball is at two, today.",
+  1.0,
+  0.3
+ ],
+ [
+  "f1",
+  "Sachin needed five hundred and thirty-eight innings for his sixty.",
+  1.0,
+  0
+ ],
+ [
+  "f2",
+  "Kohli needed three hundred and thirty-eight.",
+  0.92,
+  0.2
+ ],
+ [
+  "f3",
+  "Two hundred fewer.",
+  0.92,
+  0.3
+ ],
+ [
+  "g1",
+  "In twenty twenty-three, one Sachin record fell. Today, another can.",
+  0.9,
+  0
+ ]
+]
