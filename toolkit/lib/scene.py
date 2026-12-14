@@ -1735,3 +1735,143 @@ def terrace_world(width=1500, seed=5, moon=True):
     for k in range(7): a = -1.2 + k * 0.4; p.ell([px + math.sin(a) * 34 - 16, 1250 - math.cos(a) * 20 - 14, px + math.sin(a) * 34 + 16, 1250 - math.cos(a) * 20 + 14], (70, 140, 76), lw=2)
     c.alpha_composite(p.img())
     return c
+
+
+# ---------------------------------------------------------------- more props (14 Dec 2026 7 PM, IndiGo / Azure outage reel)
+@functools.lru_cache(maxsize=16)
+def checkin_counter(w=620, screen='CHECK-IN', bad=False, sign=None):
+    """Airport check-in desk seen from the front: counter, a monitor on a stand (screen text; red when bad=True),
+    a bag scale on the left and an optional sign board above (e.g. 'CHECK-IN 1'). Stand it with on_ground()."""
+    h = int(w * 0.95); p = Pen(w, h)
+    top = h * 0.30
+    if sign:
+        p.rect([w * 0.18, 6, w * 0.82, top * 0.48], NAVY, lw=3, r=10); p.text(sign, w / 2, top * 0.25, int(w * 0.055), GOLD)
+    mx0, mx1, my0, my1 = w * 0.44, w * 0.86, top * 0.56, top * 1.62
+    p.rect([w * 0.63, my1 - 4, w * 0.67, h * 0.58], (90, 96, 110), lw=2)                         # stand
+    p.rect([mx0, my0, mx1, my1], (34, 36, 44), lw=4, r=10)                                        # monitor
+    p.rect([mx0 + 10, my0 + 10, mx1 - 10, my1 - 10], (200, 52, 48) if bad else (70, 140, 200), ol=None, r=6)
+    for k, ln in enumerate(screen.split('\n')):
+        n = len(screen.split('\n')); p.text(ln, (mx0 + mx1) / 2, (my0 + my1) / 2 + (k - (n - 1) / 2) * w * 0.05, int(w * 0.042))
+    p.rect([0, h * 0.56, w, h * 0.66], (214, 206, 190), lw=4, r=8)                               # counter top
+    p.rect([w * 0.03, h * 0.66, w * 0.97, h - 4], (64, 86, 140), lw=4)                            # front panel
+    p.rect([w * 0.03, h * 0.66, w * 0.97, h * 0.72], (44, 62, 108), ol=None)
+    p.rect([-2, h * 0.78, w * 0.24, h - 4], (150, 152, 160), lw=3)                                # bag scale
+    p.rect([w * 0.02, h * 0.74, w * 0.22, h * 0.79], (120, 122, 130), lw=3, r=4)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=16)
+def server_rack(h=560, bad=-1, label=None):
+    """A data-centre server rack (front view): dark frame, 10 server units with LED rows. Unit `bad` (0-9) is drawn red.
+    Blink LEDs per frame with rack_leds()."""
+    w = int(h * 0.42); p = Pen(w, h)
+    p.rect([3, 3, w - 3, h - 3], (40, 44, 56), ol=(16, 16, 22), lw=4, r=8)
+    for k in range(10):
+        y = h * 0.06 + k * h * 0.088
+        p.rect([w * 0.08, y, w * 0.92, y + h * 0.075], (200, 60, 56) if k == bad else (70, 76, 92), ol=(24, 26, 32), lw=2, r=3)
+        for j in range(6): p.rect([w * (0.14 + j * 0.06), y + h * 0.02, w * (0.17 + j * 0.06), y + h * 0.055], (30, 32, 40), ol=None)
+    if label:
+        p.rect([w * 0.06, h * 0.93, w * 0.94, h * 0.99], GOLD, lw=2, r=6); p.text(label, w / 2, h * 0.96, int(w * 0.1), (30, 24, 14))
+    return p.img()
+
+
+def rack_leds(c, x, y, h, t, seed=0, bad=-1, scale=1.0):
+    """Blinking LEDs on a server_rack pasted with its centre at (x, y) and height h (call every frame)."""
+    w = h * 0.42; x0, y0 = x - w / 2, y - h / 2; r = _rng(seed); ph = r.uniform(0, 6.28, 10 * 3); sp = r.uniform(2, 7, 10 * 3)
+    def fn(d, lay):
+        for k in range(10):
+            yy = y0 + h * 0.06 + k * h * 0.088 + h * 0.037
+            for j in range(3):
+                on = math.sin(t * sp[k * 3 + j] + ph[k * 3 + j]) > -0.2
+                col = (255, 90, 80) if k == bad else ((90, 240, 130) if j < 2 else (120, 200, 255))
+                if k == bad: on = math.sin(t * 14) > 0
+                cx = x0 + w * (0.62 + j * 0.1); rr = max(2.5, h * 0.008)
+                d.ellipse([cx - rr, yy - rr, cx + rr, yy + rr], fill=col + ((255,) if on else (70,)))
+    overlay(c, fn)
+
+
+@functools.lru_cache(maxsize=4)
+def datacentre_world(width=1500, seed=5):
+    """Inside a data centre: dark blue hall, ceiling lights, a polished floor and two rows of racks receding to the
+    centre (back row smaller). Front-row racks: stand them yourself with server_rack() at floor y ~1330."""
+    c = sky(width, H, (16, 22, 40), (34, 44, 70)).copy(); p = Pen(width, H)
+    for k in range(9): p.rect([60 + k * 170, 250, 160 + k * 170, 270], (200, 220, 255, 140), ol=None, r=8)    # ceiling lights
+    p.rect([-10, 1040, width + 10, H], (44, 52, 76), ol=None)                                                 # floor
+    for k in range(8): p.line([(width / 2, 1040), (-400 + k * (width + 800) / 7, H)], (60, 70, 100), 2)
+    p.rect([-10, 1036, width + 10, 1046], (70, 82, 118), ol=None)
+    c.alpha_composite(p.img())
+    for row, (hh, yb, n) in enumerate(((300, 1040, 11), (420, 1120, 8))):
+        rk = server_rack(hh)
+        for k in range(n):
+            x = int(30 + k * (width - 60) / (n - 1) - rk.width / 2)
+            c.alpha_composite(rk, (x, int(yb - hh)))
+    return c
+
+
+@functools.lru_cache(maxsize=4)
+def terminal_hall(width=1500, night=True):
+    """Airport terminal interior: tall glass wall (night tarmac outside, a parked jet's tail), ceiling beams,
+    a glossy floor and an overhead 'CHECK-IN' sign. Stand counters/people at floor y ~1330."""
+    c = sky(width, H, (14, 20, 44) if night else (150, 196, 226), (40, 50, 86) if night else (220, 234, 240)).copy()
+    p = Pen(width, H)
+    p.rect([-10, 230, width + 10, 330], (214, 210, 200), ol=INK, lw=4)                                       # ceiling
+    for x in range(0, width, 250): p.rect([x, 330, x + 22, 1000], (200, 196, 186), ol=INK, lw=3)              # mullions
+    p.rect([-10, 640, width + 10, 652], (200, 196, 186), ol=INK, lw=3)
+    p.rect([-10, 1000, width + 10, H], (206, 200, 188), ol=None)                                             # floor
+    for k in range(6): p.rect([-10, 1000 + k * 90, width + 10, 1004 + k * 90], (190, 184, 172), ol=None)
+    p.rect([-10, 996, width + 10, 1006], INK, ol=None)
+    p.rect([width * 0.5 - 260, 340, width * 0.5 + 260, 420], NAVY, ol=(12, 12, 16), lw=3, r=12)
+    c.alpha_composite(p.img())
+    t = ptext('CHECK-IN', 52, GOLD); c.alpha_composite(t, (int(width * 0.5 - t.width / 2), int(380 - t.height / 2)))
+    jt = jet(900, tail=(150, 150, 160), grey=True); c.alpha_composite(jt, (int(width * 0.55), 640))
+    return c
+
+
+@functools.lru_cache(maxsize=16)
+def boarding_pass(w=560, hand=False, name='PASSENGER', flight='6E 123', seat='14C', gate='22'):
+    """A boarding pass. hand=True: a plain card filled in with a blue pen, like the handwritten passes of 19 Jul 2024."""
+    h = int(w * 0.44); p = Pen(w, h)
+    p.rect([3, 3, w - 3, h - 3], (252, 250, 244), lw=3, r=14)
+    if not hand:
+        p.rect([3, 3, w - 3, h * 0.24], (60, 76, 150), ol=None, r=14); p.rect([3, h * 0.14, w - 3, h * 0.24], (60, 76, 150), ol=None)
+        p.text('BOARDING PASS', w * 0.36, h * 0.13, int(w * 0.05))
+        for k, (lab, val) in enumerate((('NAME', name), ('FLIGHT', flight), ('SEAT', seat), ('GATE', gate))):
+            x = w * (0.12 + (k % 2) * 0.36); y = h * (0.40 + (k // 2) * 0.30)
+            p.text(lab, x, y, int(w * 0.03), (130, 120, 110)); p.text(val, x, y + h * 0.11, int(w * 0.045), INK)
+        for k in range(26): p.rect([w * 0.80 + k * 3.2, h * 0.32, w * 0.80 + k * 3.2 + (2 if k % 3 else 1), h * 0.86], INK, ol=None)
+    else:
+        p.text('Boarding pass', w * 0.30, h * 0.15, int(w * 0.045), (40, 60, 160))
+        r = _rng(4)
+        for k in range(4):
+            y = h * (0.36 + k * 0.15); x0 = w * 0.08
+            pts = [(x0 + j * w * 0.035, y + r.uniform(-5, 5)) for j in range(int(r.integers(10, 20)))]
+            p.line(pts, (40, 60, 160), 3)
+        p.ell([w * 0.70, h * 0.42, w * 0.92, h * 0.86], None, ol=(40, 60, 160), lw=3)          # a pen-drawn seal
+    p.line([(w * 0.74, 10), (w * 0.74, h - 10)], (200, 194, 180), 2)
+    return p.img()
+
+
+def wall_clock(r=120, hour=12.0):
+    """Round wall clock; `hour` is a float (12.0 = midnight/noon, 6.5 = half past six). Not cached (hands move)."""
+    p = Pen(2 * r, 2 * r)
+    p.ell([4, 4, 2 * r - 4, 2 * r - 4], (252, 250, 244), lw=6)
+    for k in range(12):
+        a = k / 12 * 2 * math.pi; p.line([(r + math.sin(a) * r * 0.78, r - math.cos(a) * r * 0.78), (r + math.sin(a) * r * 0.9, r - math.cos(a) * r * 0.9)], INK, 4)
+    ah = (hour % 12) / 12 * 2 * math.pi; am = (hour % 1) * 2 * math.pi
+    p.line([(r, r), (r + math.sin(ah) * r * 0.5, r - math.cos(ah) * r * 0.5)], INK, 9)
+    p.line([(r, r), (r + math.sin(am) * r * 0.75, r - math.cos(am) * r * 0.75)], INK, 6)
+    p.ell([r - 9, r - 9, r + 9, r + 9], RED, ol=None)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=8)
+def monitor(w=520, screen=(30, 90, 200), lines=(':(', 'Your PC ran into a problem'), stand=True):
+    """A generic desktop monitor with a coloured screen and text lines (blue crash screen by default)."""
+    h = int(w * 0.78); p = Pen(w, h)
+    p.rect([3, 3, w - 3, h * 0.78], (34, 36, 44), lw=4, r=12)
+    p.rect([w * 0.04, h * 0.05, w * 0.96, h * 0.72], screen, ol=None, r=6)
+    for k, ln in enumerate(lines):
+        p.text(ln, w / 2, h * (0.26 + k * 0.2), int(w * (0.12 if k == 0 else 0.045)))
+    if stand:
+        p.rect([w * 0.45, h * 0.78, w * 0.55, h * 0.92], (90, 96, 110), lw=3); p.rect([w * 0.30, h * 0.92, w * 0.70, h - 3], (90, 96, 110), lw=3, r=6)
+    return p.img()

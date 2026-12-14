@@ -1,0 +1,19 @@
+IndiGo just cancelled 287 flights. The planes were fine ✈️☁️
+
+So what grounded them?
+🕛 Mon 14 Dec, around midnight: a Microsoft Azure outage hit IndiGo's check-in systems across India for nearly six hours. Aviation Minister Ram Mohan Naidu says IndiGo's check-in systems "are dependent on that server"
+⏱️ IndiGo had backup check-in running by 12:30 AM. Still, about 700 of its flights ran late (FlightAware, via Reuters), and it cancelled flights to stop the delays spreading
+📉 The ministry's count: 287 of the day's 2,253 IndiGo flights cancelled (about 1 in 8), 51,264 passengers hit, 31,134 moved to other flights, 3,497 refunds. Delhi alone lost about 90 flights. Systems were back around 6 AM
+☁️ "The cloud" is rented computers in giant data centres. Microsoft says a small program on its Azure storage servers kept failing, so they couldn't serve data. It says this wasn't a cyberattack and customer data isn't at risk of being lost
+🔁 It's happened before: on 19 July 2024, a faulty CrowdStrike update crashed Windows computers worldwide, and Indian airlines wrote boarding passes by hand
+📝 The ministry says the DGCA had advised airlines on 10 Dec to keep backup systems ready for IT outages
+
+The planes were fine. The cloud wasn't.
+
+Was your flight hit today? 👇
+
+Next on the page: tomorrow's biggest story, explained in under 3 minutes. Follow so it's in your feed.
+
+Sources: Civil Aviation Ministry & Ram Mohan Naidu via PTI (Deccan Herald, Business Standard, DT Next, 14 Dec 2026); Reuters (14 Dec 2026); Microsoft's spokesperson via PTI, and its Azure status page via Sulat (14 Dec 2026); The Wire, ThePrint & Zee News (Jul 2024). Counts changed through the day; later reports put cancellations near 300. If your flight was cancelled, IndiGo offers a full refund or a free move on the same route. The people in the reel are illustrations.
+
+#IndiGo #MicrosoftAzure #FlightCancelled #Aviation #TheBackstoryDaily

@@ -3,7 +3,7 @@
 Update the table every run (Instagram insights: views, reach, ig_reels_avg_watch_time, reels_skip_rate, saved, shares) for the last ~20 reels. Skip rate is the hook's scorecard (see the 6 Dec weekly review).
 Watched % = avg watch time / reel length. Decisions go in the log at the bottom with the date and the reason.
 
-## Reels (Instagram, lifetime. **14 Dec ~11:50 IST: Instagram's insights API returned 0 for reach, hold, skip, saves and shares on every reel and 0 views on most (likes intact; retried once, same), so those cells keep their last good values; only Kohli's views (137) and YT views were refreshed.** Before that: as of 2026-12-13 ~17:50 IST for the last 20 rows (Likes and YT views too; Kohli and Geminids updated ~19:40 IST by the strategy session, plus 6-7, gold, SpiceJet and Sindarov, which didn't move), older rows from 9 Dec 17:58 IST / 8 Dec 11:45 IST / 6 Dec 11:50 IST. Likes and YT views (YouTube Shorts views, via Zapier) added 8 Dec; the first 4 YouTube uploads were the owner's, so — . Skip % = reels_skip_rate, the share of views that swiped away in the first 3 s, first pulled 6 Dec; bold = ≤53%)
+## Reels (Instagram, lifetime. **As of 14 Dec ~17:50 IST for the last 21 rows: insights read normally again** (the 11:50 glitch has cleared). Earlier note, **14 Dec ~11:50 IST: Instagram's insights API returned 0 for reach, hold, skip, saves and shares on every reel and 0 views on most (likes intact; retried once, same), so those cells keep their last good values; only Kohli's views (137) and YT views were refreshed.** Before that: as of 2026-12-13 ~17:50 IST for the last 20 rows (Likes and YT views too; Kohli and Geminids updated ~19:40 IST by the strategy session, plus 6-7, gold, SpiceJet and Sindarov, which didn't move), older rows from 9 Dec 17:58 IST / 8 Dec 11:45 IST / 6 Dec 11:50 IST. Likes and YT views (YouTube Shorts views, via Zapier) added 8 Dec; the first 4 YouTube uploads were the owner's, so — . Skip % = reels_skip_rate, the share of views that swiped away in the first 3 s, first pulled 6 Dec; bold = ≤53%)
 | Date | Slot | Reel | Len s | Views | Reach | Avg watch s | Watched % | Skip % | Saves | Shares | Likes | YT views |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 11-19 | 1:30 PM | Dubai: City of Gold | ~60 | 218 | 175 | 10.5 | ~18% | 62 | 0 | 0 | 5 | — |
@@ -40,7 +40,7 @@ Watched % = avg watch time / reel length. Decisions go in the log at the bottom 
 | 12-04 | 7 PM | Ramayana made ~₹1,900 crore, its makers got about half | 42 | 140 | 116 | 6.7 | 16% | 71.9 | 0 | 0 | 1 | 6 |
 | 12-05 | 1:30 PM | Warren Buffett made over 95% of his money after 60 | 40 | 123 | 99 | 4.1 | 10% | 79 | 0 | 0 | 1 | **519** |
 | 12-05 | 7 PM | India pays Kohli ₹3 crore a year, his IPL team ₹21 crore | 46 | 127 | 116 | 9.8 | 21% | 70.5 | 0 | 0 | 2 | **835** |
-| 12-06 | 1:30 PM | Your silver lost 60% since January: solar is why | 44 | 349 | 285 | 5.4 | 12% | 74.8 | 0 | 0 | 1 | 79 |
+| 12-06 | 1:30 PM | Your silver lost 60% since January: solar is why | 44 | 349 | 285 | 5.4 | 12% | 74.8 | 0 | 0 | 1 | 80 |
 | 12-06 | 7 PM | Your WhatsApp could stop working on 1 Jan if its SIM isn't in your phone | 43 | 112 | 90 | 6.4 | 15% | 72.8 | 1 | 0 | 0 | 49 |
 | 12-07 | 1:30 PM | Your rupee's best month in 8 years: the AI India doesn't have | 43 | 150 | 125 | **13.1** | 30% | **46.1** | 0 | 0 | 2 | 40 |
 | 12-07 | 7 PM | Your phone can't run BGMI? In 3 days, it might: BGMI Air | 42 | 130 | 115 | 5.8 | 14% | 72.3 | 0 | 0 | 0 | 47 |
@@ -48,14 +48,16 @@ Watched % = avg watch time / reel length. Decisions go in the log at the bottom 
 | 12-08 | 7 PM | India's oil got cheaper in a war: the world has too much oil (first ENDING RULES reel) | 37 | 123 | 103 | 7.3 | 20% | 60.2 | 0 | 0 | 2 | 98 |
 | 12-09 | 1:30 PM | Why every pyramid scheme collapses: Korvio Coin (first 90–150 s illustrated reel) | 93 | 130 | 116 | 11.2 | 12% | 53.5 | 0 | 0 | 1 | 13 |
 | 12-09 | 7 PM | How 2008 crashed India's market: one US home loan to Lehman to the Sensex (owner's idea) | 92 | 142 | 117 | **16.2** | 18% | 54.3 | 0 | 0 | 2 | 34 |
-| 12-10 | 1:30 PM | Gukesh can lose his world title tonight, with a draw: how a chess title match is scored (first chess reel) | 98 | **1,300** | 1,088 | **31.5** | 32% | **26.9** | 0 | **7** | **44** | **1,050** |
+| 12-10 | 1:30 PM | Gukesh can lose his world title tonight, with a draw: how a chess title match is scored (first chess reel) | 98 | **1,300** | 1,088 | **31.5** | 32% | **26.9** | 0 | **7** | **44** | **1,051** |
 | 12-10 | 7 PM | The Nobel Peace Prize runs on dynamite money: why an explosives maker paid for peace (ceremony day) | 92 | 131 | 109 | **20.2** | 22% | **45.5** | 0 | 1 | 2 | 28 |
 | 12-11 | 1:30 PM | Gukesh lost his world title to a 21-year-old: how Uzbekistan built Sindarov, and his road through India (result reel) | 108 | 175 | 139 | **18.9** | 17% | 53.8 | 0 | **3** | 7 | 109 |
 | 12-11 | 7 PM | SpiceJet flew 1 in 7 Indian flyers, now almost none: why India keeps losing its airlines | 110 | 187 | 160 | **25.4** | 23% | **33.5** | 0 | 0 | 2 | 265 |
 | 12-12 | 1:30 PM | India's gold is coming home; in 1991 it had to fly out (Google's No. 1 trend of 2026 + RBI's 60 t) | 109 | 176 | 142 | **26.0** | 24% | **40.6** | 0 | 1 | 5 | **1,029** |
-| 12-12 | 7 PM | 6-7 beat Gemini on India's Google trends: what a meaningless meme means, and what killed it in class | 103 | 143 | 102 | 10.7 | 10% | 68.5 | 0 | 0 | 3 | **1,015** |
-| 12-13 | 1:30 PM | Kohli can pass Sachin today, with one hundred: 60 List A hundreds each, 1st ODI vs Sri Lanka at 2 PM (at ~6 h; he made the 61st that afternoon) | 91 | 137 | 63 | **21.6** | 24% | **30.2** | 0 | 0 | 1 | **1,000** |
-| 12-13 | 7 PM | Tonight's shooting stars aren't stars, they're pieces of an asteroid: the Geminids and 3200 Phaethon (first Science & space reel; at ~35 min, tiny sample) | 104 | 113 | 9 | 3.5 | 3% | 5.9 | 0 | **4** | 2 | 14 |
+| 12-12 | 7 PM | 6-7 beat Gemini on India's Google trends: what a meaningless meme means, and what killed it in class | 103 | 146 | 103 | 10.8 | 10% | 68.2 | 0 | 0 | 3 | **1,021** |
+| 12-13 | 1:30 PM | Kohli can pass Sachin today, with one hundred: 60 List A hundreds each, 1st ODI vs Sri Lanka at 2 PM (he made the 61st that afternoon) | 91 | 141 | 113 | **25.5** | 28% | **33.0** | 0 | 0 | 2 | **1,016** |
+| 12-13 | 7 PM | Tonight's shooting stars aren't stars, they're pieces of an asteroid: the Geminids and 3200 Phaethon (first Science & space reel) | 104 | 166 | 139 | 10.5 | 10% | 62.7 | 0 | **4** | 2 | 14 |
+| 12-14 | 1:30 PM | Kohli just passed Sachin, again: can he ever reach 100 international hundreds? (at ~4 h) | 92 | 81 | 58 | 11.9 | 13% | 58.1 | 0 | 0 | 3 | **596** |
+| 12-14 | 7 PM | IndiGo cancelled 287 flights, the planes were fine: how a Microsoft Azure outage grounded them (posted this run) | 107 | — | — | — | — | — | — | — | — | — |
 
 ## What the numbers say (25 Nov)
 - Every reel gets a test audience of ~100–200. Only the ones that **held people 13+ seconds on average** (rupee, oil, PlayStation) got pushed to 500–1,200. Watch time is the lever.
