@@ -56,8 +56,8 @@ Watched % = avg watch time / reel length. Decisions go in the log at the bottom 
 | 12-12 | 7 PM | 6-7 beat Gemini on India's Google trends: what a meaningless meme means, and what killed it in class | 103 | 146 | 103 | 10.8 | 10% | 68.2 | 0 | 0 | 3 | **1,021** |
 | 12-13 | 1:30 PM | Kohli can pass Sachin today, with one hundred: 60 List A hundreds each, 1st ODI vs Sri Lanka at 2 PM (he made the 61st that afternoon) | 91 | 141 | 113 | **25.5** | 28% | **33.0** | 0 | 0 | 2 | **1,016** |
 | 12-13 | 7 PM | Tonight's shooting stars aren't stars, they're pieces of an asteroid: the Geminids and 3200 Phaethon (first Science & space reel) | 104 | 166 | 139 | 10.5 | 10% | 62.7 | 0 | **4** | 2 | 14 |
-| 12-14 | 1:30 PM | Kohli just passed Sachin, again: can he ever reach 100 international hundreds? (at ~4 h) | 92 | 81 | 58 | 11.9 | 13% | 58.1 | 0 | 0 | 3 | **596** |
-| 12-14 | 7 PM | IndiGo cancelled 287 flights, the planes were fine: how a Microsoft Azure outage grounded them (posted 7:00 PM) | 107 | — | — | — | — | — | — | — | — | — |
+| 12-14 | 1:30 PM | Kohli just passed Sachin, again: can he ever reach 100 international hundreds? (at ~6 h, 19:40 IST) | 92 | 100 | 77 | 11.2 | 12% | 58.2 | 0 | 0 | 3 | **805** |
+| 12-14 | 7 PM | IndiGo cancelled 287 flights, the planes were fine: how a Microsoft Azure outage grounded them (at ~35 min, 19:40 IST: tiny sample) | 107 | 15 | 4 | 21.9 | 20% | 25 | 0 | 0 | 0 | 2 |
 
 ## What the numbers say (25 Nov)
 - Every reel gets a test audience of ~100–200. Only the ones that **held people 13+ seconds on average** (rupee, oil, PlayStation) got pushed to 500–1,200. Watch time is the lever.
