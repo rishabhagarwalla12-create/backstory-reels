@@ -57,7 +57,7 @@ Watched % = avg watch time / reel length. Decisions go in the log at the bottom 
 | 12-13 | 1:30 PM | Kohli can pass Sachin today, with one hundred: 60 List A hundreds each, 1st ODI vs Sri Lanka at 2 PM (he made the 61st that afternoon) | 91 | 141 | 113 | **25.5** | 28% | **33.0** | 0 | 0 | 2 | **1,016** |
 | 12-13 | 7 PM | Tonight's shooting stars aren't stars, they're pieces of an asteroid: the Geminids and 3200 Phaethon (first Science & space reel) | 104 | 166 | 139 | 10.5 | 10% | 62.7 | 0 | **4** | 2 | 14 |
 | 12-14 | 1:30 PM | Kohli just passed Sachin, again: can he ever reach 100 international hundreds? (at ~4 h) | 92 | 81 | 58 | 11.9 | 13% | 58.1 | 0 | 0 | 3 | **596** |
-| 12-14 | 7 PM | IndiGo cancelled 287 flights, the planes were fine: how a Microsoft Azure outage grounded them (posted this run) | 107 | — | — | — | — | — | — | — | — | — |
+| 12-14 | 7 PM | IndiGo cancelled 287 flights, the planes were fine: how a Microsoft Azure outage grounded them (posted 7:00 PM) | 107 | — | — | — | — | — | — | — | — | — |
 
 ## What the numbers say (25 Nov)
 - Every reel gets a test audience of ~100–200. Only the ones that **held people 13+ seconds on average** (rupee, oil, PlayStation) got pushed to 500–1,200. Watch time is the lever.
