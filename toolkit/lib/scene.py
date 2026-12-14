@@ -1489,10 +1489,12 @@ def batter(h=380, shirt=(40, 90, 170), skin=1, raise_=0.0):
     return p.img()
 
 
-def tally_card(rows, shown, w=920, cols=20, title=''):
+def tally_card(rows, shown, w=920, cols=20, title='', rows_per=3, d_=34, ghost=None):
     """Rows of small balls, one per hundred: rows = ((name, ((n, colour), (n, colour)...)), ...);
-    shown = tuple of how many balls are visible in each row. The total is printed at the right."""
-    d_ = 34; gap = 6; rows_per = 3; block = 56 + rows_per * (d_ + gap) + 20
+    shown = tuple of how many balls are visible in each row. The total is printed at the right.
+    rows_per = ball rows per player (5 rows of 20 for a 100-ball grid); ghost = tuple of slot totals per row:
+    empty dashed slots are drawn after the last ball up to that total (e.g. the 13 hundreds still to go)."""
+    gap = 6; block = 56 + rows_per * (d_ + gap) + 20
     h = 40 + (60 if title else 0) + block * len(rows); p = Pen(w, h)
     p.rect([3, 3, w - 3, h - 3], (252, 250, 246), lw=4, r=24)
     y0 = 30
@@ -1507,6 +1509,32 @@ def tally_card(rows, shown, w=920, cols=20, title=''):
         for i in range(min(n_show, total)):
             cx = x0 + (i % cols) * (d_ + gap) + d_ / 2; cy = yb + 60 + (i // cols) * (d_ + gap) + d_ / 2
             p.ell([cx - d_ / 2, cy - d_ / 2, cx + d_ / 2, cy + d_ / 2], cols_[i], lw=2)
+        if ghost and ghost[k] > total and n_show >= total:
+            for i in range(total, ghost[k]):
+                cx = x0 + (i % cols) * (d_ + gap) + d_ / 2; cy = yb + 60 + (i // cols) * (d_ + gap) + d_ / 2
+                p.ell([cx - d_ / 2 + 2, cy - d_ / 2 + 2, cx + d_ / 2 - 2, cy + d_ / 2 - 2], (236, 230, 218), (170, 160, 146), 2.5)
+    return p.img()
+
+
+# ---------------------------------------------------------------- more props (14 Dec 2026, Kohli's road to 100)
+@functools.lru_cache(maxsize=32)
+def calendar_page(top='JAN', big='2027', w=420, col=(196, 52, 44), crossed=0):
+    """A tear-off wall calendar page: binder rings, a coloured header with `top` (a month), a big `big`
+    (a year or a day number) and a small day grid; `crossed` = how many grid days are struck out in red."""
+    h = int(w * 1.15); p = Pen(w, h)
+    p.rect([4, 30, w - 4, h - 4], (252, 250, 246), lw=4, r=18)
+    p.rect([4, 30, w - 4, 30 + h * 0.2], col, lw=4, r=18)
+    p.rect([8, 30 + h * 0.12, w - 8, 30 + h * 0.2], col, lw=0)
+    for k in range(4):
+        x = w * (0.2 + k * 0.2); p.rect([x - 9, 6, x + 9, 52], (90, 94, 108), lw=3, r=9)
+    p.text(top, w / 2, 30 + h * 0.1, int(w * 0.11), (255, 255, 255))
+    p.text(big, w / 2, h * 0.43, int(w * 0.2), INK)
+    gx0, gy0, cw, ch = w * 0.1, h * 0.58, w * 0.8 / 7, h * 0.36 / 5
+    for i in range(35):
+        x = gx0 + (i % 7) * cw; y = gy0 + (i // 7) * ch
+        p.rect([x + 3, y + 3, x + cw - 3, y + ch - 3], (238, 232, 220), lw=1.5, r=4)
+        if i < crossed:
+            p.line([(x + 6, y + 6), (x + cw - 6, y + ch - 6)], (200, 50, 44), 3); p.line([(x + cw - 6, y + 6), (x + 6, y + ch - 6)], (200, 50, 44), 3)
     return p.img()
 
 
