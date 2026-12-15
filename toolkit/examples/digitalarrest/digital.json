@@ -1,0 +1,224 @@
+[
+ [
+  "a1",
+  "Your parents could get arrested today. On a video call.",
+  1.0,
+  0
+ ],
+ [
+  "a2",
+  "The police are fake. So why do people pay?",
+  1.0,
+  0.4
+ ],
+ [
+  "b1",
+  "Twenty-fifth November. A retired man in Hyderabad gets a call.",
+  1.0,
+  0
+ ],
+ [
+  "b2",
+  "Your number, says the voice, is on a suspicious list.",
+  1.0,
+  0
+ ],
+ [
+  "b3",
+  "Then a policeman from Mumbai comes on the line.",
+  1.0,
+  0
+ ],
+ [
+  "b4",
+  "He says you're tied to a money laundering case.",
+  0.95,
+  0.3
+ ],
+ [
+  "c1",
+  "And then, a sentence that sounds official.",
+  1.0,
+  0.2
+ ],
+ [
+  "c2",
+  "You are under digital arrest.",
+  0.92,
+  0.4
+ ],
+ [
+  "c3",
+  "Stay alone in a room. Stay on the video call.",
+  1.0,
+  0
+ ],
+ [
+  "c4",
+  "And don't tell your family.",
+  0.95,
+  0.3
+ ],
+ [
+  "c5",
+  "They even send a Supreme Court order. Also fake.",
+  1.0,
+  0.3
+ ],
+ [
+  "d1",
+  "Now comes the clever part.",
+  1.0,
+  0.3
+ ],
+ [
+  "d2",
+  "They don't ask for a bribe. They ask to check your money.",
+  1.0,
+  0
+ ],
+ [
+  "d3",
+  "Send it over. If you're innocent, you get it back.",
+  1.0,
+  0
+ ],
+ [
+  "d4",
+  "So, over eleven days, he moves his savings and his fixed deposits.",
+  1.0,
+  0
+ ],
+ [
+  "d5",
+  "One crore, twenty-two lakh rupees.",
+  0.92,
+  0.3
+ ],
+ [
+  "d6",
+  "On the twelfth, they call again. Good news. Case closed.",
+  1.0,
+  0
+ ],
+ [
+  "d7",
+  "The money never came back.",
+  0.93,
+  0.5
+ ],
+ [
+  "e1",
+  "So where does money like this go?",
+  1.0,
+  0.4
+ ],
+ [
+  "e2",
+  "Yesterday, police in Hyderabad arrested a businessman, in another case.",
+  1.0,
+  0
+ ],
+ [
+  "e3",
+  "They say he wanted a loan. The banks had refused.",
+  1.0,
+  0
+ ],
+ [
+  "e4",
+  "And a stranger, they say, offered him six percent to use his account.",
+  1.0,
+  0
+ ],
+ [
+  "e5",
+  "One crore, twenty-five lakh landed in it. From a man of eighty-one.",
+  0.95,
+  0.2
+ ],
+ [
+  "e6",
+  "That's called a mule account.",
+  1.0,
+  0
+ ],
+ [
+  "e7",
+  "He's now in custody. The stranger is still missing.",
+  0.95,
+  0.4
+ ],
+ [
+  "f1",
+  "How big is this?",
+  1.0,
+  0.3
+ ],
+ [
+  "f2",
+  "In twenty twenty-four, India logged over one lakh complaints.",
+  1.0,
+  0
+ ],
+ [
+  "f3",
+  "They've fallen since.",
+  1.0,
+  0
+ ],
+ [
+  "f4",
+  "But the Chief Justice calls it the biggest financial fraud on the economy.",
+  1.0,
+  0.3
+ ],
+ [
+  "g1",
+  "And what does the law say about digital arrest?",
+  1.0,
+  0.4
+ ],
+ [
+  "g2",
+  "Nothing. It doesn't exist.",
+  0.92,
+  0.3
+ ],
+ [
+  "g3",
+  "No police, no CBI, no judge arrests you on a video call.",
+  1.0,
+  0.4
+ ],
+ [
+  "h1",
+  "So why do people pay?",
+  1.0,
+  0.5
+ ],
+ [
+  "h2",
+  "Because for days, the only voice they hear is the fake one.",
+  0.95,
+  0.3
+ ],
+ [
+  "h3",
+  "In Hyderabad, it ended when he told his son.",
+  0.95,
+  0.3
+ ],
+ [
+  "i1",
+  "They need your parents alone.",
+  0.9,
+  0.45
+ ],
+ [
+  "i2",
+  "So call home. Today.",
+  0.9,
+  0
+ ]
+]

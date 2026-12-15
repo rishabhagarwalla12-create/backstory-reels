@@ -1875,3 +1875,222 @@ def monitor(w=520, screen=(30, 90, 200), lines=(':(', 'Your PC ran into a proble
     if stand:
         p.rect([w * 0.45, h * 0.78, w * 0.55, h * 0.92], (90, 96, 110), lw=3); p.rect([w * 0.30, h * 0.92, w * 0.70, h - 3], (90, 96, 110), lw=3, r=6)
     return p.img()
+
+
+# ---------------------------------------------------------------- more props (15 Dec 2026, "digital arrest" reel)
+KHAKI, KHAKI_D = (196, 166, 112), (150, 122, 78)
+
+def _cop_head(p, cx, cy, s, skin=1, talk=0, tache=True):
+    """A generic policeman's head and peaked cap (no real badge), centred at (cx, cy), s = scale (1 = 100 px tall face)."""
+    sk = SKIN[skin % len(SKIN)]
+    p.ell([cx - 42 * s, cy - 50 * s, cx + 42 * s, cy + 50 * s], sk, lw=3.5)
+    for ex in (-16, 16):
+        p.ell([cx + (ex - 5) * s, cy - 8 * s, cx + (ex + 5) * s, cy + 3 * s], INK, ol=None)
+        p.line([(cx + (ex - 11) * s, cy - (16 if ex < 0 else 12) * s), (cx + (ex + 11) * s, cy - (12 if ex < 0 else 16) * s)], INK, 4 * s)
+    if tache: p.poly([(cx - 24 * s, cy + 24 * s), (cx, cy + 14 * s), (cx + 24 * s, cy + 24 * s), (cx, cy + 22 * s)], (40, 32, 30), lw=2)
+    if talk: p.ell([cx - 11 * s, cy + 25 * s, cx + 11 * s, cy + 40 * s], (110, 40, 40), lw=2)
+    else: p.line([(cx - 11 * s, cy + 31 * s), (cx + 11 * s, cy + 31 * s)], INK, 3.5 * s)
+    p.poly([(cx - 46 * s, cy - 34 * s), (cx - 60 * s, cy - 66 * s), (cx, cy - 92 * s), (cx + 60 * s, cy - 66 * s), (cx + 46 * s, cy - 34 * s)], KHAKI, lw=3.5)
+    p.rect([cx - 47 * s, cy - 46 * s, cx + 47 * s, cy - 30 * s], (70, 48, 34), lw=3)
+    p.poly([(cx - 44 * s, cy - 30 * s), (cx + 44 * s, cy - 30 * s), (cx + 30 * s, cy - 18 * s), (cx - 30 * s, cy - 18 * s)], (40, 32, 30), lw=2)
+    p.ell([cx - 10 * s, cy - 68 * s, cx + 10 * s, cy - 48 * s], GOLD, lw=2.5)
+
+
+@functools.lru_cache(maxsize=16)
+def police(h=320, skin=1, talk=0):
+    """A generic policeman in khaki with a peaked cap and belt (no real force's badge or logo)."""
+    w = int(h * 0.48); p = Pen(w, h); s = h / 320; cx = w / 2
+    def R(x0, y0, x1, y1, f, r=0, lw=3): p.rect([cx + x0 * s, y0 * s, cx + x1 * s, y1 * s], f, lw=lw, r=r)
+    R(-54, 138, -38, 226, KHAKI, 6); R(38, 138, 54, 226, KHAKI, 6)
+    R(-38, 130, 38, 214, KHAKI, 12); R(-32, 212, -4, 306, KHAKI_D, 4); R(4, 212, 32, 306, KHAKI_D, 4)
+    R(-38, 202, 38, 216, (70, 48, 34), 2); R(-8, 200, 8, 218, GOLD, 2, 2.5)
+    R(-40, 130, -20, 139, (70, 48, 34), 2, 2); R(20, 130, 40, 139, (70, 48, 34), 2, 2)
+    R(8, 152, 28, 170, KHAKI_D, 2, 2); p.line([(cx, 134 * s), (cx, 202 * s)], KHAKI_D, 2.5)
+    R(-36, 304, -2, 316, (50, 40, 36), 4); R(2, 304, 36, 316, (50, 40, 36), 4)
+    _cop_head(p, cx, 82 * s, 0.82 * s, skin, talk)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=64)
+def video_phone(w=460, who='cop', name='MUMBAI POLICE?', timer='00:00', talk=0, ring=False, self_view=True):
+    """A phone showing a video call. who: cop (a man in khaki before a 'police station' backdrop) | son | none (dark screen).
+    ring=True shows an incoming call (green and red buttons) instead of a running one."""
+    h = int(w * 1.95); p = Pen(w, h); x0, y0, x1, y1 = w * 0.055, h * 0.035, w * 0.945, h * 0.965
+    p.rect([4, 4, w - 4, h - 4], (30, 30, 36), lw=5, r=int(w * 0.12))
+    bg = {'cop': (70, 92, 128), 'son': (236, 208, 160), 'none': (34, 40, 58)}[who]
+    p.rect([x0, y0, x1, y1], bg, ol=None, r=int(w * 0.075)); s = w / 460
+    if who == 'cop':
+        for k in range(5): p.rect([x0 + (18 + k * 80) * s, y0 + 150 * s, x0 + (58 + k * 80) * s, h * 0.62], (60, 80, 114), ol=None)
+        p.rect([w * 0.16, h * 0.19, w * 0.84, h * 0.265], (150, 44, 40), lw=3, r=6); p.text('POLICE STATION', w / 2, h * 0.2275, int(29 * s))
+        p.poly([(w * 0.12, h * 0.80), (w * 0.20, h * 0.60), (w * 0.40, h * 0.55), (w * 0.60, h * 0.55), (w * 0.80, h * 0.60), (w * 0.88, h * 0.80)], KHAKI, lw=4)
+        p.rect([w * 0.20, h * 0.588, w * 0.32, h * 0.612], (70, 48, 34), lw=2.5, r=3); p.rect([w * 0.68, h * 0.588, w * 0.80, h * 0.612], (70, 48, 34), lw=2.5, r=3)
+        p.rect([w * 0.45, h * 0.50, w * 0.55, h * 0.565], SKIN[1], ol=None)
+        p.rect([w * 0.60, h * 0.66, w * 0.76, h * 0.70], KHAKI_D, lw=2.5, r=3)
+        _cop_head(p, w / 2, h * 0.43, 1.55 * s, 1, talk)
+    elif who == 'son':
+        p.rect([w * 0.60, h * 0.18, w * 0.86, h * 0.36], (170, 208, 232), lw=3)
+        p.poly([(w * 0.14, h * 0.80), (w * 0.22, h * 0.61), (w * 0.42, h * 0.56), (w * 0.58, h * 0.56), (w * 0.78, h * 0.61), (w * 0.86, h * 0.80)], (46, 124, 84), lw=4)
+        p.rect([w * 0.45, h * 0.50, w * 0.55, h * 0.575], SKIN[1], ol=None)
+        cx, cy, q = w / 2, h * 0.43, 1.5 * s
+        p.ell([cx - 42 * q, cy - 52 * q, cx + 42 * q, cy + 50 * q], SKIN[1], lw=3.5)
+        p.d.chord([(cx - 45 * q) * S, (cy - 62 * q) * S, (cx + 45 * q) * S, (cy + 26 * q) * S], 180, 360, fill=_c((40, 32, 30)))
+        for ex in (-16, 16): p.ell([cx + (ex - 5) * q, cy - 4 * q, cx + (ex + 5) * q, cy + 8 * q], INK, ol=None)
+        if talk: p.ell([cx - 11 * q, cy + 20 * q, cx + 11 * q, cy + 36 * q], (110, 40, 40), lw=2)
+        else: p.arc([cx - 16 * q, cy + 8 * q, cx + 16 * q, cy + 32 * q], 20, 160, INK, 4 * q)
+    p.rect([x0, h * 0.80, x1, h * 0.90], (24, 28, 40), ol=None); p.rect([x0, h * 0.84, x1, y1], (24, 28, 40), ol=None, r=int(w * 0.075))
+    if who == 'son': p.rect([x0, y0, x1, h * 0.165], (24, 28, 40), ol=None, r=int(w * 0.075)); p.rect([x0, h * 0.10, x1, h * 0.17], (24, 28, 40), ol=None)
+    fs = int(34 * s)
+    while pfont(fs * S).getlength(name) / S > w * 0.78 and fs > 14: fs -= 1
+    p.text(name, w / 2, h * 0.10, fs); p.text(('incoming call' if who == 'none' else 'incoming video call') if ring else timer, w / 2, h * 0.145, int(25 * s), (210, 216, 228))
+    def btn(cx, col):
+        r = 38 * s; cy = h * 0.885; p.ell([cx - r, cy - r, cx + r, cy + r], col, ol=None)
+        p.arc([cx - 20 * s, cy - 10 * s, cx + 20 * s, cy + 26 * s], 200, 340, (255, 255, 255), 9 * s)
+    if ring: btn(w * 0.30, (206, 52, 48)); btn(w * 0.70, (46, 160, 90))
+    else: btn(w / 2, (206, 52, 48))
+    if self_view and not ring and who != 'none':
+        bx = [w * 0.67, h * 0.655, w * 0.90, h * 0.79]; p.rect(bx, (238, 222, 196), lw=3, r=10)
+        cx, cy, r = (bx[0] + bx[2]) / 2, bx[1] + 44 * s, 24 * s
+        p.poly([(cx - 40 * s, bx[3] - 3), (cx - 26 * s, cy + 24 * s), (cx + 26 * s, cy + 24 * s), (cx + 40 * s, bx[3] - 3)], (246, 244, 236), lw=2.5)
+        p.ell([cx - r, cy - r, cx + r, cy + r * 1.15], SKIN[0], lw=2.5)
+        p.d.chord([(cx - r) * S, (cy - r * 1.15) * S, (cx + r) * S, (cy + r * 0.7) * S], 180, 360, fill=_c((200, 200, 200)))
+        for ex in (-9, 9): p.ell([cx + ex * s - 7 * s, cy - 4 * s, cx + ex * s + 7 * s, cy + 10 * s], None, INK, 2)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def living_room(width=1500, night=False, door=False):
+    """An Indian living room: window with curtains, sofa, side table and lamp, family photos, wall calendar, a door at the
+    right (door=True: open, with light coming in). People stand at GROUND."""
+    c = Image.new('RGBA', (width, H), (0, 0, 0, 255)); p = Pen(width, H)
+    wall = (240, 222, 190) if not night else (92, 88, 112); trim = tuple(max(0, v - 26) for v in wall)
+    floor = (186, 140, 100) if not night else (72, 58, 62)
+    p.rect([-10, 230, width + 10, GROUND], wall, ol=None); p.rect([-10, 1324, width + 10, GROUND], trim, lw=3)
+    p.rect([-10, GROUND, width + 10, H + 10], floor, ol=None)
+    for k in range(6): p.line([(-10, GROUND + 40 + k * 70 + k * k * 8), (width + 10, GROUND + 40 + k * 70 + k * k * 8)], tuple(max(0, v - 18) for v in floor), 3)
+    wx0, wy0, wx1, wy1 = 130, 470, 470, 860                          # window
+    p.rect([wx0 - 14, wy0 - 14, wx1 + 14, wy1 + 14], (146, 104, 72), lw=4, r=6)
+    p.rect([wx0, wy0, wx1, wy1], (170, 208, 232) if not night else (26, 32, 66), lw=3)
+    if night:
+        p.ell([wx1 - 120, wy0 + 40, wx1 - 60, wy0 + 100], (250, 244, 214), ol=None)
+        for a, b in ((40, 60), (90, 130), (150, 50), (60, 210), (200, 190)): p.ell([wx0 + a, wy0 + b, wx0 + a + 6, wy0 + b + 6], (250, 246, 220), ol=None)
+    else: p.ell([wx0 + 60, wy0 + 60, wx0 + 180, wy0 + 120], (250, 252, 255), ol=None); p.ell([wx0 + 120, wy0 + 40, wx0 + 240, wy0 + 116], (250, 252, 255), ol=None)
+    p.line([((wx0 + wx1) / 2, wy0), ((wx0 + wx1) / 2, wy1)], (146, 104, 72), 10); p.line([(wx0, (wy0 + wy1) / 2), (wx1, (wy0 + wy1) / 2)], (146, 104, 72), 10)
+    cur = (196, 92, 70) if not night else (104, 56, 66)
+    p.line([(wx0 - 60, wy0 - 30), (wx1 + 60, wy0 - 30)], INK, 10)
+    for a, b in ((wx0 - 50, wx0 + 30), (wx1 - 30, wx1 + 50)):
+        p.poly([(a, wy0 - 28), (b, wy0 - 28), (b - 8, wy1 + 60), (a + 8, wy1 + 60)], cur, lw=4)
+        for k in (0.33, 0.66): p.line([(a + (b - a) * k, wy0 - 20), (a + (b - a) * k, wy1 + 50)], tuple(max(0, v - 30) for v in cur), 3)
+    for x, y, w_, h_ in ((600, 500, 130, 160), (760, 540, 110, 110)):  # family photos
+        p.rect([x, y, x + w_, y + h_], (120, 84, 56), lw=4); p.rect([x + 12, y + 12, x + w_ - 12, y + h_ - 12], (232, 226, 208), lw=2)
+        for j in range(2):
+            px = x + w_ * (0.34 + 0.32 * j); p.ell([px - 14, y + h_ * 0.34 - 14, px + 14, y + h_ * 0.34 + 14], SKIN[j], lw=2)
+            p.rect([px - 20, y + h_ * 0.34 + 14, px + 20, y + h_ - 14], SIGNS[j + 1], lw=2, r=8)
+    p.rect([560, 1020, 1010, 1240], (70, 120, 132) if not night else (48, 70, 88), lw=4, r=34)       # sofa
+    p.rect([536, 1100, 604, 1330], (58, 104, 116) if not night else (40, 60, 78), lw=4, r=22); p.rect([966, 1100, 1034, 1330], (58, 104, 116) if not night else (40, 60, 78), lw=4, r=22)
+    p.rect([600, 1200, 970, 1310], (86, 138, 150) if not night else (58, 82, 100), lw=4, r=16); p.line([(785, 1204), (785, 1306)], INK, 3)
+    for x in (560, 990): p.rect([x, 1326, x + 22, 1356], (90, 62, 44), lw=3)
+    p.rect([80, 1170, 250, 1190], (150, 106, 72), lw=4); p.rect([98, 1190, 116, 1356], (126, 86, 58), lw=3); p.rect([214, 1190, 232, 1356], (126, 86, 58), lw=3)
+    p.rect([158, 1080, 172, 1170], (110, 110, 120), lw=3); p.poly([(120, 1084), (210, 1084), (188, 1000), (142, 1000)], (246, 214, 130) if not night else (250, 206, 110), lw=4)
+    dx0, dx1, dy0 = 1150, 1390, 700                                   # door
+    p.rect([dx0 - 18, dy0 - 18, dx1 + 18, GROUND], (126, 86, 58), lw=4)
+    if door:
+        p.rect([dx0, dy0, dx1, GROUND], (255, 240, 196), lw=3)
+        p.poly([(dx0, dy0), (dx0 - 90, dy0 + 40), (dx0 - 90, GROUND + 40), (dx0, GROUND)], (164, 112, 74), lw=4)
+    else:
+        p.rect([dx0, dy0, dx1, GROUND], (164, 112, 74) if not night else (104, 76, 66), lw=3)
+        for a, b in ((dy0 + 40, dy0 + 270), (dy0 + 320, GROUND - 50)): p.rect([dx0 + 36, a, dx1 - 36, b], (148, 98, 64) if not night else (92, 66, 58), lw=3)
+        p.ell([dx1 - 34, dy0 + 310, dx1 - 10, dy0 + 334], GOLD, lw=3)
+    c.alpha_composite(p.img())
+    return c
+
+
+@functools.lru_cache(maxsize=2)
+def hyderabad_world(width=1500, seed=51):
+    """A Hyderabad street: the Charminar (1591) behind, low buildings, a shop row end to end, road. Ground y = GROUND."""
+    c = sky(width, H, (250, 214, 164), (252, 240, 214)).copy(); r = _rng(seed)
+    for i in range(3): c.alpha_composite(cloud(int(r.integers(200, 280)), i + seed), (int(i * width / 3 + r.integers(0, 120)), int(r.integers(290, 430))))
+    c.alpha_composite(buildings_back(width, 420, seed), (0, GROUND - 420 - 60))
+    p = Pen(width, H); st, sd = (236, 214, 170), (206, 178, 130); cx = width * 0.5; g = GROUND - 20
+    for x in (cx - 250, cx + 250):                                    # minarets
+        p.rect([x - 30, g - 820, x + 30, g], st, lw=4)
+        for yy in (g - 300, g - 480, g - 640): p.rect([x - 46, yy, x + 46, yy + 22], sd, lw=3)
+        p.rect([x - 22, g - 880, x + 22, g - 820], st, lw=3)
+        p.d.pieslice([(x - 34) * S, (g - 950) * S, (x + 34) * S, (g - 860) * S], 180, 360, fill=_c(sd), outline=_c(INK), width=3 * S)
+        p.line([(x, g - 950), (x, g - 985)], INK, 5); p.ell([x - 7, g - 998, x + 7, g - 984], GOLD, lw=2)
+    p.rect([cx - 222, g - 500, cx + 222, g], st, lw=4)
+    p.rect([cx - 222, g - 560, cx + 222, g - 500], sd, lw=4)
+    for k in range(7): xx = cx - 190 + k * 63; p.d.pieslice([(xx - 22) * S, (g - 552) * S, (xx + 22) * S, (g - 470) * S], 180, 360, fill=_c((150, 120, 84)), outline=_c(INK), width=2 * S)
+    p.poly([(cx - 130, g), (cx - 130, g - 240), (cx - 90, g - 330), (cx, g - 400), (cx + 90, g - 330), (cx + 130, g - 240), (cx + 130, g)], (252, 226, 180), lw=4)
+    p.ell([cx - 30, g - 470, cx + 30, g - 410], (250, 246, 232), lw=3); p.line([(cx, g - 440), (cx, g - 460)], INK, 3); p.line([(cx, g - 440), (cx + 14, g - 436)], INK, 3)
+    c.alpha_composite(p.img())
+    for i, (lab, x) in enumerate((('CHAI', -40), ('BIRYANI', 230), ('PEARLS', width - 540), ('BANGLES', width - 270))):
+        c.alpha_composite(shop(lab, 280, 430, wall=i + 1, sign=i + 2, seed=i + 5), (x, GROUND - 430))
+    c.alpha_composite(road(width, H - GROUND), (0, GROUND))
+    return c
+
+
+@functools.lru_cache(maxsize=4)
+def court_order(w=420, title='SUPREME COURT', sub='ORDER'):
+    """An official-looking court paper (generic round seal, no real emblem)."""
+    h = int(w * 1.32); p = Pen(w, h)
+    p.rect([3, 3, w - 3, h - 3], (252, 248, 236), lw=4, r=6); p.rect([16, 16, w - 16, h - 16], None, (150, 120, 60), 2.5)
+    q = w / 420; cx = w / 2                                           # round seal with a pair of scales
+    p.ell([cx - 34 * q, 34 * q, cx + 34 * q, 102 * q], (236, 224, 190), lw=3)
+    p.line([(cx, 48 * q), (cx, 88 * q)], INK, 3); p.line([(cx - 20 * q, 56 * q), (cx + 20 * q, 56 * q)], INK, 3)
+    for x in (cx - 20 * q, cx + 20 * q): p.arc([x - 11 * q, 58 * q, x + 11 * q, 78 * q], 0, 180, INK, 3)
+    p.text(title, w / 2, h * 0.26, int(w * 0.085), INK); p.text(sub, w / 2, h * 0.345, int(w * 0.07), (150, 40, 36))
+    for k in range(6): p.line([(w * 0.13, h * (0.43 + k * 0.06)), (w * (0.87 if k < 5 else 0.55), h * (0.43 + k * 0.06))], (170, 162, 146), 4)
+    p.ell([w * 0.60, h * 0.78, w * 0.84, h * 0.78 + w * 0.24], None, (150, 40, 36), 4); p.ell([w * 0.65, h * 0.78 + w * 0.05, w * 0.79, h * 0.78 + w * 0.19], None, (150, 40, 36), 3)
+    p.line([(w * 0.14, h * 0.87), (w * 0.24, h * 0.84), (w * 0.30, h * 0.885), (w * 0.44, h * 0.85)], (50, 70, 150), 4)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def mule(w=460, bags=True):
+    """A pack mule in side view (faces right) carrying two money sacks."""
+    h = int(w * 0.86); p = Pen(w, h); s = w / 460; b, d = (158, 124, 98), (120, 90, 70)
+    for x, col in ((112, d), (296, d), (84, b), (270, b)):
+        p.rect([x * s, 250 * s, (x + 30) * s, 380 * s], col, lw=3.5, r=6); p.rect([(x - 2) * s, 368 * s, (x + 32) * s, 390 * s], (60, 46, 40), lw=3, r=4)
+    p.line([(70 * s, 190 * s), (40 * s, 240 * s), (44 * s, 290 * s)], INK, 9 * s); p.ell([32 * s, 280 * s, 56 * s, 316 * s], (60, 46, 40), lw=2)
+    p.ell([60 * s, 150 * s, 340 * s, 290 * s], b, lw=4)
+    p.poly([(290 * s, 190 * s), (350 * s, 80 * s), (404 * s, 104 * s), (336 * s, 250 * s)], b, lw=4)
+    for a in ((352, 88, 344, 14, 372, 76), (374, 84, 388, 12, 398, 90)): p.poly([(a[0] * s, a[1] * s), (a[2] * s, a[3] * s), (a[4] * s, a[5] * s)], b, lw=4)
+    p.poly([(346 * s, 78 * s), (404 * s, 78 * s), (452 * s, 140 * s), (440 * s, 172 * s), (404 * s, 170 * s), (350 * s, 132 * s)], b, lw=4)
+    p.ell([418 * s, 130 * s, 456 * s, 174 * s], (220, 198, 176), lw=3); p.ell([438 * s, 142 * s, 446 * s, 150 * s], INK, ol=None)
+    p.ell([388 * s, 98 * s, 402 * s, 114 * s], INK, ol=None)
+    p.line([(340 * s, 84 * s), (306 * s, 170 * s)], (70, 50, 42), 12 * s)
+    p.poly([(150 * s, 146 * s), (266 * s, 146 * s), (276 * s, 190 * s), (140 * s, 190 * s)], (180, 60, 52), lw=3.5)
+    if bags:
+        for x in (150, 236):
+            p.ell([(x - 46) * s, 96 * s, (x + 46) * s, 196 * s], (214, 186, 130), lw=4); p.poly([((x - 16) * s, 102 * s), ((x - 24) * s, 74 * s), ((x + 24) * s, 74 * s), ((x + 16) * s, 102 * s)], (214, 186, 130), lw=3.5)
+            p.line([((x - 18) * s, 102 * s), ((x + 18) * s, 102 * s)], (150, 60, 50), 7 * s)
+            im = text_img('₹', 'anton', int(44 * s * S), (96, 70, 30)); p.im.alpha_composite(im, (int(x * s * S - im.width / 2), int(148 * s * S - im.height / 2)))
+    return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def stranger(h=320):
+    """A faceless figure in a dark hood with a question mark for a face (an unidentified suspect)."""
+    w = int(h * 0.5); p = Pen(w, h); s = h / 320; cx = w / 2; k = (58, 60, 78)
+    p.rect([cx - 30 * s, 220 * s, cx - 3 * s, 308 * s], (40, 42, 54), lw=3, r=4); p.rect([cx + 3 * s, 220 * s, cx + 30 * s, 308 * s], (40, 42, 54), lw=3, r=4)
+    p.rect([cx - 58 * s, 136 * s, cx - 36 * s, 232 * s], k, lw=3, r=8); p.rect([cx + 36 * s, 136 * s, cx + 58 * s, 232 * s], k, lw=3, r=8)
+    p.rect([cx - 42 * s, 124 * s, cx + 42 * s, 232 * s], k, lw=3.5, r=14)
+    p.poly([(cx - 48 * s, 134 * s), (cx - 46 * s, 70 * s), (cx, 22 * s), (cx + 46 * s, 70 * s), (cx + 48 * s, 134 * s)], k, lw=4)
+    p.ell([cx - 32 * s, 52 * s, cx + 32 * s, 124 * s], (22, 22, 30), lw=3); p.text('?', cx, 88 * s, int(46 * s), GOLD)
+    p.rect([cx - 32 * s, 304 * s, cx - 1 * s, 316 * s], (24, 22, 26), lw=3, r=4); p.rect([cx + 1 * s, 304 * s, cx + 32 * s, 316 * s], (24, 22, 26), lw=3, r=4)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=2)
+def judge(h=320):
+    """A generic judge: black robe, white bands."""
+    w = int(h * 0.5); p = Pen(w, h); s = h / 320; cx = w / 2; k = (40, 38, 46)
+    p.poly([(cx - 34 * s, 126 * s), (cx + 34 * s, 126 * s), (cx + 62 * s, 308 * s), (cx - 62 * s, 308 * s)], k, lw=3.5)
+    p.poly([(cx - 34 * s, 128 * s), (cx - 66 * s, 226 * s), (cx - 44 * s, 236 * s), (cx - 24 * s, 160 * s)], k, lw=3); p.poly([(cx + 34 * s, 128 * s), (cx + 66 * s, 226 * s), (cx + 44 * s, 236 * s), (cx + 24 * s, 160 * s)], k, lw=3)
+    p.rect([cx - 9 * s, 106 * s, cx + 9 * s, 130 * s], SKIN[0], ol=None)
+    p.poly([(cx - 10 * s, 128 * s), (cx, 128 * s), (cx - 4 * s, 176 * s), (cx - 16 * s, 176 * s)], (250, 250, 250), lw=2); p.poly([(cx, 128 * s), (cx + 10 * s, 128 * s), (cx + 16 * s, 176 * s), (cx + 4 * s, 176 * s)], (250, 250, 250), lw=2)
+    p.ell([cx - 33 * s, 40 * s, cx + 33 * s, 112 * s], SKIN[0], lw=3)
+    p.d.chord([(cx - 36 * s) * S, (34 * s) * S, (cx + 36 * s) * S, (98 * s) * S], 180, 360, fill=_c((190, 190, 194)))
+    for ex in (-12, 12): p.ell([cx + (ex - 8) * s, 68 * s, cx + (ex + 8) * s, 84 * s], None, INK, 2.5); p.ell([cx + (ex - 3) * s, 73 * s, cx + (ex + 3) * s, 79 * s], INK, ol=None)
+    p.line([(cx - 10 * s, 97 * s), (cx + 10 * s, 97 * s)], INK, 3)
+    return p.img()
