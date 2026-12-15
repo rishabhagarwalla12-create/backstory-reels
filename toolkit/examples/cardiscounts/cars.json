@@ -1,0 +1,200 @@
+[
+ [
+  "a1",
+  "Your next car could cost up to six lakh less this month.",
+  1.0,
+  0
+ ],
+ [
+  "a2",
+  "But showrooms just had a record November. So why cut prices?",
+  1.0,
+  0.4
+ ],
+ [
+  "b1",
+  "Take one SUV. The Volkswagen Tiguan.",
+  1.0,
+  0
+ ],
+ [
+  "b2",
+  "Sticker price, about forty-seven lakh. Up to six lakh off.",
+  1.0,
+  0
+ ],
+ [
+  "b3",
+  "Last December, the cut was three.",
+  0.95,
+  0.2
+ ],
+ [
+  "b4",
+  "And it's not alone. A Hyundai Creta? Up to a lakh off.",
+  1.0,
+  0.3
+ ],
+ [
+  "c1",
+  "So, are cars not selling?",
+  1.0,
+  0.5
+ ],
+ [
+  "c2",
+  "The opposite. Over four lakh seventy thousand were sold in November.",
+  1.0,
+  0
+ ],
+ [
+  "c3",
+  "But look behind the showroom.",
+  0.95,
+  0.3
+ ],
+ [
+  "c4",
+  "Dealers are advised to hold three weeks of stock. They're holding six.",
+  1.0,
+  0
+ ],
+ [
+  "c5",
+  "And every parked car costs them. Loan, insurance, space.",
+  1.0,
+  0.3
+ ],
+ [
+  "d1",
+  "Now look closer at that discount.",
+  1.0,
+  0
+ ],
+ [
+  "d2",
+  "One Creta offer says one lakh twenty thousand.",
+  1.0,
+  0
+ ],
+ [
+  "d3",
+  "Only forty-five thousand of it is cash.",
+  0.93,
+  0.2
+ ],
+ [
+  "d4",
+  "Fifty thousand comes only if you scrap an old car.",
+  1.0,
+  0.3
+ ],
+ [
+  "e1",
+  "And here's where it gets odd.",
+  1.0,
+  0.2
+ ],
+ [
+  "e2",
+  "The Tata Curvv. Petrol or diesel, up to one and a quarter lakh off.",
+  1.0,
+  0
+ ],
+ [
+  "e3",
+  "Electric? Up to three lakh, thirty-five thousand.",
+  0.95,
+  0.3
+ ],
+ [
+  "e4",
+  "There's a rule coming in April.",
+  1.0,
+  0
+ ],
+ [
+  "e5",
+  "Every carmaker's new cars must burn less fuel, on average.",
+  1.0,
+  0
+ ],
+ [
+  "e6",
+  "And one electric car counts as three.",
+  0.95,
+  0.2
+ ],
+ [
+  "e7",
+  "One analyst expects bigger electric discounts once it starts.",
+  1.0,
+  0.4
+ ],
+ [
+  "f1",
+  "But the big deadline is much closer.",
+  1.0,
+  0
+ ],
+ [
+  "f2",
+  "Midnight. Thirty-first December.",
+  0.92,
+  0.5
+ ],
+ [
+  "f3",
+  "This car is still unsold. Same paint. Zero kilometres.",
+  1.0,
+  0
+ ],
+ [
+  "f4",
+  "But its papers will say twenty twenty-six. Forever.",
+  0.95,
+  0.3
+ ],
+ [
+  "g1",
+  "And people who buy used cars read the papers.",
+  1.0,
+  0
+ ],
+ [
+  "g2",
+  "One estimate says the older year resells for two to ten percent less.",
+  1.0,
+  0.2
+ ],
+ [
+  "g3",
+  "So many buyers simply wait for January.",
+  1.0,
+  0
+ ],
+ [
+  "g5",
+  "Even with Audi, Kia and Mahindra raising prices that month.",
+  1.0,
+  0.2
+ ],
+ [
+  "g4",
+  "So December has to pay buyers not to wait.",
+  0.93,
+  0.5
+ ],
+ [
+  "i1",
+  "On paper, that car ages a year in one night.",
+  0.92,
+  0.45
+ ],
+ [
+  "i2",
+  "The discount is the price of that night.",
+  0.9,
+  0
+ ]
+]

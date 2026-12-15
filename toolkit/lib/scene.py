@@ -2094,3 +2094,103 @@ def judge(h=320):
     for ex in (-12, 12): p.ell([cx + (ex - 8) * s, 68 * s, cx + (ex + 8) * s, 84 * s], None, INK, 2.5); p.ell([cx + (ex - 3) * s, 73 * s, cx + (ex + 3) * s, 79 * s], INK, ol=None)
     p.line([(cx - 10 * s, 97 * s), (cx + 10 * s, 97 * s)], INK, 3)
     return p.img()
+
+
+# ---------------------------------------------------------------- more props (15 Dec 2026 7 PM, December car discounts reel)
+@functools.lru_cache(maxsize=32)
+def suv(col=(58, 98, 158), w=620, ev=False):
+    """A generic modern SUV facing right (no real badge). ev=True adds a green plug badge and a closed grille."""
+    s = w / 620; h = int(330 * s); p = Pen(w, h); dk = tuple(max(0, v - 34) for v in col); lt = tuple(min(255, v + 34) for v in col)
+    P = lambda pts: [(x * s, y * s) for x, y in pts]
+    p.poly(P([(14, 246), (12, 150), (26, 118), (62, 36), (92, 20), (372, 20), (412, 34), (478, 116), (580, 136), (604, 170), (608, 246), (586, 262), (30, 262)]), col, lw=5)
+    p.poly(P([(52, 118), (86, 44), (100, 38), (156, 38), (156, 118)]), (176, 208, 222), lw=4); p.poly(P([(170, 38), (262, 38), (262, 120), (170, 119)]), (176, 208, 222), lw=4)
+    p.poly(P([(278, 38), (366, 38), (398, 48), (450, 120), (278, 120)]), (176, 208, 222), lw=4)
+    p.poly(P([(300, 38), (330, 38), (296, 120), (280, 120), (280, 84)]), (214, 232, 240), ol=None)
+    p.line(P([(96, 12), (384, 12)]), (90, 90, 98), 7 * s); p.line(P([(120, 12), (120, 22)]), (90, 90, 98), 6 * s); p.line(P([(360, 12), (360, 22)]), (90, 90, 98), 6 * s)
+    p.line(P([(270, 122), (268, 250)]), dk, 3); p.line(P([(120, 150), (560, 156)]), lt, 4)
+    p.rect([206 * s, 140 * s, 240 * s, 149 * s], dk, lw=2, r=3); p.rect([300 * s, 140 * s, 334 * s, 149 * s], dk, lw=2, r=3)
+    p.poly(P([(548, 142), (592, 148), (600, 172), (556, 166)]), (255, 244, 196), lw=3)
+    p.rect([14 * s, 150 * s, 34 * s, 190 * s], (206, 52, 46), lw=3, r=4)
+    p.rect([8 * s, 226 * s, 612 * s, 262 * s], (60, 60, 68), lw=4, r=10)
+    for wx in (138, 478):
+        p.ell([(wx - 66) * s, (254 - 66) * s, (wx + 66) * s, (254 + 66) * s], (48, 46, 50), ol=None); wheel(p, wx * s, 262 * s, 56 * s)
+    if ev:
+        p.ell([176 * s, 158 * s, 250 * s, 232 * s], (46, 160, 90), lw=3)
+        p.poly(P([(218, 166), (194, 200), (211, 200), (204, 226), (234, 190), (216, 190)]), (255, 255, 255), ol=None)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def showroom_world(width=1500, night=False, sign='NEW CARS'):
+    """Inside a car showroom: glass front with a street outside, ceiling spotlights, a sign, a tiled floor, a sales desk
+    and a plant. Cars and people stand at GROUND (floor runs from y 1120)."""
+    c = sky(width, H, (14, 18, 44) if night else (168, 206, 230), (44, 50, 92) if night else (228, 238, 238)).copy()
+    b = buildings_back(width, 420)
+    if night: a = np.asarray(b).astype(np.float32); a[..., :3] = a[..., :3] * 0.32 + np.array([14, 18, 46]); b = Image.fromarray(a.clip(0, 255).astype(np.uint8), 'RGBA')
+    c.alpha_composite(b, (0, 700))
+    k = 0.42 if night else 1.0; T = lambda col: tuple(int(v * k + (18 if night else 0)) for v in col)
+    p = Pen(width, H)
+    p.rect([-10, 200, width + 10, 400], T((236, 232, 222)), lw=4)
+    for x in range(60, width, 190):
+        p.rect([x, 392, x + 70, 414], T((120, 120, 128)), lw=3, r=6); p.ell([x + 16, 404, x + 54, 428], (255, 240, 190), lw=2)
+    for x in range(0, width + 1, 300): p.rect([x - 9, 400, x + 9, 1124], T((196, 194, 190)), lw=3)
+    p.rect([-10, 1010, width + 10, 1022], T((196, 194, 190)), lw=3)
+    p.rect([-10, 1120, width + 10, H], T((222, 216, 204)), ol=None); p.rect([-10, 1116, width + 10, 1126], INK, ol=None)
+    for i in range(1, 9):
+        y = 1126 + 11 * i * i; p.line([(-10, y), (width + 10, y)], T((200, 194, 182)), 4)
+    for x in range(-900, width + 900, 170): p.line([(width / 2 + (x - width / 2) * 0.62, 1126), (width / 2 + (x - width / 2) * 1.7, H)], T((200, 194, 182)), 4)
+    c.alpha_composite(p.img())
+    if not sign: return c
+    sg = pill(sign, 'dark', 46); c.alpha_composite(sg, (width // 2 - sg.width // 2, 286))
+    return c
+
+
+@functools.lru_cache(maxsize=2)
+def yard_world(width=1500, seed=61):
+    """A dealer's open yard packed with unsold cars: four rows, bigger towards the viewer, behind a fence."""
+    c = sky(width, H).copy(); c.alpha_composite(buildings_back(width, 420), (0, 420)); p = Pen(width, H)
+    p.rect([-10, 800, width + 10, H], (168, 164, 158), ol=None)
+    for x in range(0, width, 60): p.line([(x, 740), (x, 830)], (110, 110, 118), 4)
+    for y in (752, 790): p.line([(0, y), (width, y)], (110, 110, 118), 4)
+    c.alpha_composite(p.img()); r = _rng(seed)
+    cols = [(236, 236, 238), (58, 98, 158), (196, 62, 52), (70, 74, 84), (222, 168, 60), (150, 160, 170), (46, 124, 84)]
+    for row, (y, w) in enumerate(((900, 190), (1010, 240), (1150, 300), (1330, 380))):
+        x = -60 - 40 * row
+        while x < width:
+            im = suv(cols[int(r.integers(0, len(cols)))], w)
+            if x + im.width > 0:
+                x0 = max(0, int(x)); crop = im.crop((x0 - int(x), 0, min(im.width, width - int(x)), im.height)); c.alpha_composite(crop, (x0, y - im.height))
+            x += w * 1.04
+    return c
+
+
+@functools.lru_cache(maxsize=64)
+def price_tag(s, w=420, col=(252, 248, 238), fg=INK, sub='', strike=False):
+    """A hanging price tag with a string hole. sub = small line under the price; strike = a red line through it."""
+    h = int(w * (0.46 if sub else 0.36)); p = Pen(w, h + 40)
+    p.line([(w / 2, 0), (w / 2, 50)], INK, 4)
+    p.poly([(40, 36), (w - 40, 36), (w - 5, 70), (w - 5, h + 34), (5, h + 34), (5, 70)], col, lw=5)
+    p.ell([w / 2 - 11, 44, w / 2 + 11, 66], (90, 84, 80), lw=3)
+    t = text_img(s, 'anton', int(w * 0.2 * S), fg)
+    if t.width > (w - 50) * S: t = t.resize((int((w - 50) * S), int(t.height * (w - 50) * S / t.width)), Image.LANCZOS)
+    cy = 62 + (h - 34) * (0.40 if sub else 0.5); p.im.alpha_composite(t, (int(w * S / 2 - t.width / 2), int(cy * S - t.height / 2)))
+    if sub: p.text(sub, w / 2, h + 4, int(w * 0.068), fg)
+    if strike: p.line([(40, cy + 30), (w - 40, cy - 26)], RED, 9)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=8)
+def rc_card(year='2026', w=720, hot=True):
+    """A generic vehicle registration card: grey rows and the one that matters, the year it was made."""
+    h = int(w * 0.62); p = Pen(w, h); s = w / 720
+    p.rect([4, 4, w - 4, h - 4], (232, 240, 226), lw=5, r=24); p.rect([4, 4, w - 4, 84 * s], (58, 98, 158), lw=5, r=24); p.rect([8, 50 * s, w - 8, 84 * s], (58, 98, 158), ol=None)
+    p.text('VEHICLE REGISTRATION', w / 2, 44 * s, int(38 * s))
+    p.rect([36 * s, 120 * s, 190 * s, 262 * s], (206, 218, 206), lw=3, r=10); im = suv((120, 130, 140), int(140 * s)); p.im.alpha_composite(im.resize((im.width * S, im.height * S)), (int(43 * s * S), int(152 * s * S)))
+    for i, (a, b) in enumerate((('OWNER', 0.62), ('COLOUR', 0.4), ('KILOMETRES', 0.0))):
+        y = (140 + i * 48) * s; t = ptext(a, int(26 * s) * S, (110, 110, 104)); p.im.alpha_composite(t, (int(222 * s * S), int(y * S - t.height / 2)))
+        if b: p.rect([420 * s, y - 10 * s, (420 + 260 * b) * s, y + 10 * s], (186, 196, 184), ol=None, r=8)
+        else: p.text('0', 436 * s, y, int(32 * s), INK)
+    p.rect([36 * s, 296 * s, w - 36 * s, h - 30 * s], (255, 236, 170) if hot else (218, 228, 214), lw=4, r=14)
+    t = ptext('YEAR MADE', int(44 * s) * S, INK); p.im.alpha_composite(t, (int(64 * s * S), int((h + 266 * s) / 2 * S - t.height / 2)))
+    t = text_img(year, 'anton', int(104 * s) * S, RED if hot else INK); p.im.alpha_composite(t, (int((w - 70 * s) * S - t.width), int((h + 266 * s) / 2 * S - t.height / 2)))
+    return p.img()
