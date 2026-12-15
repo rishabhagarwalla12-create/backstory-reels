@@ -2194,3 +2194,76 @@ def rc_card(year='2026', w=720, hot=True):
     t = ptext('YEAR MADE', int(44 * s) * S, INK); p.im.alpha_composite(t, (int(64 * s * S), int((h + 266 * s) / 2 * S - t.height / 2)))
     t = text_img(year, 'anton', int(104 * s) * S, RED if hot else INK); p.im.alpha_composite(t, (int((w - 70 * s) * S - t.width), int((h + 266 * s) / 2 * S - t.height / 2)))
     return p.img()
+
+
+# ---------------------------------------------------------------- cinema props (15 Dec 2026, strategy session, for the Avengers/IMAX reel)
+@functools.lru_cache(maxsize=12)
+def cinema_hall(screen=(880, 480), glow=(206, 226, 244), width=1080, rows=4, label='', seed=71):
+    """Inside a cinema, seen from the back rows: a lit screen (w, h) centred at y 620, side curtains, audience heads below.
+    Use two sizes for a size comparison, e.g. screen=(620, 300) for a normal hall and (980, 620) for a giant one.
+    Draw what's 'on' the screen yourself on top, inside screen_box(screen)."""
+    p = Pen(width, H); sw, sh = screen; cx = width / 2; cy = 620
+    for k in range(7):
+        x = k * width / 6; p.rect([x - 46, 230, x + 46, 1010], (34, 30, 50), ol=None)
+    p.poly([(0, 1010), (width, 1010), (width, H), (0, H)], (40, 32, 44), ol=None)
+    out = Image.new('RGBA', (width, H), (22, 20, 34, 255)); out.alpha_composite(p.img())
+    for k, a in ((90, 26), (54, 40), (24, 60)):
+        overlay(out, lambda d, lay, k=k, a=a: d.rounded_rectangle([cx - sw / 2 - k, cy - sh / 2 - k, cx + sw / 2 + k, cy + sh / 2 + k], radius=k, fill=tuple(glow) + (a,)))
+    q = Pen(width, H); q.rect([cx - sw / 2, cy - sh / 2, cx + sw / 2, cy + sh / 2], glow, ol=(12, 10, 18), lw=8, r=6)
+    r = _rng(seed); reds = [(128, 30, 44), (142, 36, 50), (156, 42, 56), (170, 48, 62), (184, 54, 68)]
+    for row in range(rows):
+        y = 1070 + row * 96; s = 0.72 + row * 0.16; gap = 150 * s; off = (row % 2) * gap / 2
+        for i in range(-1, int(width / gap) + 2):
+            x = i * gap + off
+            if r.uniform() < 0.86:
+                h_ = tuple(int(v) for v in r.integers(14, 44, 3)); q.ell([x - 30 * s, y - 92 * s, x + 30 * s, y - 24 * s], h_, ol=None)
+            q.rect([x - 62 * s, y - 40 * s, x + 62 * s, y + 130 * s], reds[min(row, 4)], ol=(60, 14, 24), lw=3, r=int(22 * s))
+    out.alpha_composite(q.img())
+    if label: lb = pill(label, 'dark', 42); out.alpha_composite(lb, (int(cx - lb.width / 2), int(cy + sh / 2 + 22)))
+    return out
+
+
+def screen_box(screen=(880, 480), width=1080):
+    """(x0, y0, x1, y1) of cinema_hall()'s lit screen, for drawing on it."""
+    sw, sh = screen; return (width / 2 - sw / 2, 620 - sh / 2, width / 2 + sw / 2, 620 + sh / 2)
+
+
+@functools.lru_cache(maxsize=24)
+def movie_ticket(title='MOVIE', price='₹420', sub='THU 17 DEC', w=520, col=(250, 226, 160), sold=False):
+    """A generic cinema ticket with notched ends and a stub. sold=True adds a red SOLD OUT band."""
+    h = int(w * 0.42); p = Pen(w, h); s = w / 520
+    p.rect([4, 4, w - 4, h - 4], col, lw=5, r=int(18 * s))
+    for x in (4, w - 4): p.ell([x - 22 * s, h / 2 - 22 * s, x + 22 * s, h / 2 + 22 * s], (40, 32, 44), lw=4)
+    for k in range(9): p.line([(w * 0.70, 14 + k * (h - 22) / 9), (w * 0.70, 14 + (k + 0.55) * (h - 22) / 9)], INK, 3)
+    def fit(txt, size, maxw, fg):
+        t = text_img(txt, 'anton', int(size * S), fg)
+        return t.resize((int(maxw * S), max(1, int(t.height * maxw * S / t.width))), Image.LANCZOS) if t.width > maxw * S else t
+    t = fit(title, 62 * s, w * 0.56, INK); p.im.alpha_composite(t, (int(w * 0.385 * S - t.width / 2), int(h * 0.40 * S - t.height / 2)))
+    p.text(sub, w * 0.385, h * 0.76, int(26 * s), (110, 84, 50))
+    t = fit(price, 56 * s, w * 0.19, RED); p.im.alpha_composite(t, (int(w * 0.825 * S - t.width / 2), int(h * 0.5 * S - t.height / 2)))
+    if sold:
+        p.poly([(0, h * 0.62), (w, h * 0.22), (w, h * 0.50), (0, h * 0.90)], RED, lw=3)
+        t = text_img('SOLD OUT', 'anton', int(54 * s * S), WHITE).rotate(9.5, expand=True, resample=Image.BICUBIC); p.im.alpha_composite(t, (int(w * S / 2 - t.width / 2), int(h * 0.56 * S - t.height / 2)))
+    return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def cinema_world(width=1500, sign='CINEMA', lines=('TONIGHT', 'HOUSE FULL'), seed=73, night=True):
+    """Outside a cinema: a marquee with two lines of text, lit bulbs, glass doors. Pavement at y 1360 (GROUND)."""
+    c = sky(width, H, (24, 28, 64), (92, 70, 112)).copy() if night else sky(width, H).copy()
+    c.alpha_composite(buildings_back(width, 420), (0, 560)); p = Pen(width, H); cx = width / 2
+    p.rect([cx - 430, 560, cx + 430, GROUND], (170, 62, 60), lw=5); p.rect([cx - 120, 330, cx + 120, 620], (196, 62, 52), lw=5, r=16)
+    for i, ch in enumerate(sign[:7]): p.text(ch, cx, 358 + i * 250 / max(1, len(sign[:7]) - 0.4), int(min(44, 230 / max(1, len(sign[:7])))), (255, 232, 160))
+    p.rect([cx - 480, 700, cx + 480, 930], (250, 244, 226), lw=6, r=10)
+    for i in range(25):
+        x = cx - 468 + i * 39
+        for y in (700, 930): p.ell([x - 9, y - 9, x + 9, y + 9], (255, 214, 96), lw=2)
+    for i, ln in enumerate(lines[:2]):
+        t = text_img(ln, 'anton', 84 * S, INK if i == 0 else RED)
+        if t.width > 880 * S: t = t.resize((880 * S, int(t.height * 880 * S / t.width)), Image.LANCZOS)
+        p.im.alpha_composite(t, (int(cx * S - t.width / 2), int((762 + i * 104) * S - t.height / 2)))
+    for k in range(4):
+        x = cx - 360 + k * 185; p.rect([x, 1000, x + 165, GROUND], (255, 224, 150), lw=5); p.line([(x + 140, 1170), (x + 140, 1210)], INK, 6)
+    p.rect([-10, GROUND, width + 10, GROUND + 60], PAVE, lw=4); p.rect([-10, GROUND + 60, width + 10, H], ROAD, ol=None)
+    c.alpha_composite(p.img())
+    return c
