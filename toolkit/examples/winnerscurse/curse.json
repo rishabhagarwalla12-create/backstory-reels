@@ -1,21 +1,25 @@
 [
 [
 "a1",
-"Your IPL team could win the bidding today. And still lose."
+"Mumbai just broke the IPL auction record. It could still lose."
 ],
 [
 "a2",
-"Ask the team that bought Rishabh Pant. So what went wrong?"
+"Ask the last team that did it. So what went wrong?"
 ],
 [
 "b1",
-"Goa, this morning. Kolkata and Bengaluru fight over Ben Stokes."
+"Goa, today. Mumbai and Delhi fight over Matheesha Pathirana."
 ],
 [
 "b2",
-"Kolkata wins. Fourteen crore.",
+"Delhi stops. Mumbai wins. Twenty-eight crore.",
 1.0,
 0.2
+],
+[
+"b5",
+"Last season, he bowled eight balls. Then he got hurt."
 ],
 [
 "b4",
@@ -25,7 +29,7 @@
 ],
 [
 "b3",
-"The biggest purse at the start? Lucknow. Remember that name.",
+"The old record? Rishabh Pant, to Lucknow. Twenty-seven crore.",
 1.0,
 0.2
 ],
@@ -111,7 +115,7 @@
 ],
 [
 "e1",
-"So did the record bid pay off?"
+"So did that bid pay off?"
 ],
 [
 "e2",

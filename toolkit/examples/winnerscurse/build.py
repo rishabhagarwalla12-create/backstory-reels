@@ -10,12 +10,12 @@ from scene import *
 D = '/home/claude/curse'
 LINES = json.load(open('/home/claude/tts/curse.json'))
 DURS = json.load(open(f'{D}/vo/durs.json'))
-SCENES = [('hook', ['a1', 'a2']), ('goa', ['b1', 'b2', 'b4', 'b3']), ('jar', ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8']),
+SCENES = [('hook', ['a1', 'a2']), ('goa', ['b1', 'b2', 'b5', 'b4', 'b3']), ('jar', ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8']),
           ('bids', ['d1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7', 'd8', 'd9']), ('seasons', ['e1', 'e2', 'e3', 'e4']),
           ('fix', ['f1', 'f2', 'f3', 'f4', 'f5']), ('delhi', ['g1', 'g2', 'g3']), ('end', ['h1', 'h2'])]
 T = Timeline([r[:2] for r in LINES], DURS, SCENES, gap=0.3, scene_gap=0.45, lead=0.05, tail=0.3)
 CAP = {r[0]: r[1] for r in LINES}
-CAP.update({'b2': 'Kolkata wins. ₹14 crore.', 'c1': 'Boston, 1983. Two professors auction off jars of coins.',
+CAP.update({'b2': 'Delhi stops. Mumbai wins. ₹28 crore.', 'b3': 'The old record? Rishabh Pant, to Lucknow. ₹27 crore.', 'b5': 'Last season, he bowled 8 balls. Then he got hurt.', 'c1': 'Boston, 1983. Two professors auction off jars of coins.',
             'c2': "Each one is worth $8. The students don't know that.", 'c3': 'The average guess? About $5. Too low.', 'c5': '$10.',
             'd2': 'November 2024. His bidding starts at ₹2 crore.', 'd4': 'Lucknow leads, at ₹20.75 crore.', 'd7': '₹27 crore.',
             'e2': 'Season one: 269 runs.', 'e3': 'Season two: 312. And Lucknow finished last.',
@@ -70,15 +70,15 @@ def s_hook(c, t, cu):
     c.alpha_composite(view(HALL, x=200 + 8 * t, zoom=1.0 + 0.05 * t / 7))
     sh = math.sin(t * 30) * 9 * (1 - prog(t, 0, 0.4)); ask = t >= cu['a2']
     if not ask:
-        for k, (n, col) in enumerate((('MUMBAI', LKN), ('CHENNAI', (222, 170, 40)), ('BENGALURU', BLR))):
-            u = 0.75 + 0.25 * math.sin(t * 7 + k * 2.1); team(c, n, col, 190 + 350 * k, t, u, phase=k)
-        paste(c, banner(('WIN THE BID.', 'STILL LOSE.'), 190, gold_words=('LOSE',)), W / 2 + sh, 570)
+        team(c, 'PUNJAB', DEL, 165, t, 0, 300, grey=True); team(c, 'DELHI', DEL, 915, t, 0, 300, grey=True)
+        team(c, 'MUMBAI', LKN, W / 2, t, 0.6 + 0.08 * math.sin(t * 7), 420, word='₹28 CR', pw=200)
+        paste(c, banner(('MUMBAI WON.', 'OR DID IT?'), 180, gold_words=('OR', 'DID', 'IT')), W / 2 + sh, 520)
         g = 22 * abs(math.sin(t * 5.2)) if t > 0.25 else 22 * (1 - eo(t / 0.12))
-        paste(c, gavel(300), 830, 875, rot=-g)
+        paste(c, gavel(280), 880, 890, rot=-g)
         return
     k = cu['a2']; team(c, 'LUCKNOW', LKN, 800, t, 0.0, 380)
     player(c, 290, 1385, 560, LKN, t)
-    pop_in(c, price_tag('₹27 CRORE', 520, GOLD, (30, 24, 14), sub='a record bid, Nov 2024'), W / 2, 560, t, k + 0.5, extra=1.25, rot=swing(t, 4, 3))
+    pop_in(c, price_tag('₹27 CRORE', 520, GOLD, (30, 24, 14), sub='the old record, Nov 2024'), W / 2, 560, t, k + 0.5, extra=1.25, rot=swing(t, 4, 3))
     pin(c, 'RISHABH PANT', 'dark', 54, 300, 825, t, k + 1.0)
     pin(c, 'So what went wrong?', 'light', 54, 715, 930, t, k + 1.75)
 
@@ -92,27 +92,33 @@ def purse_card(p):
     return pn.img()
 
 
+def bowler(c, x, y_bottom, h, t, col=LKN):
+    im = person('man', col, 2, h); paste(c, im, x, y_bottom - h / 2 + walk_y(t, 1.2, 5)); paste(c, cricket_ball(int(h * 0.2)), x + h * 0.27, y_bottom - h * 0.36 - h * 0.2 * abs(math.sin(t * 3)), rot=t * 200 % 360)
+
+
 def s_goa(c, t, cu):
-    LB = 'Gulf News & CricToday live blogs (16 Dec 2026)'
-    if t < 1.25:
-        c.alpha_composite(view(GOA, x=60 + 60 * t)); pin(c, 'GOA, THIS MORNING', 'gold', 70, W / 2, 430, t, 0.0)
+    LB = 'IANS via The Hawk; Nation Press; Business Upturn (16 Dec 2026)'
+    if t < 0.95:
+        c.alpha_composite(view(GOA, x=60 + 60 * t)); pin(c, 'GOA, TODAY', 'gold', 70, W / 2, 430, t, 0.0)
         on_ground(c, person('office', (60, 80, 130), 1, 400), 300 + walk_y(t, 1, 3), dy=40); paste(c, paddle('BID', 170, DEL), 400, 1010, rot=swing(t, 10, 5))
         on_ground(c, person('woman', (196, 62, 92), 0, 390), 760, dy=40); return
     c.alpha_composite(view(HALL, x=210))
+    if t < cu['b5']:
+        sold = t >= cu['b2'] + 1.55; u = lambda ph: 0.55 + 0.45 * math.sin(t * 8 + ph); out = t >= cu['b2'] + 0.25
+        if not sold: bowler(c, W / 2, 762, 320, t, (120, 126, 140)); pin(c, 'MATHEESHA PATHIRANA', 'gold', 50, W / 2, 400, t, 1.0); pin(c, 'BASE PRICE ₹2 CR', 'light', 36, 800, 705, t, 2.2)
+        else: paste(c, led('₹28 CR', 'SOLD TO MUMBAI', 820, 390, 215), W / 2, 550, scale=hit_scale(t, cu['b2'] + 1.55, 0.35))
+        team(c, 'MUMBAI', LKN, 270, t, u(0) if not out else 1.0, 420, pw=180); team(c, 'DELHI', DEL, 810, t, u(3.1), 420, grey=out, pw=180, phase=2)
+        fstamp(c, 'OUT', 810, 1080, t, cu['b2'] + 0.25, 110); src(c, LB, t, 1.0); return
     if t < cu['b4']:
-        sold = t >= cu['b2'] + 0.75; u = lambda ph: 0.55 + 0.45 * math.sin(t * 8 + ph)
-        if not sold: player(c, W / 2, 765, 340, (236, 236, 240), t); pin(c, 'BEN STOKES', 'gold', 54, W / 2, 400, t, 1.3); pin(c, 'BASE PRICE ₹2 CR', 'light', 38, 800, 700, t, 2.2)
-        else: paste(c, led('₹14 CR', 'SOLD TO KOLKATA', 820, 390, 215), W / 2, 550, scale=hit_scale(t, cu['b2'] + 0.75, 0.35))
-        out = t >= cu['b2'] + 0.1
-        team(c, 'KOLKATA', KOL, 270, t, u(0) if not out else 1.0, 420, pw=180); team(c, 'BENGALURU', BLR, 810, t, u(3.1), 420, grey=out, pw=180, phase=2)
-        fstamp(c, 'OUT', 810, 1080, t, cu['b2'] + 0.1, 110); src(c, LB, t, 1.4); return
+        k = cu['b5']; bowler(c, 300, 1385, 520, t); paste(c, led('8 BALLS', 'ALL HE BOWLED IN IPL 2026', 820, 390, 200), W / 2, 550, scale=hit_scale(t, k + 1.0, 0.35))
+        pin(c, 'THEN SURGERY, IN JUNE', 'red', 50, 660, 900, t, k + 2.0); src(c, 'IANS via The Hawk; Nation Press (16 Dec 2026)', t, k); return
     if t < cu['b3']:
-        k = cu['b4']; player(c, W / 2, 1385, 500, (236, 236, 240), t)
+        k = cu['b4']; bowler(c, W / 2, 1385, 480, t)
         pop_in(c, price_tag('BARGAIN?', 430, (120, 200, 140), (20, 40, 24)), 290, 560, t, k, rot=swing(t)); pop_in(c, price_tag('TOO MUCH?', 430, (236, 130, 110), (50, 16, 12)), 790, 580, t, k + 0.6, rot=swing(t + 1))
         fstamp(c, 'NOBODY KNOWS YET', W / 2, 790, t, k + 1.55, 100); src(c, LB, t, k); return
-    k = cu['b3']; team(c, 'LUCKNOW', LKN, W / 2, t, 0, 440)
-    q = prog(t, k, 0.35); paste(c, purse_card(round(clamp((t - k - 0.1) / 1.6), 2)), W / 2, 560, scale=0.7 + 0.3 * back(q), alpha=eo(q))
-    pin(c, 'REMEMBER THIS NAME', 'gold', 50, W / 2, 860, t, k + 2.2); src(c, 'Business Standard; The Federal (15–16 Dec 2026). Top 4 shown', t, k)
+    k = cu['b3']; team(c, 'LUCKNOW', LKN, 800, t, 0, 420); player(c, 300, 1385, 540, LKN, t)
+    pin(c, 'THE OLD RECORD', 'dark', 54, W / 2, 400, t, k); pin(c, 'RISHABH PANT', 'gold', 50, 300, 845, t, k + 1.0)
+    pop_in(c, price_tag('₹27 CRORE', 560, GOLD, (30, 24, 14), sub='Nov 2024'), W / 2 + 40, 620, t, k + 2.2, rot=swing(t, 4, 3)); src(c, 'ESPNcricinfo (24 Nov 2024)', t, k)
 
 
 def s_jar(c, t, cu):
@@ -177,7 +183,7 @@ def s_bids(c, t, cu):
         src(c, "Delhi's co-owner: matching it \"would have ruined the auction\" (cricket.com, 26 Nov 2024)", t, cu['d9']); return
     if t < cu['d6']: pin(c, 'DELHI: HIS OLD TEAM', 'red', 46, W / 2, 315, t, k5 + 0.7)
     elif t < cu['d7']: pin(c, '"RIGHT TO MATCH": ONE LAST RAISE', 'light', 46, W / 2, 315, t, cu['d6'] + 0.1)
-    elif t < cu['d8']: pin(c, 'THE RECORD BID', 'red', 52, W / 2, 315, t, k7 + 0.45)
+    elif t < cu['d8']: pin(c, 'THE RECORD, UNTIL TODAY', 'red', 48, W / 2, 315, t, k7 + 0.45)
     else: pop_in(c, speech('"We just wanted a number / so that the RTM / doesn\'t get exercised."', 640, 38), 420, 870, t, cu['d8'] + 0.7)
     src(c, 'ESPNcricinfo (24 Nov 2024)' + ('; Shashwat Goenka, Lucknow co-owner' if t >= cu['d8'] else '; The Tribune'), t, k5)
 
@@ -257,7 +263,7 @@ def s_end(c, t, cu):
     ppl, tb = team_table('DELHI', DEL, 460); player(c, W / 2, 1290, 480, DEL, t); on_ground(c, tb, W / 2, dy=-60)
     p2 = prog(t, kick, 0.3); paste(c, banner(('DELHI GOT', 'THE PLAYER.'), 215, gold_words=('PLAYER', 'THE')), W / 2, 540, scale=1.4 - 0.4 * eo(p2), alpha=eo(p2 * 1.4))
     if t < kick + 0.25: overlay(c, lambda d, lay: d.rectangle([0, 0, W, H], fill=(255, 250, 230, int(120 * (1 - prog(t, kick, 0.3))))))
-    question_box(c, 'Which team is overpaying today?', t, kick + 0.35)
+    question_box(c, '₹28 crore for Pathirana: too much?', t, kick + 0.35)
 
 
 FN = {'hook': s_hook, 'goa': s_goa, 'jar': s_jar, 'bids': s_bids, 'seasons': s_seasons, 'fix': s_fix, 'delhi': s_delhi, 'end': s_end}
@@ -279,7 +285,7 @@ def audio():
     S_ = T.start; B = {b[0]: b[1] for b in T.bounds}
     ev = [(B[n] + 0.02, 'whoosh') for n in B if B[n] > 0.1]
     ev += [(0.03, 'hit'), (0.7, 'tick'), (1.3, 'tick'), (1.9, 'tick'), (S_['a1'] + 2.4, 'stamp'), (S_['a2'], 'whoosh'), (S_['a2'] + 0.5, 'hit'), (S_['a2'] + 1.75, 'tick')]
-    ev += [(S_['b1'] + 1.25, 'whoosh')] + [(S_['b1'] + 1.6 + 0.45 * i, 'tick') for i in range(5)] + [(S_['b2'] + 0.1, 'stamp'), (S_['b2'] + 0.75, 'hit'), (S_['b4'] + 0.05, 'tick'), (S_['b4'] + 0.6, 'tick'), (S_['b4'] + 1.55, 'stamp'), (S_['b3'] + 0.1, 'rise'), (S_['b3'] + 2.2, 'hit')]
+    ev += [(S_['b1'] + 0.95, 'whoosh')] + [(S_['b1'] + 1.3 + 0.45 * i, 'tick') for i in range(5)] + [(S_['b2'] + 0.25, 'stamp'), (S_['b2'] + 1.55, 'hit'), (S_['b5'] + 1.0, 'hit'), (S_['b5'] + 2.0, 'stamp'), (S_['b4'] + 0.05, 'tick'), (S_['b4'] + 0.6, 'tick'), (S_['b4'] + 1.55, 'stamp'), (S_['b3'] + 0.1, 'rise'), (S_['b3'] + 2.2, 'hit')]
     ev += [(S_['c1'] + 2.3, 'tick'), (S_['c2'] + 0.6, 'hit'), (S_['c2'] + 1.75, 'stamp')] + [(S_['c3'] + 0.1 + 0.11 * i, 'tick') for i in range(13)]
     ev += [(S_['c4'] + 0.3, 'rise'), (S_['c5'] + 0.1, 'hit'), (S_['c6'] + 1.9, 'tick'), (S_['c7'] + 1.2, 'stamp'), (S_['c8'] + 0.2, 'boom')]
     ev += [(S_['d1'] + 0.45, 'hit'), (S_['d2'] + 0.1, 'tick'), (S_['d3'] + 0.75, 'stamp'), (S_['d3'] + 1.75, 'stamp'), (S_['d4'] + 0.8, 'hit'), (S_['d5'], 'whoosh'), (S_['d5'] + 0.7, 'tick'), (S_['d6'] + 1.0, 'rise')]
