@@ -2361,3 +2361,51 @@ def guess_line(p=1.0, avg=0.0, win=0.0, hot=0.0, w=940, h=470, top=12, true=8.0,
     if avg > 0: pn.line([(X(avg_v), yb), (X(avg_v), yb - (yb - 70) * eo(avg))], (58, 98, 158), 7); pn.text('AVERAGE GUESS $5', X(avg_v) - 100, 44, 30, (58, 98, 158))
     if win > 0: pn.text('WINNING BID $10', X(win_v) - 10, h - 34, int(34 * eo(win)) + 1, (196, 62, 52))
     return pn.img()
+
+# ---------------------------------------------------------------- more props (16 Dec 2026, Avengers vs Dune for the IMAX screens)
+@functools.lru_cache(maxsize=32)
+def film_card(kind, w, h, lines=None, gold=(), size=None):
+    """What a cinema screen shows: 'night' (dark blue, light beams) or 'sand' (a desert at sunset), with plain Anton text."""
+    yy = np.linspace(0, 1, h)[:, None, None]
+    a, b = ((24, 26, 66), (74, 58, 120)) if kind == 'night' else ((240, 176, 92), (250, 222, 160))
+    arr = np.repeat((np.array(a) * (1 - yy) + np.array(b) * yy), w, 1).astype(np.uint8); im = Image.fromarray(arr).convert('RGBA')
+    s2 = Image.new('RGBA', (w * 2, h * 2), (0, 0, 0, 0)); d = ImageDraw.Draw(s2)
+    if kind == 'night':
+        for k in range(7): x = w * 2 * (k - 0.4) / 5.5; d.polygon([(w, h * 2.3), (x, 0), (x + w * 0.13, 0)], fill=(150, 150, 230, 26))
+        r = np.random.default_rng(5)
+        for _ in range(46): x, y = r.uniform(0, w * 2), r.uniform(0, h * 1.2); d.ellipse([x - 3, y - 3, x + 3, y + 3], fill=(255, 255, 255, 120))
+    else:
+        d.ellipse([w * 1.42, h * 0.14, w * 1.42 + h * 0.5, h * 0.64], fill=(255, 244, 214, 255))
+        for j, (base, amp, col) in enumerate(((1.36, 0.10, (222, 150, 84)), (1.54, 0.12, (196, 120, 66)), (1.76, 0.09, (160, 92, 52)))):
+            pts = [(x, h * (base + amp * math.sin(x / (w * (0.30 + 0.07 * j)) + j * 1.9))) for x in range(0, w * 2 + 1, 16)]
+            d.polygon(pts + [(w * 2, h * 2), (0, h * 2)], fill=col + (255,))
+    im.alpha_composite(s2.resize((w, h), Image.LANCZOS))
+    lines = lines or (('AVENGERS:', 'DOOMSDAY') if kind == 'night' else ('DUNE:', 'PART THREE')); size = size or int(h * 0.30)
+    ims = []
+    for l in lines:
+        t = text_img(l, 'anton', size, GOLD if l in gold else ((255, 255, 255) if kind == 'night' else (70, 36, 20)))
+        if t.width > w * 0.92: t = t.resize((int(w * 0.92), int(t.height * w * 0.92 / t.width)), Image.LANCZOS)
+        ims.append(t)
+    gap = int(size * 0.12); y = (h - sum(i.height for i in ims) - gap * (len(ims) - 1)) // 2
+    for t in ims: im.alpha_composite(t, ((w - t.width) // 2, int(y))); y += t.height + gap
+    return im
+
+
+@functools.lru_cache(maxsize=8)
+def mini_screen(col, w=112):
+    """A tiny cinema screen icon."""
+    h = int(w * 0.78); p = Pen(w, h); p.rect([4, 4, w - 4, h * 0.72], col, ol=(250, 246, 230), lw=4, r=6)
+    for k in range(4): x = w * (0.2 + 0.2 * k); p.ell([x - 8, h * 0.78, x + 8, h * 0.78 + 16], (170, 60, 70), ol=None)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def seal_badge(w=430, l1='INFINITY', l2='VISION'):
+    """A gold rosette with two short words and ribbons (no real logo)."""
+    p = Pen(w, int(w * 1.25)); c_ = w / 2
+    p.poly([(c_ - 110, c_ + 60), (c_ - 20, c_ + 90), (c_ - 70, w * 1.22), (c_ - 120, w * 1.1), (c_ - 170, w * 1.16)], (46, 88, 170), lw=4)
+    p.poly([(c_ + 110, c_ + 60), (c_ + 20, c_ + 90), (c_ + 70, w * 1.22), (c_ + 120, w * 1.1), (c_ + 170, w * 1.16)], (46, 88, 170), lw=4)
+    pts = [(c_ + (c_ - 8) * (1 if k % 2 else 0.9) * math.cos(k * math.pi / 20), c_ + (c_ - 8) * (1 if k % 2 else 0.9) * math.sin(k * math.pi / 20)) for k in range(40)]
+    p.poly(pts, GOLD, lw=5); p.ell([w * 0.13, w * 0.13, w * 0.87, w * 0.87], (40, 60, 130), lw=5)
+    p.text(l1, c_, w * 0.43, int(w * 0.125), (255, 255, 255)); p.text(l2, c_, w * 0.58, int(w * 0.125), GOLD)
+    return p.img()
