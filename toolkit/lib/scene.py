@@ -2409,3 +2409,104 @@ def seal_badge(w=430, l1='INFINITY', l2='VISION'):
     p.poly(pts, GOLD, lw=5); p.ell([w * 0.13, w * 0.13, w * 0.87, w * 0.87], (40, 60, 130), lw=5)
     p.text(l1, c_, w * 0.43, int(w * 0.125), (255, 255, 255)); p.text(l2, c_, w * 0.58, int(w * 0.125), GOLD)
     return p.img()
+
+
+# ---------------------------------------------------------------- under the ground, under the sea (16 Dec 2026, strategy session)
+@functools.lru_cache(maxsize=8)
+def mine_world(width=1500, deep=1180, lamps=True, bore=None, seed=91):
+    """A coal mine cut open: evening sky and headgear (pithead wheel) on top, ground line at y 620, rock layers, a shaft
+    and one long gallery whose FLOOR is at y `deep` + 110 (stand small people there, h about 110). bore=x draws an open
+    borehole from the surface to the gallery (the 1989 way out); None = no borehole. Shaft centre x = 250."""
+    out = sky(width, H, (120, 130, 170), (246, 206, 160)).copy(); r = _rng(seed); p = Pen(width, H); g = 620
+    for x, w_, h_ in ((760, 150, 96), (940, 110, 70), (1240, 190, 110)):
+        p.rect([x, g - h_, x + w_, g + 6], (176, 150, 136), lw=3); p.rect([x + 20, g - h_ + 24, x + 50, g - h_ + 52], (250, 226, 150), lw=2)
+    bands = [(104, 78, 60), (126, 96, 74), (92, 72, 62), (112, 88, 74), (70, 58, 56), (86, 70, 66)]; y = g
+    for k in range(9):
+        hh = int(r.integers(110, 190)); tilt = int(r.integers(-16, 16))
+        p.poly([(-10, y), (width + 10, y + (tilt if k else 0)), (width + 10, H + 10), (-10, H + 10)], bands[k % 6], ol=None); y += hh
+    for _ in range(90):
+        x, yy, s = r.uniform(0, width), r.uniform(g + 30, H), r.uniform(5, 15)
+        p.poly([(x, yy), (x + s * 1.6, yy - s * .4), (x + s * 2, yy + s), (x + s * .4, yy + s * 1.2)], (60, 48, 44), ol=None)
+    p.rect([-10, deep - 34, width + 10, deep + 144], (30, 26, 28), ol=None)          # the coal seam
+    p.rect([200, g, 300, deep + 110], (18, 16, 20), lw=4)                              # shaft
+    p.rect([200, deep, width - 60, deep + 110], (48, 42, 46), ol=(14, 12, 14), lw=5)   # gallery
+    for x in range(380, width - 80, 170):                                              # steel roof supports
+        p.rect([x, deep + 4, x + 12, deep + 108], (128, 116, 104), lw=2); p.rect([x - 22, deep + 2, x + 34, deep + 14], (128, 116, 104), lw=2)
+        if lamps: p.ell([x + 78, deep + 16, x + 94, deep + 32], (255, 226, 140), lw=2)
+    if bore is not None: p.rect([bore - 34, g, bore + 34, deep + 6], (206, 190, 160), lw=4)
+    for a, b in (((170, g), (238, 330)), ((330, g), (262, 330))): p.line([a, b], (70, 62, 70), 12)
+    for yy in (420, 520): p.line([(250 - (yy - 330) * .27 - 8, yy), (250 + (yy - 330) * .27 + 8, yy)], (70, 62, 70), 8)
+    p.ell([206, 270, 294, 358], (196, 62, 52), lw=5); p.ell([238, 302, 262, 326], (70, 62, 70), lw=3)
+    for k in range(4): p.line([(250, 314), (250 + 38 * math.cos(k * math.pi / 2 + .4), 314 + 38 * math.sin(k * math.pi / 2 + .4))], (70, 62, 70), 5)
+    p.line([(250, 358), (250, deep)], (150, 144, 140), 3)
+    out.alpha_composite(p.img()); return out
+
+
+@functools.lru_cache(maxsize=8)
+def rescue_capsule(h=300, man=True):
+    """A one-man steel rescue capsule on a rope (top centre is the rope's end). man=False leaves it empty."""
+    w = int(h * 0.36); p = Pen(w, h); s = h / 300; cx = w / 2
+    p.line([(cx, 0), (cx, 34 * s)], (90, 84, 80), 6); p.ell([cx - 12 * s, 18 * s, cx + 12 * s, 42 * s], None, (90, 84, 80), 5)
+    p.poly([(cx - 46 * s, 74 * s), (cx - 16 * s, 38 * s), (cx + 16 * s, 38 * s), (cx + 46 * s, 74 * s)], (226, 168, 52), lw=4)
+    p.rect([cx - 46 * s, 72 * s, cx + 46 * s, 282 * s], (240, 190, 70), lw=4, r=int(8 * s))
+    p.rect([cx - 30 * s, 92 * s, cx + 30 * s, 262 * s], (46, 40, 44), lw=4, r=int(8 * s))
+    if man:
+        p.rect([cx - 22 * s, 158 * s, cx + 22 * s, 260 * s], (70, 104, 150), lw=3, r=int(8 * s))
+        p.ell([cx - 18 * s, 118 * s, cx + 18 * s, 158 * s], SKIN[1], lw=3)
+        p.poly([(cx - 22 * s, 132 * s), (cx - 16 * s, 112 * s), (cx + 16 * s, 112 * s), (cx + 22 * s, 132 * s)], (240, 214, 70), lw=3)
+        p.ell([cx - 7 * s, 114 * s, cx + 7 * s, 128 * s], (255, 252, 220), lw=2)
+    for x in (-38, 38): p.line([(cx + x * s, 80 * s), (cx + x * s, 276 * s)], (170, 120, 36), 3)
+    p.poly([(cx - 46 * s, 280 * s), (cx + 46 * s, 280 * s), (cx + 22 * s, 298 * s), (cx - 22 * s, 298 * s)], (150, 106, 40), lw=4)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def seabed_world(width=1500, seed=95, city='MUMBAI', cables=7):
+    """The sea cut open beside a city beach: skyline and sand on the right (x > width - 520), surface at y 640, and `cables`
+    undersea cables that run in from the left along the seabed and bunch together as they climb the beach.
+    cable_pts(i) gives each cable's path, for moving light pulses along it or drawing a cut."""
+    out = sky(width, H, (150, 196, 226), (250, 232, 204)).copy(); r = _rng(seed); p = Pen(width, H)
+    x = width - 470
+    while x < width:
+        bw, bh = int(r.integers(60, 110)), int(r.integers(120, 300)); p.rect([x, 600 - bh, x + bw, 620], (206, 198, 200), ol=(150, 140, 146), lw=3)
+        for wy in range(620 - bh, 570, 34):
+            for wx in range(x + 12, x + bw - 16, 24): p.rect([wx, wy, wx + 11, wy + 16], (250, 226, 150), ol=None)
+        x += bw - 4
+    sea = Pen(width, H)
+    for k in range(10):
+        f = k / 9; sea.rect([-10, 640 + k * 78, width + 10, H + 10], tuple(int(a + (b - a) * f) for a, b in zip((64, 158, 196), (14, 44, 84))), ol=None)
+    out.alpha_composite(p.img()); out.alpha_composite(sea.img()); q = Pen(width, H)
+    q.poly([(-10, 1290), (300, 1262), (640, 1230), (900, 1080), (1060, 800), (1150, 618), (width + 10, 596), (width + 10, H + 10), (-10, H + 10)], (232, 204, 150), ol=(170, 140, 100), lw=5)
+    for _ in range(60):
+        x = r.uniform(0, width); y = r.uniform(1330, H); q.ell([x, y, x + 10, y + 6], (206, 176, 126), ol=None)
+    q.rect([1206, 548, 1330, 610], (246, 240, 226), lw=4); q.rect([1192, 536, 1344, 554], (196, 62, 52), lw=4)
+    for i in range(cables): q.line(cable_pts(i, cables), INK, 15); q.line(cable_pts(i, cables), [(231, 184, 74), (222, 108, 58), (46, 124, 84), (128, 72, 124), (240, 240, 236), (58, 98, 158), (196, 62, 52)][i % 7], 9)
+    out.alpha_composite(q.img())
+    lb = pill(city, 'dark', 40); out.alpha_composite(lb, (int(1266 - lb.width / 2), 452)); return out
+
+
+def cable_pts(i, n=7, steps=40):
+    """Path of seabed_world()'s cable i, from the open sea (left) to the landing hut on the beach."""
+    off = (i - (n - 1) / 2); ctrl = [(-20, 1270 + off * 34), (320, 1240 + off * 30), (640, 1206 + off * 24), (880, 1080 + off * 15), (1050, 800 + off * 9), (1150, 624 + off * 4), (1230, 586 + off * 3)]
+    xs = np.linspace(0, len(ctrl) - 1, steps); k = np.arange(len(ctrl))
+    return list(zip(np.interp(xs, k, [a for a, _ in ctrl]).tolist(), np.interp(xs, k, [b for _, b in ctrl]).tolist()))
+
+
+def light_pulses(c, pts, t, n=3, dx=0, col=(255, 250, 210), speed=0.35, upto=1.0):
+    """Dots of light running along a path (data in a cable). upto < 1 stops them at a cut."""
+    for k in range(n):
+        u = (t * speed + k / n) % 1.0
+        if u > upto: continue
+        x, y = pts[int(u * (len(pts) - 1))]
+        overlay(c, lambda d, lay, x=x, y=y: (d.ellipse([x - dx - 17, y - 17, x - dx + 17, y + 17], fill=col + (70,)), d.ellipse([x - dx - 8, y - 8, x - dx + 8, y + 8], fill=col + (255,))))
+
+
+@functools.lru_cache(maxsize=8)
+def vent_fan(w=260, spin=0.0, broken=False):
+    """A mine's big ventilation fan. Step `spin` (degrees) to turn it; broken=True bends the blades and greys it."""
+    p = Pen(w, w); cx = w / 2; R = w * .46
+    p.ell([cx - R, cx - R, cx + R, cx + R], (120, 124, 132) if not broken else (96, 92, 92), lw=6); p.ell([cx - R * .84, cx - R * .84, cx + R * .84, cx + R * .84], (40, 42, 50), lw=4)
+    for k in range(6):
+        a = math.radians(spin + k * 60 + (22 * (k % 3) if broken else 0)); L = R * (.78 if not broken or k % 2 else .46)
+        p.poly([(cx, cx), (cx + L * math.cos(a), cx + L * math.sin(a)), (cx + L * math.cos(a + .42), cx + L * math.sin(a + .42))], (206, 210, 216) if not broken else (130, 122, 118), lw=3)
+    p.ell([cx - R * .16, cx - R * .16, cx + R * .16, cx + R * .16], (196, 62, 52), lw=4); return p.img()
