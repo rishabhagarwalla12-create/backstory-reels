@@ -19,7 +19,7 @@ SPEED = 1.05              # story pace (was 1.2 before 25 Nov 2026)
 SAY = {'SEBI': 'Say-bee', 'vs': 'versus', 'vs.': 'versus', 'lakh': 'laakh', 'lakhs': 'laakhs',
        'Lakh': 'Laakh', 'Lakhs': 'Laakhs'}
 KEEP = {'ISRO', 'NASA', 'OPEC', 'FIFA', 'NATO', 'BRICS', 'UNESCO', 'UNICEF', 'COVID', 'NEET',
-        'SAARC', 'ASEAN', 'AIIMS', 'GRAP', 'JAXA', 'IRAS'}
+        'SAARC', 'ASEAN', 'AIIMS', 'GRAP', 'JAXA', 'IRAS', 'IMAX'}
 
 def say(text):
     for a, b in SAY.items():

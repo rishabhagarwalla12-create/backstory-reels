@@ -1,0 +1,149 @@
+[
+ [
+  "a1",
+  "Avengers opens tomorrow. Another film took India's biggest screens."
+ ],
+ [
+  "a2",
+  "So who beat the Avengers?",
+  1.0,
+  0.2
+ ],
+ [
+  "b1",
+  "Indians have already booked over fifty lakh tickets."
+ ],
+ [
+  "b2",
+  "Tomorrow, Avengers Doomsday gets twenty-four thousand shows."
+ ],
+ [
+  "b3",
+  "And in IMAX? Twenty-two.",
+  0.93,
+  0.6
+ ],
+ [
+  "c1",
+  "Nearly all those giant screens are saved for Dune, Part Three. It opens on Friday."
+ ],
+ [
+  "c2",
+  "But for every twenty Avengers tickets, Dune has sold just one."
+ ],
+ [
+  "c3",
+  "So how did the smaller film win the bigger screen?",
+  1.0,
+  0.5
+ ],
+ [
+  "d1",
+  "Rewind to June, twenty twenty-four."
+ ],
+ [
+  "d2",
+  "Warner Brothers books a date for Dune's director."
+ ],
+ [
+  "d3",
+  "Eighteenth December, twenty twenty-six. In IMAX."
+ ],
+ [
+  "d4",
+  "Back then, Avengers was due in May."
+ ],
+ [
+  "d5",
+  "Eleven months later, Disney wants more time."
+ ],
+ [
+  "d6",
+  "And moves Avengers to the very same day.",
+  0.95,
+  0.3
+ ],
+ [
+  "d7",
+  "But the giant screens were already booked.",
+  0.95,
+  0.3
+ ],
+ [
+  "e1",
+  "Why not just share them?",
+  1.0,
+  0.3
+ ],
+ [
+  "e2",
+  "Because India has only about thirty-five IMAX screens."
+ ],
+ [
+  "e3",
+  "So studios fight for something called an exclusive window."
+ ],
+ [
+  "e4",
+  "For a few weeks, one film gets the giant screens. Everyone else waits."
+ ],
+ [
+  "f1",
+  "And look what that's worth."
+ ],
+ [
+  "f2",
+  "Dune has sold two point six lakh tickets in India."
+ ],
+ [
+  "f3",
+  "Nearly half of them are IMAX. From a few dozen halls.",
+  0.95,
+  0.3
+ ],
+ [
+  "g1",
+  "Then Disney launched its own badge. Infinity Vision."
+ ],
+ [
+  "g2",
+  "A screen at least forty-five feet wide. A bright picture. Big sound."
+ ],
+ [
+  "g3",
+  "Tomorrow, about four thousand Indian shows carry that badge."
+ ],
+ [
+  "g4",
+  "The boss of IMAX calls it \"a branding move\".",
+  1.0,
+  0.3
+ ],
+ [
+  "h1",
+  "But here's the twist. IMAX wanted Avengers too.",
+  0.95,
+  0.3
+ ],
+ [
+  "h2",
+  "Its boss said so, in May. \"We wish we could have played Avengers.\""
+ ],
+ [
+  "h3",
+  "But the date was gone.",
+  0.95,
+  0.3
+ ],
+ [
+  "i1",
+  "So, who beat the Avengers?",
+  1.0,
+  0.5
+ ],
+ [
+  "i2",
+  "Not a bigger film. A calendar.",
+  0.9
+ ]
+]
