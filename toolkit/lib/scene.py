@@ -2267,3 +2267,97 @@ def cinema_world(width=1500, sign='CINEMA', lines=('TONIGHT', 'HOUSE FULL'), see
     p.rect([-10, GROUND, width + 10, GROUND + 60], PAVE, lw=4); p.rect([-10, GROUND + 60, width + 10, H], ROAD, ol=None)
     c.alpha_composite(p.img())
     return c
+
+
+# ---------------------------------------------------------------- more props (16 Dec 2026, IPL auction and the winner's curse)
+@functools.lru_cache(maxsize=4)
+def auction_hall(width=1500, wall=(236, 220, 196), seed=81):
+    """A hotel ballroom set for an auction: panelled wall, chandeliers, a stage with a big dark screen (inner area
+    x centre, y 350-760, 860 wide: draw on it with led()), a podium at the right, carpet from y 1180. Tables stand at GROUND."""
+    c = Image.new('RGBA', (width, H), (0, 0, 0, 255)); p = Pen(width, H); cx = width / 2
+    p.rect([-10, 230, width + 10, 1190], wall, ol=None)
+    for x in range(10, width, 190): p.rect([x, 280, x + 150, 900], tuple(max(0, v - 14) for v in wall), ol=tuple(max(0, v - 40) for v in wall), lw=3, r=8)
+    p.rect([cx - 450, 320, cx + 450, 790], (150, 112, 64), lw=5, r=10); p.rect([cx - 430, 340, cx + 430, 770], (20, 24, 40), lw=4, r=6)
+    for lx in (cx - 600, cx + 600):
+        p.line([(lx, 230), (lx, 330)], (150, 112, 64), 5); p.poly([(lx - 80, 330), (lx + 80, 330), (lx + 50, 380), (lx - 50, 380)], GOLD, lw=3)
+        for k in range(5): p.ell([lx - 76 + k * 34, 368, lx - 60 + k * 34, 396], (255, 250, 214), lw=2)
+    p.rect([-10, 960, width + 10, 1190], (120, 56, 66), lw=4)                              # stage front
+    for x in range(0, width, 60): p.line([(x, 966), (x, 1186)], (100, 44, 54), 3)
+    p.rect([-10, 930, width + 10, 968], (176, 124, 78), lw=4)
+    p.rect([-10, 1186, width + 10, H + 10], (96, 104, 140), ol=None)
+    for k in range(12): p.rect([-10, 1200 + k * 62, width + 10, 1216 + k * 62], (86, 94, 130), ol=None)
+    px = cx + 300                                                                          # podium
+    p.poly([(px - 74, 790), (px + 74, 790), (px + 56, 950), (px - 56, 950)], (134, 88, 52), lw=4); p.rect([px - 86, 770, px + 86, 796], (160, 108, 66), lw=4, r=5)
+    c.alpha_composite(p.img()); return c
+
+
+@functools.lru_cache(maxsize=64)
+def led(s, sub='', w=820, h=390, size=190, col=GOLD):
+    """What the auction screen shows: a big number and a small line under it (transparent background)."""
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); t = text_img(s, 'anton', size, col); sc = min(1, (w - 40) / t.width)
+    if sc < 1: t = t.resize((int(t.width * sc), int(t.height * sc)), Image.LANCZOS)
+    u = ptext(sub, 40, (236, 236, 240)) if sub else None; tot = t.height + (u.height if u else 0)
+    im.alpha_composite(t, ((w - t.width) // 2, max(0, (h - tot) // 2)))
+    if u: im.alpha_composite(u, (max(0, (w - u.width) // 2), max(0, (h - tot) // 2) + t.height - 6))
+    return im
+
+
+@functools.lru_cache(maxsize=48)
+def paddle(s='BID', w=190, col=(58, 98, 158), fg=(255, 255, 255)):
+    """An auction paddle: a round-cornered board on a stick, any short text."""
+    h = int(w * 1.75); p = Pen(w, h)
+    p.rect([w * 0.43, h * 0.5, w * 0.57, h - 3], (196, 150, 100), lw=4, r=6); p.rect([3, 3, w - 3, h * 0.58], col, lw=5, r=int(w * 0.18))
+    size = int(w * 0.34)
+    while size > 14 and ptext(s, size).width > w * 0.84: size -= 2
+    p.text(s, w / 2, h * 0.29, size, fg); return p.img()
+
+
+@functools.lru_cache(maxsize=32)
+def team_table(name, col, w=440, grey=False, fg=(255, 255, 255)):
+    """(people, table) for an auction team: two people to stand behind, and the cloth-covered table with the team's city in
+    plain text (no logos). Paste people first, then a paddle(), then the table. grey=True: out of the bidding."""
+    cc = (168, 168, 172) if grey else col; ph = int(w * 0.86); a = person('office', cc, 1, ph); b = person('woman', cc, 0, ph)
+    ppl = Image.new('RGBA', (w, ph), (0, 0, 0, 0)); ppl.alpha_composite(a, (int(w * 0.28 - a.width / 2), 0)); ppl.alpha_composite(b, (int(w * 0.72 - b.width / 2), 0))
+    h = int(w * 0.42); p = Pen(w, h); p.rect([4, 4, w - 4, h - 4], cc, lw=5, r=10); p.rect([0, 2, w, h * 0.2], (250, 248, 240), lw=4, r=6)
+    size = int(w * 0.15)
+    while size > 14 and ptext(name, size).width > w * 0.86: size -= 2
+    p.text(name, w / 2, h * 0.6, size, fg if not grey else (236, 236, 236))
+    if grey:
+        lum = ppl.convert('L'); ppl = Image.merge('RGBA', (lum, lum, lum, ppl.getchannel('A')))
+    return ppl, p.img()
+
+
+@functools.lru_cache(maxsize=16)
+def coin_jar(h=420, fill=0.7, tag='', seed=83):
+    """A glass jar of coins with a screw lid; fill 0-1, optional paper tag ('?', '$8')."""
+    w = int(h * 0.74); p = Pen(w, h); r = _rng(seed)
+    p.rect([8, h * 0.13, w - 8, h - 6], (206, 228, 236, 120), lw=6, r=int(w * 0.16))
+    top = h * (0.94 - 0.74 * fill); y = h * 0.93
+    while y > top and fill > 0:
+        for x in np.arange(w * 0.14, w * 0.88, w * 0.105):
+            xx, yy = x + r.uniform(-5, 5), y + r.uniform(-5, 5); q = w * 0.075
+            p.ell([xx - q, yy - q * 0.62, xx + q, yy + q * 0.62], [GOLD, (206, 206, 214), (196, 124, 74)][int(r.integers(0, 3))], lw=2)
+        y -= h * 0.048
+    p.rect([w * 0.12, 4, w * 0.88, h * 0.14], (150, 156, 170), lw=5, r=8); p.line([(w * 0.14, h * 0.3), (w * 0.14, h * 0.8)], (255, 255, 255, 170), 9)
+    if tag: p.rect([w * 0.24, h * 0.44, w * 0.76, h * 0.72], (252, 248, 238), lw=4, r=8); p.text(tag, w / 2, h * 0.58, int(h * 0.15), INK)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=256)
+def guess_line(p=1.0, avg=0.0, win=0.0, hot=0.0, w=940, h=470, top=12, true=8.0, avg_v=5.13, win_v=10.01, n=26, seed=7):
+    """Guesses on a money line: dots drop in (p), then the average guess (avg), the winning bid (win) and the true value.
+    hot > 0 circles the highest dot. Dots are an illustration whose mean is avg_v."""
+    pn = Pen(w, h); pn.rect([3, 3, w - 3, h - 3], (252, 250, 246), lw=4, r=24); x0, x1, yb = 70, w - 70, h - 112
+    X = lambda v: x0 + (x1 - x0) * v / top
+    r = _rng(seed); vals = np.clip(r.normal(avg_v, 1.9, n - 1), 1.2, 8.8); vals = np.append(vals + (avg_v * n - win_v - vals.sum()) / (n - 1), win_v); r.shuffle(vals)
+    pn.line([(x0, yb), (x1, yb)], INK, 5)
+    for v in range(0, top + 1, 2): pn.line([(X(v), yb - 8), (X(v), yb + 8)], INK, 4); pn.text(f'${v}', X(v), yb + 34, 28, INK)
+    pn.line([(X(true), 70), (X(true), yb)], (46, 160, 90), 7); pn.text('TRUE VALUE $8', X(true) + 60, 44, 30, (36, 130, 74))
+    lv = {}
+    for k, v in enumerate(vals):
+        b = round(v * 2); lv[b] = lv.get(b, 0) + 1; q = clamp(p * n - k) if v != win_v else win   # the winner appears with win
+        if q > 0: y = yb - 22 - (lv[b] - 1) * 36 - 120 * (1 - eo(q)); x = X(b / 2); big = v == win_v and hot > 0; pn.ell([x - 16, y - 16, x + 16, y + 16], (196, 62, 52) if big else (90, 130, 190), lw=3)
+        if v == win_v and hot > 0: pn.ell([X(round(v * 2) / 2) - 34 * eo(hot), yb - 22 - 34 * eo(hot), X(round(v * 2) / 2) + 34 * eo(hot), yb - 22 + 34 * eo(hot)], None, (196, 62, 52), 5)
+    if avg > 0: pn.line([(X(avg_v), yb), (X(avg_v), yb - (yb - 70) * eo(avg))], (58, 98, 158), 7); pn.text('AVERAGE GUESS $5', X(avg_v) - 100, 44, 30, (58, 98, 158))
+    if win > 0: pn.text('WINNING BID $10', X(win_v) - 10, h - 34, int(34 * eo(win)) + 1, (196, 62, 52))
+    return pn.img()

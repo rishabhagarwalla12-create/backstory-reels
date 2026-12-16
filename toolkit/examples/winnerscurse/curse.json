@@ -1,0 +1,177 @@
+[
+[
+"a1",
+"Your IPL team could win the bidding today. And still lose."
+],
+[
+"a2",
+"Ask the team that bought Rishabh Pant. So what went wrong?"
+],
+[
+"b1",
+"Goa, this morning. Kolkata and Bengaluru fight over Ben Stokes."
+],
+[
+"b2",
+"Kolkata wins. Fourteen crore.",
+1.0,
+0.2
+],
+[
+"b4",
+"Bargain, or too much? Nobody knows yet. Every bid is a guess.",
+1.0,
+0.2
+],
+[
+"b3",
+"The biggest purse at the start? Lucknow. Remember that name.",
+1.0,
+0.2
+],
+[
+"c1",
+"Boston, nineteen eighty-three. Two professors auction off jars of coins."
+],
+[
+"c2",
+"Each one is worth eight dollars. The students don't know that."
+],
+[
+"c3",
+"The average guess? About five dollars. Too low."
+],
+[
+"c4",
+"The average winning bid?",
+1.0,
+0.4
+],
+[
+"c5",
+"Ten dollars.",
+0.92,
+0.3
+],
+[
+"c6",
+"How? The average guess doesn't win an auction. The highest guess does."
+],
+[
+"c7",
+"And the highest guess is the one most likely to be too high."
+],
+[
+"c8",
+"It's called the winner's curse.",
+0.93,
+0.4
+],
+[
+"d1",
+"Now put Rishabh Pant in the jar."
+],
+[
+"d2",
+"November twenty twenty-four. His bidding starts at two crore."
+],
+[
+"d3",
+"Bengaluru drops out. Then Hyderabad."
+],
+[
+"d4",
+"Lucknow leads, at twenty point seven five crore."
+],
+[
+"d5",
+"Then Delhi, his old team, says: we'll match it."
+],
+[
+"d6",
+"The rules give Lucknow one last bid.",
+1.0,
+0.4
+],
+[
+"d7",
+"Twenty-seven crore.",
+0.9,
+0.4
+],
+[
+"d8",
+"Why so high? An owner said they wanted a number Delhi wouldn't match."
+],
+[
+"d9",
+"It worked. Delhi walked away.",
+0.95,
+0.4
+],
+[
+"e1",
+"So did the record bid pay off?"
+],
+[
+"e2",
+"Season one: two hundred and sixty-nine runs."
+],
+[
+"e3",
+"Season two: three hundred and twelve. And Lucknow finished last."
+],
+[
+"e4",
+"Pant didn't set that price. The auction did.",
+0.95,
+0.3
+],
+[
+"f1",
+"It isn't always a curse."
+],
+[
+"f2",
+"Mitchell Starc cost Kolkata almost twenty-five crore."
+],
+[
+"f3",
+"He was player of the match in the final they won."
+],
+[
+"f4",
+"But the more teams that bid, the bigger the risk of overpaying."
+],
+[
+"f5",
+"The textbook fix? In a crowd, bid lower."
+],
+[
+"g1",
+"And Delhi? The team that walked away?",
+1.0,
+0.5
+],
+[
+"g2",
+"This June, it got Pant back, in a swap for Kuldeep Yadav."
+],
+[
+"g3",
+"His new price? Fifteen crore.",
+0.93,
+0.3
+],
+[
+"h1",
+"Lucknow won the auction.",
+0.92,
+0.35
+],
+[
+"h2",
+"Delhi got the player.",
+0.88
+]
+]
