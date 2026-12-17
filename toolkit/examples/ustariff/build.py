@@ -204,9 +204,9 @@ def s_give(c, t, cu):
 
 
 def s_status(c, t, cu):
-    c.alpha_composite(view(BEACH, x=260 + 8 * t)); cl = clipboard('THE DEAL, AS OF 17 DEC', ('Announced: 14 December', 'Final text: not signed yet', 'US tariff hearing: 25 January', 'In force: no date yet'), prog(t, 0.1, 1.8), 780, (40, 60, 120), 1.25)
+    c.alpha_composite(view(BEACH, x=260 + 8 * t)); cl = clipboard('THE DEAL, AS OF 17 DEC', ('Announced: 14 December', 'Final text: not signed yet', '17% rate: not final, US hearing 25 Jan', 'In force: no date yet'), prog(t, 0.1, 1.8), 780, (40, 60, 120), 1.25)
     paste(c, cl, W / 2, 800, scale=0.8 + 0.2 * back(prog(t, 0, 0.35))); on_ground(c, person('office', (60, 80, 130), 1, 380), 160, dy=50); on_ground(c, person('office', (70, 74, 90), 0, 380), 920, dy=50)
-    fstamp(c, 'NOT SIGNED', W / 2, 1060, t, 2.5, 130); src(c, 'Commerce Ministry via Deccan Herald (15 Dec 2026); Flexport', t, 0.4)
+    fstamp(c, 'NOT SIGNED', W / 2, 1060, t, 2.5, 130); src(c, 'Commerce Ministry via Deccan Herald; Flexport; CNA (17 Dec 2026)', t, 0.4)
 
 
 def s_end(c, t, cu):
