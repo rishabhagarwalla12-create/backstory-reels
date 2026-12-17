@@ -2840,3 +2840,81 @@ def radio_waves(c, x, y, t, n=3, r0=40, gap=46, a0=-35, a1=35, col=(255, 214, 90
             f = (t * 0.9 + k / n) % 1; r = r0 + gap * n * f
             d.arc([x - r, y - r, x + r, y + r], a0, a1, fill=col + (int(255 * (1 - f)),), width=9)
     overlay(c, fn)
+
+
+# ---------------------------------------------------------------- props (17 Dec 2026, strategy session): a ticket's money, parachutes
+@functools.lru_cache(maxsize=24)
+def popcorn_tub(h=380, tag='', col=(206, 54, 50), seed=131):
+    """A striped popcorn tub piled high; tag = a price or word on a round label (generic, no cinema's name)."""
+    w = int(h * 0.82); p = Pen(w, h); k = h / 380; cx = w / 2; top = 130 * k; r = _rng(seed)
+    for row, (n, y, s) in enumerate(((5, 60, 70), (6, 92, 92), (7, 122, 112))):              # the pile, back to front
+        for i in range(n):
+            x = cx + (i - (n - 1) / 2) * 2 * s * k / (n - 1) * 1.12; y0 = (y + r.uniform(-9, 9)) * k; q = r.uniform(25, 31) * k
+            p.ell([x - q, y0 - q, x + q, y0 + q], [(255, 246, 214), (255, 236, 178), (252, 224, 148)][int(r.integers(0, 3))], ol=(176, 132, 62), lw=3)
+            p.ell([x - q * .34, y0 - q * .3, x + q * .2, y0 + q * .24], (255, 252, 236), ol=None)
+    def edge(u, y): f = (y - top) / (h - 8 * k - top); half = (142 - 34 * f) * k; return cx - half + 2 * half * u
+    for i in range(7):
+        a, b = i / 7, (i + 1) / 7
+        p.poly([(edge(a, top), top), (edge(b, top), top), (edge(b, h - 8 * k), h - 8 * k), (edge(a, h - 8 * k), h - 8 * k)], col if i % 2 == 0 else (252, 246, 236), ol=None)
+    p.line([(edge(0, top), top), (edge(0, h - 8 * k), h - 8 * k), (edge(1, h - 8 * k), h - 8 * k), (edge(1, top), top), (edge(0, top), top)], INK, max(3, int(6 * k)))
+    if tag:
+        cy = top + 130 * k; q = 74 * k; p.ell([cx - q, cy - q, cx + q, cy + q], (255, 226, 130), lw=4)
+        t = text_img(tag, 'anton', int(64 * k * S), INK); m = q * 1.6 * S
+        if t.width > m: t = t.resize((int(m), int(t.height * m / t.width)), Image.LANCZOS)
+        p.im.alpha_composite(t, (int(cx * S - t.width / 2), int(cy * S - t.height / 2)))
+    return p.img()
+
+
+def split_note(parts, shown=1.0, w=900, h=230, gap=26):
+    """A ticket (or any price) cut into labelled slices that slide apart. parts = [(label, value_text, share, colour), ...]
+    with shares adding to 1; shown 0 = one whole strip, 1 = fully apart. Labels sit under the slices once apart."""
+    n = len(parts); g = gap * clamp(shown); im_w = int(w + gap * (n - 1)); p = Pen(im_w, h + 90); x = (im_w - w - g * (n - 1)) / 2
+    tot = sum(a[2] for a in parts)
+    for lab, val, share, col in parts:
+        sw = w * share / tot; p.rect([x + 3, 6, x + sw - 3, h - 6], col, lw=5, r=12)
+        fg = INK if sum(col[:3]) > 420 else WHITE; t = text_img(val, 'anton', int(84 * S), fg); m = (sw - 24) * S
+        if t.width > m: t = t.resize((int(m), max(1, int(t.height * m / t.width))), Image.LANCZOS)
+        p.im.alpha_composite(t, (int((x + sw / 2) * S - t.width / 2), int(h / 2 * S - t.height / 2)))
+        if shown > 0.6: p.text(lab, x + sw / 2, h + 40, 30 if sw > 150 else 24, INK)
+        x += sw + g
+    return p.img()
+
+
+@functools.lru_cache(maxsize=48)
+def parachute(w=360, open_=1.0, cols=((236, 120, 44), (250, 246, 236))):
+    """One round parachute seen from the side. open_ 0.25 = reefed (a narrow bulb), 0.6 = half open, 1 = full. Lines meet at the bottom centre."""
+    h = int(w * 1.25); p = Pen(w, h); cx = w / 2; o = max(0.16, min(1.0, open_)); half = w * 0.47 * o; dome = w * (0.60 - 0.16 * o); y0 = dome + w * 0.04
+    pts = [(cx + half * math.cos(a), y0 - dome * math.sin(a)) for a in [math.pi * i / 40 for i in range(41)]]
+    n = 8
+    for i in range(n):                                                                       # gores
+        a, b = -1 + 2 * i / n, -1 + 2 * (i + 1) / n
+        L = [(cx + a * half * math.cos(v), y0 - dome * math.sin(v)) for v in [math.pi / 2 * j / 16 for j in range(17)]]
+        R = [(cx + b * half * math.cos(v), y0 - dome * math.sin(v)) for v in [math.pi / 2 * j / 16 for j in range(17)]]
+        p.poly(L + R[::-1], cols[i % 2], ol=None); x0, x1 = cx + a * half, cx + b * half
+        p.ell([x0, y0 - 9 * o, x1, y0 + 13 * o], cols[i % 2], ol=None); p.line([((x0 + x1) / 2, y0 + 8 * o), (cx, h - 4)], (90, 86, 84), 2)
+    p.line(pts, INK, 5); p.line([(cx - half, y0), (cx - half, y0 + 4)], INK, 5); p.line([(cx + half, y0), (cx + half, y0 + 4)], INK, 5)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=8)
+def crew_capsule(w=240, scorched=False, mark='india'):
+    """A generic crew capsule (a blunt cone with two windows and a flag); scorched=True browns the heat shield after re-entry."""
+    h = int(w * 0.92); p = Pen(w, h); k = w / 240; cx = w / 2; body = (206, 198, 188) if scorched else (238, 240, 244)
+    p.poly([(cx - 44 * k, 14 * k), (cx + 44 * k, 14 * k), (w - 12 * k, h - 46 * k), (12 * k, h - 46 * k)], body, lw=5)
+    p.rect([cx - 50 * k, 6 * k, cx + 50 * k, 26 * k], (150, 154, 164), lw=4, r=6)
+    p.poly([(8 * k, h - 48 * k), (w - 8 * k, h - 48 * k), (w - 34 * k, h - 10 * k), (34 * k, h - 10 * k)], (92, 60, 44) if scorched else (70, 74, 86), lw=5)
+    for x in (cx - 42 * k, cx + 42 * k): p.ell([x - 17 * k, 84 * k, x + 17 * k, 118 * k], (110, 176, 214), lw=4)
+    f = flag(mark, int(62 * k) * S); p.im.alpha_composite(f, (int(cx * S - f.width / 2), int(126 * k * S)))
+    return p.img()
+
+
+def capsule_under(opens=(1.0, 1.0, 1.0), w=300, cap_w=220, scorched=True, mark='india', sway=0.0, lean=40):
+    """The capsule hanging under one to three main parachutes, each with its own open_ (0.2 = collapsed or reefed); every line meets at
+    the capsule's top. Animate opens for a staged opening and sway (degrees) for the swing. Returns one image."""
+    n = len(opens); chutes = [parachute(w, round(o, 2)) for o in opens]; ch = chutes[0].height; W_ = int(w * (1.0 if n == 1 else 2.5) + 60)
+    cap = crew_capsule(cap_w, scorched, mark); cx = W_ / 2; jy = ch + 30; im = Image.new('RGBA', (W_, int(jy + cap.height + 10)), (0, 0, 0, 0))
+    for i in sorted(range(n), key=lambda i: -abs(i - (n - 1) / 2)):                           # outer ones first, the middle one in front
+        th = -(i - (n - 1) / 2) * lean + sway; a = math.radians(th); d = ch / 2 - 4; r = chutes[i].rotate(th, expand=True, resample=Image.BICUBIC)
+        im.alpha_composite(r, (max(0, int(cx - d * math.sin(a) - r.width / 2)), max(0, int(jy - 8 - d * math.cos(a) - r.height / 2))))
+    ImageDraw.Draw(im).line([(cx, jy - 12), (cx, jy + 8)], fill=(90, 86, 84, 255), width=6); im.alpha_composite(cap, (int(cx - cap.width / 2), int(jy)))
+    return im
