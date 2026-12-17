@@ -2510,3 +2510,177 @@ def vent_fan(w=260, spin=0.0, broken=False):
         a = math.radians(spin + k * 60 + (22 * (k % 3) if broken else 0)); L = R * (.78 if not broken or k % 2 else .46)
         p.poly([(cx, cx), (cx + L * math.cos(a), cx + L * math.sin(a)), (cx + L * math.cos(a + .42), cx + L * math.sin(a + .42))], (206, 210, 216) if not broken else (130, 122, 118), lw=3)
     p.ell([cx - R * .16, cx - R * .16, cx + R * .16, cx + R * .16], (196, 62, 52), lw=4); return p.img()
+
+
+# ---------------------------------------------------------------- trade props (17 Dec 2026, India-US tariff reel)
+def _flag_more(country, w):
+    h = int(w * 0.66); p = Pen(w, h)
+    if country == 'usa':
+        for i in range(13): p.rect([2, 2 + i * (h - 4) / 13, w - 2, 2 + (i + 1) * (h - 4) / 13], (190, 40, 54) if i % 2 == 0 else (255, 255, 255), ol=None)
+        p.rect([2, 2, w * 0.42, 2 + 7 * (h - 4) / 13], (50, 60, 120), ol=None)
+        for a in range(4):
+            for b in range(3): x, y = w * (0.07 + 0.095 * a), h * (0.1 + 0.16 * b); p.ell([x - w * 0.014, y - w * 0.014, x + w * 0.014, y + w * 0.014], (255, 255, 255), ol=None)
+    elif country == 'bangladesh':
+        p.rect([2, 2, w - 2, h - 2], (0, 106, 78), ol=None); r = h * 0.32; p.ell([w * 0.45 - r, h / 2 - r, w * 0.45 + r, h / 2 + r], (244, 42, 65), ol=None)
+    elif country == 'indonesia':
+        p.rect([2, 2, w - 2, h / 2], (206, 17, 38), ol=None); p.rect([2, h / 2, w - 2, h - 2], (255, 255, 255), ol=None)
+    elif country in ('vietnam', 'pakistan'):
+        if country == 'vietnam': p.rect([2, 2, w - 2, h - 2], (218, 37, 29), ol=None); cx, cy, r, col, off = w / 2, h / 2, h * 0.3, (255, 235, 0), -90
+        else:
+            p.rect([2, 2, w - 2, h - 2], (1, 65, 28), ol=None); p.rect([2, 2, w * 0.25, h - 2], (255, 255, 255), ol=None)
+            R_ = h * 0.28; cx0, cy0 = w * 0.62, h * 0.5; p.ell([cx0 - R_, cy0 - R_, cx0 + R_, cy0 + R_], (255, 255, 255), ol=None); p.ell([cx0 - R_ * 0.68, cy0 - R_ * 1.08, cx0 + R_ * 1.12, cy0 + R_ * 0.72], (1, 65, 28), ol=None)
+            cx, cy, r, col, off = w * 0.72, h * 0.34, h * 0.1, (255, 255, 255), -50
+        pts = [(cx + (r if k % 2 == 0 else r * 0.4) * math.cos(math.radians(off + 36 * k)), cy + (r if k % 2 == 0 else r * 0.4) * math.sin(math.radians(off + 36 * k))) for k in range(10)]
+        p.poly(pts, col, ol=None)
+    p.rect([2, 2, w - 2, h - 2], None, lw=3)
+    return p.img()
+
+
+_flag0 = flag
+@functools.lru_cache(maxsize=32)
+def flag(country='india', w=150):
+    """'india', 'uae', 'uzbekistan', and from 17 Dec 2026 'usa', 'bangladesh', 'indonesia', 'vietnam', 'pakistan'."""
+    return _flag_more(country, w) if country in ('usa', 'bangladesh', 'indonesia', 'vietnam', 'pakistan') else _flag0(country, w)
+
+
+@functools.lru_cache(maxsize=64)
+def tshirt(col=(250, 248, 240), w=420, mark='india'):
+    """A cotton T-shirt; `mark` = a flag on the chest (None for plain)."""
+    h = int(w * 0.98); p = Pen(w, h); s = w / 420
+    pts = [(140, 14), (170, 34), (210, 42), (250, 34), (280, 14), (330, 34), (412, 128), (350, 184), (318, 152), (322, 400), (98, 400), (102, 152), (70, 184), (8, 128), (90, 34)]
+    p.poly([(x * s, y * s) for x, y in pts], col, lw=5)
+    dk = tuple(max(0, v - 26) for v in col)
+    p.line([(x * s, y * s) for x, y in [(140, 14), (166, 46), (210, 60), (254, 46), (280, 14)]], INK, 4)
+    p.line([(x * s, y * s) for x, y in [(102, 152), (110, 120)]], INK, 3); p.line([(x * s, y * s) for x, y in [(318, 152), (310, 120)]], INK, 3)
+    p.line([(x * s, y * s) for x, y in [(100, 384), (320, 384)]], dk, 4); p.line([(150 * s, 330 * s), (156 * s, 372 * s)], dk, 4); p.line([(262 * s, 320 * s), (256 * s, 370 * s)], dk, 4)
+    im = p.img()
+    if mark: f = flag(mark, int(150 * s)); im.alpha_composite(f, (int(210 * s - f.width / 2), int(150 * s)))
+    return im
+
+
+@functools.lru_cache(maxsize=256)
+def shirt_runner(col, w, mark, ph):
+    """A T-shirt with legs, running to the right. ph = 0..7 (frame of the run cycle)."""
+    sh = tshirt(col, w, mark); p = Pen(w, int(w * 1.42)); s = w / 420; a = ph / 8 * 2 * math.pi
+    for k, off in ((0, 0.0), (1, math.pi)):
+        q = math.sin(a + off); lift = max(0, math.cos(a + off)); hx, hy = (185 + 50 * k) * s, 392 * s
+        kx, ky = hx + 46 * q * s, hy + (84 - 22 * lift) * s; fx, fy = kx + (30 * q - 34 * lift) * s, ky + (86 - 40 * lift) * s
+        p.line([(hx, hy), (kx, ky), (fx, fy)], INK, 24 * s); p.line([(hx, hy), (kx, ky), (fx, fy)], (198, 140, 100), 15 * s)
+        p.rect([fx - 14 * s, fy - 10 * s, fx + 40 * s, fy + 16 * s], (222, 66, 52), lw=3, r=8 * s)
+    im = p.img(); im.alpha_composite(sh); return im
+
+
+@functools.lru_cache(maxsize=32)
+def container(label='', w=360, col=(196, 84, 52), fg=(255, 250, 240)):
+    """A shipping container, side on, with any text."""
+    h = int(w * 0.42); p = Pen(w, h); dk = tuple(max(0, v - 34) for v in col)
+    p.rect([3, 3, w - 3, h - 3], col, lw=5, r=4)
+    n = max(8, w // 26)
+    for k in range(1, n): x = 3 + (w - 6) * k / n; p.line([(x, 14), (x, h - 14)], dk, 4)
+    p.rect([3, 3, w - 3, 14], dk, lw=3); p.rect([3, h - 14, w - 3, h - 3], dk, lw=3)
+    if label:
+        fs = int(h * 0.36)
+        while fs > 12 and pfont(fs * S).getlength(label) / S > w - 40: fs -= 1
+        tw = pfont(fs * S).getlength(label) / S; p.rect([w / 2 - tw / 2 - 14, h / 2 - fs * 0.72, w / 2 + tw / 2 + 14, h / 2 + fs * 0.72], col, ol=None); p.text(label, w / 2, h / 2, fs, fg)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def port_world(width=1500, seed=111, ship=True):
+    """A container port by day: sea, a loaded ship, a gantry crane, stacked containers, a concrete quay at GROUND."""
+    c = sky(width, H, (150, 200, 230), (240, 240, 226)).copy(); r = _rng(seed)
+    for i in range(4): c.alpha_composite(cloud(230, i + seed), (int(60 + i * 370), int(280 + (i % 2) * 120)))
+    p = Pen(width, H); cols = [(196, 84, 52), (58, 98, 158), (46, 124, 84), (222, 160, 50), (128, 72, 124), (90, 130, 190)]
+    p.rect([-10, 1060, width + 10, GROUND], (52, 138, 176), ol=None)
+    for k in range(34): y = 1085 + (k * 37) % 250; x = (k * 211) % width; p.line([(x, y), (x + 90, y)], (140, 200, 224), 3)
+    if ship:
+        x0 = 420; p.poly([(x0, 1010), (x0 + 900, 1010), (x0 + 840, 1150), (x0 + 60, 1150)], (70, 60, 66), lw=5); p.poly([(x0 + 44, 1112), (x0 + 856, 1112), (x0 + 840, 1150), (x0 + 60, 1150)], (176, 52, 44), lw=3)
+        p.rect([x0 + 730, 850, x0 + 850, 1010], (244, 242, 236), lw=4)
+        for k in range(3): p.rect([x0 + 745 + 34 * k, 872, x0 + 769 + 34 * k, 896], (150, 190, 210), lw=3)
+        for i in range(6):
+            for j in range(3 - (i % 2)): p.rect([x0 + 60 + i * 108, 962 - j * 48, x0 + 164 + i * 108, 1010 - j * 48], cols[int(r.integers(0, 6))], lw=3)
+    for gx in (60, 1120):
+        p.rect([gx + 20, 640, gx + 44, GROUND], (222, 120, 46), lw=4); p.rect([gx + 190, 640, gx + 214, GROUND], (222, 120, 46), lw=4); p.rect([gx - 60, 610, gx + 420, 646], (222, 120, 46), lw=4)
+        p.line([(gx + 110, 520), (gx - 56, 612)], INK, 5); p.line([(gx + 110, 520), (gx + 410, 612)], INK, 5); p.rect([gx + 100, 512, gx + 122, 612], (222, 120, 46), lw=4); p.rect([gx + 20, 900, gx + 214, 918], (222, 120, 46), lw=4)
+        p.line([(gx + 330, 646), (gx + 330, 820)], INK, 4)
+    p.rect([-10, GROUND - 26, width + 10, H + 10], (196, 192, 184), ol=None); p.rect([-10, GROUND - 26, width + 10, GROUND - 8], (232, 190, 70), lw=3)
+    for k in range(9): p.line([(k * 190 - 40, GROUND + 60), (k * 190 + 60, GROUND + 60)], (170, 166, 158), 5)
+    c.alpha_composite(p.img()); return c
+
+
+@functools.lru_cache(maxsize=4)
+def garment_floor(width=1500, seed=113, wall=(226, 232, 222), sign=''):
+    """A garment factory hall: tube lights, windows, rows of sewing tables and cloth rolls. Floor at GROUND."""
+    p = Pen(width, H); r = _rng(seed); p.rect([-10, 0, width + 10, 1130], wall, ol=None); p.rect([-10, 1130, width + 10, H + 10], (186, 178, 166), ol=None); p.line([(0, 1130), (width, 1130)], INK, 4)
+    for i in range(5):
+        x = 60 + i * 300; p.rect([x, 520, x + 200, 800], (176, 210, 226), lw=5); p.line([(x + 100, 520), (x + 100, 800)], INK, 4); p.line([(x, 660), (x + 200, 660)], INK, 4)
+        p.line([(x + 60, 260), (x + 60, 380)], INK, 3); p.line([(x + 190, 260), (x + 190, 380)], INK, 3); p.rect([x + 20, 380, x + 230, 404], (255, 252, 224), lw=4, r=8)
+    for i in range(6):
+        x = 20 + i * 260; col = [(222, 108, 58), (58, 98, 158), (250, 248, 240), (46, 124, 84), (214, 80, 120), (222, 170, 60)][i]
+        p.rect([x, 1010, x + 190, 1030], (150, 110, 76), lw=4); p.rect([x + 12, 1030, x + 26, 1140], (110, 84, 64), lw=3); p.rect([x + 164, 1030, x + 178, 1140], (110, 84, 64), lw=3)
+        p.rect([x + 60, 930, x + 150, 950], (60, 64, 76), lw=3, r=5); p.rect([x + 130, 940, x + 152, 1010], (60, 64, 76), lw=3); p.rect([x + 62, 945, x + 78, 990], (60, 64, 76), lw=3); p.rect([x + 30, 994, x + 120, 1010], col, lw=3, r=4)
+    if sign: p.rect([width / 2 - 300, 430, width / 2 + 300, 500], (46, 124, 84), lw=5, r=8); p.text(sign, width / 2, 465, 38)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def store_world(width=1500, seed=117, sign='T-SHIRTS'):
+    """A clothes store: wall sign, rails of coloured T-shirts, spotlights, wooden floor at GROUND."""
+    p = Pen(width, H); p.rect([-10, 0, width + 10, 1250], (238, 226, 208), ol=None); p.rect([-10, 1250, width + 10, H + 10], (188, 142, 100), ol=None)
+    for k in range(12): p.line([(k * 140, 1250), (k * 140 - 160, H)], (164, 120, 82), 3)
+    p.line([(0, 1250), (width, 1250)], INK, 4); p.rect([-10, 250, width + 10, 300], (70, 64, 70), ol=None)
+    for k in range(8): x = 90 + k * 190; p.poly([(x - 22, 300), (x + 22, 300), (x + 34, 340), (x - 34, 340)], (70, 64, 70), lw=3); p.ell([x - 24, 330, x + 24, 350], (255, 240, 180), ol=None)
+    im = p.img(); cols = [(222, 108, 58), (58, 98, 158), (250, 248, 240), (46, 124, 84), (214, 80, 120), (222, 170, 60), (120, 126, 140)]
+    q = Pen(width, H)
+    for y in (760, 1010): q.rect([40, y, width - 40, y + 12], (96, 92, 96), lw=3)
+    im.alpha_composite(q.img())
+    for j, y in enumerate((770, 1020)):
+        for i in range(10): sh = tshirt(cols[(i * 3 + j * 2) % 7], 190, None); im.alpha_composite(sh, (30 + i * 146, y))
+    if sign: b = pill(sign, 'dark', 60); im.alpha_composite(b, (width // 2 - b.width // 2, 640))
+    return im
+
+
+@functools.lru_cache(maxsize=4)
+def track_world(width=1500, lanes=4, top=700, lane_h=170):
+    """A running track seen from the side: stand, hoarding, `lanes` lanes from y=top, finish line at x=960."""
+    c = sky(width, H, (140, 196, 230), (236, 240, 230)).copy(); p = Pen(width, H); r = _rng(3)
+    p.rect([-10, 430, width + 10, top - 60], (120, 126, 150), lw=4)
+    for k in range(5):
+        for i in range(64): x = i * 24 + (k % 2) * 12; y = 456 + k * 32; p.ell([x - 10, y - 10, x + 10, y + 10], [(222, 108, 58), (58, 98, 158), (250, 240, 220), (46, 124, 84), (222, 170, 60)][int(r.integers(0, 5))], ol=None)
+    p.rect([-10, top - 66, width + 10, top], (46, 124, 84), lw=4)
+    p.rect([-10, top, width + 10, top + lanes * lane_h], (204, 100, 74), ol=None); p.rect([-10, top + lanes * lane_h, width + 10, H + 10], (96, 160, 84), ol=None)
+    for k in range(lanes + 1): p.line([(0, top + k * lane_h), (width, top + k * lane_h)], (250, 240, 230), 6)
+    c.alpha_composite(p.img()); return c
+
+
+@functools.lru_cache(maxsize=64)
+def receipt(title, rows, total, w=560, hot=-1):
+    """A long paper bill. rows = ((label, amount), ...); hot = index of the row to highlight; total = (label, amount)."""
+    rh = int(w * 0.135); h = int(w * 0.24 + rh * len(rows) + w * 0.30); p = Pen(w, h)
+    z = [(4 + (w - 8) * k / 16, h - (6 if k % 2 else 24)) for k in range(17)]; p.poly([(4, 4), (w - 4, 4)] + z[::-1], (254, 252, 246), lw=4)
+    p.text(title, w / 2, w * 0.1, int(w * 0.062), INK); p.line([(30, w * 0.18), (w - 30, w * 0.18)], (150, 146, 138), 3)
+    def row(y, a, b, fs, col, anton=False):
+        ia = ptext(a, int(fs) * S, col); ib = ptext(b, int(fs * 1.12) * S, col) if not anton else text_img(b, 'anton', int(fs * 1.6) * S, col)
+        p.im.alpha_composite(ia, (int(34 * S), int(y * S - ia.height / 2))); p.im.alpha_composite(ib, (int((w - 34) * S - ib.width), int(y * S - ib.height / 2)))
+    for i, (a, b) in enumerate(rows):
+        y = w * 0.24 + rh * (i + 0.35)
+        if i == hot: p.rect([16, y - rh * 0.46, w - 16, y + rh * 0.46], (255, 226, 140), lw=3, r=10)
+        row(y, a, b, w * 0.056, INK)
+    y0 = w * 0.24 + rh * len(rows); p.line([(30, y0), (w - 30, y0)], (150, 146, 138), 3)
+    row(y0 + w * 0.12, total[0], total[1], w * 0.066, (190, 44, 40), True); return p.img()
+
+
+@functools.lru_cache(maxsize=8)
+def cent_coin(size=300, s='10¢'):
+    p = Pen(size, size); p.ell([4, 4, size - 4, size - 4], (206, 210, 218), lw=6); p.ell([size * 0.08, size * 0.08, size * 0.92, size * 0.92], None, (150, 156, 166), 4)
+    t = text_img(s, 'anton', int(size * 0.36) * S, (70, 74, 84)); p.im.alpha_composite(t, (int(size * S / 2 - t.width / 2), int(size * S / 2 - t.height / 2))); return p.img()
+
+
+@functools.lru_cache(maxsize=16)
+def post_card(name, when, text_, w=880):
+    """A generic social post: avatar, name, date, big text (no platform logo)."""
+    lines = text_.split(' / '); h = int(150 + 92 * len(lines) + 40); p = Pen(w, h); p.rect([4, 4, w - 4, h - 4], (255, 255, 255), lw=5, r=30)
+    p.ell([34, 34, 116, 116], (222, 108, 58), lw=4); p.ell([58, 50, 92, 84], (255, 240, 220), ol=None); p.d.chord([(46) * S, (84) * S, (104) * S, (142) * S], 180, 360, fill=(255, 240, 220, 255))
+    a = ptext(name, 38 * S, INK); p.im.alpha_composite(a, (140 * S, 30 * S)); a = ptext(when, 28 * S, (130, 126, 120)); p.im.alpha_composite(a, (140 * S, 78 * S))
+    for i, l in enumerate(lines): a = ptext(l, 66 * S, INK); p.im.alpha_composite(a, (44 * S, int((146 + 92 * i) * S)))
+    return p.img()
