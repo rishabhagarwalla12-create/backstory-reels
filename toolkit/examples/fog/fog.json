@@ -1,0 +1,194 @@
+[
+ [
+  "a1",
+  "Fog just cancelled thirty-three flights in Delhi. But planes can land themselves.",
+  1.0,
+  0
+ ],
+ [
+  "a2",
+  "So why does fog still win?",
+  1.0,
+  0.5
+ ],
+ [
+  "b1",
+  "This morning, parts of Delhi woke up inside a cloud.",
+  1.0,
+  0
+ ],
+ [
+  "b2",
+  "Because that's all fog is. A cloud, on the ground.",
+  0.95,
+  0.2
+ ],
+ [
+  "b3",
+  "On a clear, still winter night, the ground loses its heat.",
+  1.0,
+  0
+ ],
+ [
+  "b4",
+  "The damp air above it cools, and turns into millions of tiny drops.",
+  1.0,
+  0.3
+ ],
+ [
+  "c1",
+  "Now try landing a plane in that.",
+  0.95,
+  0.4
+ ],
+ [
+  "c2",
+  "The pilot may see almost nothing. But the plane can listen.",
+  1.0,
+  0
+ ],
+ [
+  "c3",
+  "The runway sends out two radio beams.",
+  1.0,
+  0
+ ],
+ [
+  "c4",
+  "One marks the centre line. The other marks the way down.",
+  1.0,
+  0
+ ],
+ [
+  "c5",
+  "The autopilot follows them, all the way to the ground.",
+  0.95,
+  0.2
+ ],
+ [
+  "d1",
+  "In Delhi, that works with just fifty metres of visibility.",
+  1.0,
+  0
+ ],
+ [
+  "d2",
+  "Some planes are longer than that.",
+  0.92,
+  0.5
+ ],
+ [
+  "e1",
+  "But here's the catch.",
+  1.0,
+  0.4
+ ],
+ [
+  "e2",
+  "The runway needs a certificate for it. So does the plane.",
+  1.0,
+  0
+ ],
+ [
+  "e3",
+  "And so does the pilot.",
+  0.92,
+  0.4
+ ],
+ [
+  "f1",
+  "Christmas week, twenty twenty-three. Thick fog over Delhi.",
+  1.0,
+  0
+ ],
+ [
+  "f2",
+  "In about four days, nearly sixty flights were sent to other cities.",
+  1.0,
+  0
+ ],
+ [
+  "f3",
+  "The reason wasn't only the fog.",
+  0.95,
+  0.4
+ ],
+ [
+  "f4",
+  "An airport source said most of them had pilots who weren't trained for dense fog.",
+  1.0,
+  0
+ ],
+ [
+  "f5",
+  "India's air regulator fined two airlines, thirty lakh rupees each.",
+  0.95,
+  0.3
+ ],
+ [
+  "g1",
+  "So now you have a trained pilot, and a plane that lands itself.",
+  1.0,
+  0
+ ],
+ [
+  "g2",
+  "Problem solved?",
+  1.0,
+  0.6
+ ],
+ [
+  "g3",
+  "Not quite. That plane also has to leave.",
+  0.95,
+  0.3
+ ],
+ [
+  "g4",
+  "And to take off, the pilot has to see the runway lights ahead.",
+  1.0,
+  0
+ ],
+ [
+  "g5",
+  "One Sunday in January twenty twenty-four, departures stopped until eleven in the morning.",
+  1.0,
+  0
+ ],
+ [
+  "g6",
+  "And a plane stuck in Delhi is late for its next city too.",
+  1.0,
+  0.3
+ ],
+ [
+  "h1",
+  "More fog is forecast for tomorrow morning.",
+  1.0,
+  0
+ ],
+ [
+  "h2",
+  "So check your flight before you leave home.",
+  1.0,
+  0.4
+ ],
+ [
+  "i1",
+  "To land in Delhi, you need to see fifty metres.",
+  1.0,
+  0
+ ],
+ [
+  "i2",
+  "To take off? A hundred and twenty-five.",
+  0.95,
+  0.5
+ ],
+ [
+  "j1",
+  "In thick fog, planes can get in. They just can't get out.",
+  0.9,
+  0
+ ]
+]

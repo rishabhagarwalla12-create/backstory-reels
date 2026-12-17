@@ -2684,3 +2684,159 @@ def post_card(name, when, text_, w=880):
     a = ptext(name, 38 * S, INK); p.im.alpha_composite(a, (140 * S, 30 * S)); a = ptext(when, 28 * S, (130, 126, 120)); p.im.alpha_composite(a, (140 * S, 78 * S))
     for i, l in enumerate(lines): a = ptext(l, 66 * S, INK); p.im.alpha_composite(a, (44 * S, int((146 + 92 * i) * S)))
     return p.img()
+
+
+# ---------------------------------------------------------------- fog and runways (17 Dec 2026 7 PM, Delhi fog reel)
+@functools.lru_cache(maxsize=8)
+def _fog_tex(width=2160, h=700, seed=5, col=(226, 230, 234)):
+    """A tileable-looking bank of soft fog (blurred noise, denser in the middle)."""
+    from PIL import ImageFilter
+    r = _rng(seed); a = np.zeros((h, width), np.float32)
+    for k, amp in ((5, 0.6), (11, 0.35), (23, 0.2)):
+        g = r.random((max(2, k // 2 + 1), k)).astype(np.float32); g[:, -1] = g[:, 0]
+        im = Image.fromarray((g * 255).astype(np.uint8)).resize((width, h), Image.BICUBIC); a += amp * np.asarray(im, np.float32) / 255
+    a = np.clip((a - 0.25) / 0.75, 0, 1) * np.sin(np.linspace(0.05, math.pi - 0.05, h))[:, None] ** 0.8
+    out = np.zeros((h, width, 4), np.uint8); out[..., :3] = col; out[..., 3] = (a * 255).astype(np.uint8)
+    return Image.fromarray(out, 'RGBA').filter(ImageFilter.GaussianBlur(14))
+
+
+def drift_fog(c, t, y=1000, alpha=0.8, speed=26, seed=5, col=(226, 230, 234)):
+    """Fog bank drifting slowly sideways, centred on y. Stack 2-3 with different seeds and speeds; draw some behind and some in front of a prop."""
+    if alpha <= 0: return
+    tex = _fog_tex(2160, 700, seed, col); x = int((t * speed + seed * 97) % 1080)
+    part = tex.crop((x, 0, x + W, 700)); y0 = int(y - 350)
+    if alpha < 0.999: part = part.copy(); part.putalpha(part.getchannel('A').point(lambda v: int(v * alpha)))
+    top = max(0, -y0); part = part.crop((0, top, W, min(700, H - y0)))
+    c.alpha_composite(part, (0, max(0, y0)))
+
+
+def haze(c, a=120, col=(214, 219, 224)):
+    """Flat fog over the whole picture (0-255)."""
+    if a > 0: overlay(c, lambda d, lay: d.rectangle([0, 0, W, H], fill=tuple(col) + (int(a),)))
+
+
+@functools.lru_cache(maxsize=160)
+def pilot_view(w=1080, h=1200, see=125, eye=6.0, fog=(188, 195, 202), hor=0.42, lens=0.87):
+    """What a pilot lined up on the runway sees when visibility is `see` metres, drawn to scale: centre-line lights every 15 m,
+    edge lights every 60 m (45 m wide runway), everything fading into fog at `see`. Use two side by side (same `lens`, about 2.3 for narrow panels) to compare visibilities."""
+    f = w * lens; yh = h * hor; yy = np.arange(h, dtype=np.float32)
+    d = np.where(yy > yh + 0.5, f * eye / np.maximum(yy - yh, 0.5), 1e6)
+    vis = np.clip(1 - d / see, 0, 1) ** 0.75
+    xx = np.arange(w, dtype=np.float32) - w / 2
+    half = 22.5 * f / np.maximum(d, 1e-3)
+    on = np.abs(xx)[None, :] < half[:, None]
+    ground = np.where(on[..., None], np.array([70, 74, 82], np.float32), np.array([96, 122, 92], np.float32))
+    edge = np.abs(np.abs(xx)[None, :] - half[:, None] * 0.96) < np.maximum(1.2, half[:, None] * 0.012)
+    ground = np.where(edge[..., None], np.array([236, 236, 236], np.float32), ground)
+    img = vis[:, None, None] * ground + (1 - vis[:, None, None]) * np.array(fog, np.float32)
+    im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).convert('RGBA')
+    lay = Image.new('RGBA', (w, h), (0, 0, 0, 0)); dr = ImageDraw.Draw(lay)
+    def lamp(x, dist, col, k=1.0):
+        a = clamp(1 - dist / see) ** 0.5
+        if a <= 0.02 or dist > see: return
+        y = yh + f * eye / dist; X = w / 2 + x * f / dist; r = max(2.5, 0.22 * k * f / dist)
+        for m, aa in ((3.2, 0.16), (2.0, 0.3), (1.0, 1.0)):
+            dr.ellipse([X - r * m, y - r * m, X + r * m, y + r * m], fill=col + (int(255 * a * aa),))
+    for k in range(40, 0, -1): lamp(0, k * 15, (255, 252, 232))
+    for k in range(10, 0, -1):
+        for s_ in (-1, 1): lamp(s_ * 23.5, k * 60 - 35, (255, 226, 130), 1.5)
+    im.alpha_composite(lay); return im
+
+
+@functools.lru_cache(maxsize=2)
+def cockpit_frame():
+    """Flight-deck window frame (1080x1920, see-through windscreen from y 300 to 1150) with a panel of generic screens below."""
+    p = Pen(W, H)
+    dk = (42, 46, 58)
+    p.rect([-10, -10, W + 10, 330], dk, lw=4)
+    p.poly([(-10, 320), (70, 320), (20, 1120), (-10, 1120)], dk); p.poly([(W + 10, 320), (W - 70, 320), (W - 20, 1120), (W + 10, 1120)], dk)
+    p.poly([(-10, 1110), (W + 10, 1110), (W + 10, H + 10), (-10, H + 10)], (54, 60, 74))
+    p.rect([-10, 1104, W + 10, 1150], (34, 38, 48), lw=3)
+    for k in range(4):
+        x = 60 + k * 246; p.rect([x, 1180, x + 222, 1376], (18, 22, 30), lw=4, r=14)
+        if k in (0, 3):
+            p.rect([x + 14, 1194, x + 208, 1278], (92, 150, 206), ol=None); p.rect([x + 14, 1278, x + 208, 1362], (150, 110, 70), ol=None)
+            p.line([(x + 60, 1278), (x + 162, 1278)], (250, 214, 90), 5); p.line([(x + 111, 1262), (x + 111, 1294)], (250, 214, 90), 4)
+        else:
+            p.arc([x + 40, 1200, x + 182, 1342], 180, 360, (90, 220, 130), 3); p.line([(x + 111, 1340), (x + 111, 1220)], (230, 90, 220), 4)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=2)
+def runway_world(width=1500, seed=121):
+    """A runway seen from the side on a grey morning: grass, tarmac strip with edge lights, a landing antenna at x ~1130. Wheels touch y 1300."""
+    c = sky(width, H, (166, 182, 198), (222, 226, 228)).copy(); p = Pen(width, H)
+    for x, h_ in ((60, 90), (190, 130), (330, 80), (980, 110), (1260, 150), (1400, 90)): p.rect([x, 1180 - h_, x + 110, 1200], (182, 190, 198), ol=(160, 168, 178), lw=3)
+    p.rect([-10, 1180, width + 10, H], (136, 158, 120), ol=None); p.rect([-10, 1262, width + 10, 1400], (112, 116, 124), ol=None)
+    p.rect([-10, 1262, width + 10, 1270], (236, 236, 236), ol=None)
+    for x in range(-20, width, 170): p.rect([x, 1340, x + 96, 1350], (236, 236, 236), ol=None)
+    for x in range(40, width, 150): p.rect([x - 4, 1244, x + 4, 1264], (90, 90, 96), ol=None); p.ell([x - 10, 1228, x + 10, 1248], (255, 232, 140), (190, 150, 60), 2)
+    c.alpha_composite(p.img()); return c
+
+
+@functools.lru_cache(maxsize=2)
+def ils_mast(h=230):
+    """The landing-system antenna: a red and white mast with dishes."""
+    w = 110; p = Pen(w, h)
+    for k in range(6): p.rect([w / 2 - 9, k * h / 6, w / 2 + 9, (k + 1) * h / 6], (214, 64, 52) if k % 2 == 0 else (248, 246, 240), lw=2.5)
+    for y in (0.12, 0.36, 0.6): p.rect([w * 0.08, h * y, w * 0.5 - 8, h * (y + 0.13)], (232, 232, 236), lw=3, r=5)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def delhi_world(width=1500, seed=123, night=False):
+    """Delhi: a big sandstone memorial arch on a lawn, low city blocks and trees. Ground y 1360."""
+    c = (night_sky(width, H, 9, 160) if night else sky(width, H, (176, 192, 208), (236, 226, 212))).copy(); p = Pen(width, H); r = _rng(seed)
+    x = -20
+    while x < width:
+        bw, bh = int(r.integers(90, 190)), int(r.integers(120, 320)); col = (40, 44, 70) if night else (196, 200, 206)
+        p.rect([x, 1220 - bh, x + bw, 1230], col, ol=(30, 32, 52) if night else (170, 176, 184), lw=3)
+        for wy in range(1236 - bh, 1200, 40):
+            for wx in range(x + 14, x + bw - 22, 34):
+                if r.random() < 0.5: p.rect([wx, wy, wx + 16, wy + 20], (255, 214, 120) if night else (168, 184, 200), ol=None)
+        x += bw + int(r.integers(6, 30))
+    p.rect([-10, 1220, width + 10, 1370], (70, 92, 70) if night else (150, 172, 120), ol=None)
+    p.rect([-10, 1360, width + 10, H], (90, 88, 96) if night else (196, 186, 172), ol=None); p.rect([-10, 1356, width + 10, 1364], INK, ol=None)
+    st, sh_ = ((150, 116, 92), (120, 92, 74)) if night else ((222, 184, 142), (190, 150, 112)); cx = 560
+    p.rect([cx - 190, 1300, cx + 190, 1360], sh_); p.rect([cx - 160, 820, cx + 160, 1302], st)
+    p.rect([cx - 178, 780, cx + 178, 826], sh_); p.rect([cx - 130, 730, cx + 130, 782], st); p.rect([cx - 84, 700, cx + 84, 732], sh_)
+    inn = (60, 64, 92) if night else (206, 216, 222)
+    p.rect([cx - 76, 1000, cx + 76, 1302], inn); p.d.pieslice([(cx - 76) * S, 924 * S, (cx + 76) * S, 1076 * S], 180, 360, fill=_c(inn), outline=_c(INK), width=8)
+    p.rect([cx - 74, 998, cx + 74, 1010], inn, ol=None)
+    for sx in (-1, 1): p.rect([cx + sx * 118 - 18, 1080, cx + sx * 118 + 18, 1180], sh_, lw=3)
+    for tx in (90, 250, 880, 1060, 1240, 1420):
+        p.rect([tx - 9, 1250, tx + 9, 1356], (110, 80, 60), lw=3); p.ell([tx - 62, 1120, tx + 62, 1270], (52, 84, 60) if night else (96, 138, 88), lw=4)
+    c.alpha_composite(p.img()); return c
+
+
+@functools.lru_cache(maxsize=24)
+def cert_tile(kind='runway', ok=None, w=290):
+    """A tile with a picture (runway | plane | pilot), a label and a badge: ok True = green tick, False = red cross, None = '?'."""
+    h = int(w * 1.28); p = Pen(w, h); p.rect([4, 4, w - 4, h - 4], (252, 250, 246), lw=5, r=26)
+    if kind == 'runway':
+        p.poly([(w * 0.2, h * 0.62), (w * 0.8, h * 0.62), (w * 0.57, h * 0.12), (w * 0.43, h * 0.12)], (104, 108, 118), lw=4)
+        for a, b in ((0.56, 0.48), (0.42, 0.35), (0.3, 0.25), (0.21, 0.17)): p.line([(w / 2, h * a), (w / 2, h * b)], (250, 248, 240), 6)
+    elif kind == 'plane':
+        j = jet(int(w * 0.86) * S, tail=(70, 110, 170)); p.im.alpha_composite(j, (int((w * S - j.width) / 2), int(h * S * 0.22)))
+    else:
+        pr = person('office', (36, 44, 74), 1, int(h * 0.78) * S); cr = pr.crop((0, 0, pr.width, int(h * 0.5) * S)); x0 = int((w * S - pr.width) / 2)
+        p.im.alpha_composite(cr, (x0, int(h * S * 0.13)))
+        hx, hy, k = w / 2, h * 0.13 + h * 0.78 * 0.15, h * 0.78 / 300
+        p.rect([hx - 36 * k, hy - 18 * k, hx + 36 * k, hy + 4 * k], (36, 44, 74), lw=3, r=8); p.rect([hx - 40 * k, hy + 3 * k, hx + 40 * k, hy + 13 * k], (20, 24, 40), lw=3, r=5)
+        p.ell([hx - 7 * k, hy - 13 * k, hx + 7 * k, hy + 1 * k], GOLD, lw=2)
+    p.text(kind.upper(), w / 2, h * 0.75, int(w * 0.13), INK)
+    bx, by, br = w * 0.5, h * 0.895, w * 0.095; col = {True: (46, 160, 90), False: (220, 62, 62), None: (150, 146, 138)}[ok]
+    p.ell([bx - br, by - br, bx + br, by + br], col, lw=3)
+    if ok is True: p.line([(bx - br * .5, by), (bx - br * .1, by + br * .42), (bx + br * .55, by - br * .42)], (255, 255, 255), 6)
+    elif ok is False: p.line([(bx - br * .42, by - br * .42), (bx + br * .42, by + br * .42)], (255, 255, 255), 6); p.line([(bx + br * .42, by - br * .42), (bx - br * .42, by + br * .42)], (255, 255, 255), 6)
+    else: p.text('?', bx, by, int(br * 1.3))
+    return p.img()
+
+
+def radio_waves(c, x, y, t, n=3, r0=40, gap=46, a0=-35, a1=35, col=(255, 214, 90)):
+    """Arcs pulsing outwards from (x, y) between two angles (a transmitter, or 'it's listening')."""
+    def fn(d, lay):
+        for k in range(n):
+            f = (t * 0.9 + k / n) % 1; r = r0 + gap * n * f
+            d.arc([x - r, y - r, x + r, y + r], a0, a1, fill=col + (int(255 * (1 - f)),), width=9)
+    overlay(c, fn)
