@@ -2918,3 +2918,135 @@ def capsule_under(opens=(1.0, 1.0, 1.0), w=300, cap_w=220, scorched=True, mark='
         im.alpha_composite(r, (max(0, int(cx - d * math.sin(a) - r.width / 2)), max(0, int(jy - 8 - d * math.cos(a) - r.height / 2))))
     ImageDraw.Draw(im).line([(cx, jy - 12), (cx, jy + 8)], fill=(90, 86, 84, 255), width=6); im.alpha_composite(cap, (int(cx - cap.width / 2), int(jy)))
     return im
+
+
+# ---------------------------------------------------------------- undersea cables (18 Dec 2026 1:30 PM, internet beach reel)
+@functools.lru_cache(maxsize=2)
+def sea_section(width=1500, seed=141, surface=620, floor=1250):
+    """The open sea cut open: sky, a surface line at `surface`, blue getting darker, a sandy floor at `floor`. No land."""
+    c = sky(width, H, (150, 196, 226), (238, 240, 232)).copy(); r = _rng(seed)
+    for i in range(5): c.alpha_composite(cloud(230, i + seed), (int(40 + i * 310), int(270 + (i % 2) * 110)))
+    p = Pen(width, H)
+    for k in range(12):
+        f = k / 11; p.rect([-10, surface + k * (floor - surface) / 12, width + 10, H + 10], tuple(int(a + (b - a) * f) for a, b in zip((70, 164, 200), (12, 40, 80))), ol=None)
+    p.poly([(-10, floor)] + [(x, floor + 14 * math.sin(x * 0.011 + 1)) for x in range(0, width + 60, 50)] + [(width + 10, H + 10), (-10, H + 10)], (206, 178, 126), ol=(150, 122, 86), lw=5)
+    for _ in range(50): x, y = r.uniform(0, width), r.uniform(floor + 40, H); p.ell([x, y, x + 12, y + 7], (180, 150, 104), ol=None)
+    for _ in range(7):
+        x = r.uniform(20, width - 40); p.line([(x, floor + 8), (x + 8, floor - 30), (x - 4, floor - 66)], (60, 130, 100), 7); p.line([(x + 16, floor + 8), (x + 24, floor - 22), (x + 16, floor - 46)], (60, 130, 100), 6)
+    c.alpha_composite(p.img()); return c
+
+
+@functools.lru_cache(maxsize=8)
+def cable_ship(w=560, col=(40, 66, 110), mark=None, ghost=False):
+    """A cable repair ship: bow sheave on the right, bridge, a big drum of spare cable. Waterline at 0.86 of its height.
+    mark='india' flies a flag; ghost=True is a dashed white outline (a ship that isn't there)."""
+    h = int(w * 0.56); p = Pen(w, h); u = w / 560
+    hull = [(14 * u, 178 * u), (500 * u, 178 * u), (546 * u, 150 * u), (500 * u, 272 * u), (52 * u, 272 * u)]
+    if ghost:
+        def dash(a, b):
+            n = max(2, int(math.hypot(b[0] - a[0], b[1] - a[1]) / 22))
+            for k in range(0, n, 2): p.line([(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n), (a[0] + (b[0] - a[0]) * (k + 1) / n, a[1] + (b[1] - a[1]) * (k + 1) / n)], (255, 255, 255), 6)
+        for k in range(5): dash(hull[k], hull[(k + 1) % 5])
+        br = [(300 * u, 178 * u), (300 * u, 76 * u), (420 * u, 76 * u), (420 * u, 178 * u)]
+        for k in range(3): dash(br[k], br[k + 1])
+        return p.img()
+    p.rect([300 * u, 76 * u, 430 * u, 180 * u], (246, 246, 242), lw=4); p.rect([322 * u, 34 * u, 414 * u, 78 * u], (246, 246, 242), lw=4)
+    for k in range(4): p.rect([(330 + k * 21) * u, 46 * u, (345 + k * 21) * u, 62 * u], (120, 176, 206), ol=None)
+    for k in range(4): p.ell([(314 + k * 28) * u, 108 * u, (330 + k * 28) * u, 124 * u], (120, 176, 206), lw=3)
+    p.ell([110 * u, 66 * u, 236 * u, 192 * u], (222, 128, 48), lw=5); p.ell([146 * u, 102 * u, 200 * u, 156 * u], (246, 230, 200), lw=4)
+    for r_ in (12, 24): p.arc([(110 + r_) * u, (66 + r_) * u, (236 - r_) * u, (192 - r_) * u], 0, 360, (170, 92, 30), 3)
+    p.line([(60 * u, 178 * u), (60 * u, 60 * u), (128 * u, 40 * u)], INK, 7); p.poly(hull, col, lw=5)
+    p.poly([(38 * u, 236 * u), (514 * u, 236 * u), (500 * u, 272 * u), (52 * u, 272 * u)], (186, 54, 46), lw=3)
+    p.ell([506 * u, 122 * u, 552 * u, 168 * u], (240, 196, 70), lw=4); p.ell([522 * u, 138 * u, 536 * u, 152 * u], INK, ol=None)
+    im = p.img()
+    if mark:
+        f = flag(mark, int(70 * u)); q = Pen(w, h); q.line([(368 * u, 36 * u), (368 * u, 2 * u)], INK, 4); im.alpha_composite(q.img()); im.alpha_composite(f, (int(372 * u), 0))
+    return im
+
+
+@functools.lru_cache(maxsize=4)
+def grapnel(h=150):
+    """The many-armed hook a repair ship drags along the seabed."""
+    w = int(h * 0.9); p = Pen(w, h); m = w / 2; g = (214, 218, 226)
+    p.ell([m - 12, 2, m + 12, 26], None, lw=7); p.rect([m - 9, 24, m + 9, h * 0.78], g, lw=4)
+    for s in (-1, 1):
+        p.line([(m, h * 0.78), (m + s * w * 0.26, h * 0.93), (m + s * w * 0.42, h * 0.74), (m + s * w * 0.42, h * 0.56)], INK, 18); p.line([(m, h * 0.78), (m + s * w * 0.26, h * 0.93), (m + s * w * 0.42, h * 0.74), (m + s * w * 0.42, h * 0.57)], g, 10)
+    p.line([(m, h * 0.7), (m, h * 0.97)], INK, 18); p.line([(m, h * 0.7), (m, h * 0.96)], g, 10); return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def anchor(h=260, col=(84, 92, 108)):
+    w = int(h * 0.86); p = Pen(w, h); m = w / 2
+    p.ell([m - h * .08, 3, m + h * .08, h * .16 + 3], None, lw=h * .035); p.rect([m - h * .035, h * .16, m + h * .035, h * .86], col, lw=4); p.rect([m - h * .2, h * .22, m + h * .2, h * .28], col, lw=4, r=5)
+    p.arc([w * .06, h * .18, w * .94, h * .94], 18, 162, INK, h * .085); p.arc([w * .075, h * .195, w * .925, h * .925], 18, 162, col, h * .055)
+    for s in (-1, 1): p.poly([(m + s * w * .47, h * .50), (m + s * w * .27, h * .70), (m + s * w * .48, h * .74)], col, lw=4)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def trawler(w=360):
+    """A small fishing boat, bow on the right. Waterline at 0.88 of its height."""
+    h = int(w * .72); p = Pen(w, h); u = w / 360
+    p.line([(120 * u, 160 * u), (120 * u, 10 * u)], INK, 6); p.line([(120 * u, 24 * u), (26 * u, 130 * u)], INK, 5); p.rect([160 * u, 78 * u, 250 * u, 166 * u], (250, 244, 226), lw=4); p.rect([150 * u, 66 * u, 262 * u, 84 * u], (46, 124, 84), lw=4)
+    p.rect([176 * u, 98 * u, 206 * u, 126 * u], (130, 186, 212), lw=3); p.rect([214 * u, 98 * u, 240 * u, 126 * u], (130, 186, 212), lw=3)
+    p.poly([(10 * u, 160 * u), (300 * u, 160 * u), (350 * u, 132 * u), (304 * u, 246 * u), (48 * u, 246 * u)], (200, 84, 48), lw=5); p.poly([(18 * u, 176 * u), (336 * u, 176 * u), (332 * u, 190 * u), (22 * u, 190 * u)], (250, 244, 226), lw=3); return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def cable_cutaway(w=820, h=150):
+    """An undersea cable opened in steps: black sheath, steel wires, copper tube, coloured glass fibres. A simplified drawing."""
+    p = Pen(w, h + 8); m = h / 2 + 4
+    for x, hh, col in ((w * .80, h * .20, (250, 248, 240)), (w * .66, h * .40, (212, 124, 66)), (w * .50, h * .72, (176, 184, 196)), (w * .34, h, (44, 44, 52))):
+        pass
+    cols = [(64, 160, 240), (250, 190, 60), (90, 200, 120), (240, 90, 90)]
+    for k, cc in enumerate(cols): y = m - h * .075 + k * h * .05; p.line([(w * .6, y), (w * .86, y), (w * .99, y + (k - 1.5) * h * .16)], cc, 6)
+    p.rect([w * .5, m - h * .2, w * .80, m + h * .2], (212, 124, 66), lw=4, r=8)
+    p.rect([w * .3, m - h * .36, w * .64, m + h * .36], (176, 184, 196), lw=4, r=8)
+    for k in range(1, 5): y = m - h * .36 + k * h * .144; p.line([(w * .31, y), (w * .635, y)], (120, 128, 142), 4)
+    p.rect([-12, m - h / 2, w * .46, m + h / 2], (44, 44, 52), ol=(16, 16, 20), lw=5, r=10); p.rect([0, m - h * .36, w * .44, m - h * .22], (92, 92, 104), ol=None, r=8); return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def garden_hose(w=820, h=150):
+    """A straight length of green garden hose with a brass nozzle, drawn at the same thickness as cable_cutaway()."""
+    p = Pen(w, h + 8); m = h / 2 + 4; p.rect([-12, m - h / 2, w * .74, m + h / 2], (70, 168, 92), ol=(30, 84, 50), lw=5, r=10)
+    for f in (-.28, .02, .3): p.rect([0, m + h * f - 5, w * .73, m + h * f + 5], (240, 214, 80), ol=None)
+    p.rect([w * .72, m - h * .42, w * .82, m + h * .42], (214, 160, 60), lw=5, r=8); p.poly([(w * .82, m - h * .3), (w * .97, m - h * .14), (w * .97, m + h * .14), (w * .82, m + h * .3)], (214, 160, 60), lw=5); return p.img()
+
+
+def spark(c, x, y, t, r=46):
+    """A flickering electric-style burst: marks where a cable has snapped."""
+    k = int(t * 12) % 3; pts = []
+    for i in range(16):
+        a = i / 16 * 2 * math.pi + k * 0.2; q = r * ((1.0 if i % 2 == 0 else 0.45) + 0.12 * ((i * 7 + k * 5) % 3 - 1)); pts.append((x + q * math.cos(a), y + q * math.sin(a)))
+    overlay(c, lambda d, lay: (d.ellipse([x - r * 1.5, y - r * 1.5, x + r * 1.5, y + r * 1.5], fill=(255, 90, 60, 70)), d.polygon(pts, fill=(255, 226, 90, 255), outline=(214, 60, 44, 255)), d.line(pts + [pts[0]], fill=(214, 60, 44, 255), width=6)))
+
+
+def sea_board(width=W):
+    """A plain sea-blue board with a soft grid, for route sketches that are not maps to scale."""
+    return _sea_board(width)
+
+
+@functools.lru_cache(maxsize=2)
+def _sea_board(width):
+    c = Image.new('RGBA', (width, H), (176, 212, 226, 255)); p = Pen(width, H)
+    for k in range(0, H, 120): p.line([(0, k), (width, k)], (160, 200, 216), 3)
+    for k in range(0, width, 120): p.line([(k, 0), (k, H)], (160, 200, 216), 3)
+    c.alpha_composite(p.img()); return c
+
+
+@functools.lru_cache(maxsize=16)
+def land_blob(name, w=300, h=170, col=(236, 220, 178), seed=1, size=44):
+    """A rounded patch of land with a place name on it, for sea_board() sketches."""
+    r = _rng(seed); p = Pen(w, h); pts = [(w / 2 + (w / 2 - 8) * math.cos(a) * r.uniform(.84, 1), h / 2 + (h / 2 - 8) * math.sin(a) * r.uniform(.84, 1)) for a in np.linspace(0, 2 * math.pi, 18, endpoint=False)]
+    p.poly(pts, col, lw=5); p.text(name, w / 2, h / 2, size, INK); return p.img()
+
+
+def curve(pts, n=60):
+    """Smooth path through points (Catmull-Rom), for cable routes and light_pulses()."""
+    P = [pts[0]] + list(pts) + [pts[-1]]; out = []
+    for i in range(1, len(P) - 2):
+        a, b, c_, d = P[i - 1], P[i], P[i + 1], P[i + 2]
+        for s in np.linspace(0, 1, max(4, n // (len(pts) - 1)), endpoint=False):
+            out.append(tuple(0.5 * (2 * b[j] + (c_[j] - a[j]) * s + (2 * a[j] - 5 * b[j] + 4 * c_[j] - d[j]) * s * s + (3 * b[j] - a[j] - 3 * c_[j] + d[j]) * s ** 3) for j in (0, 1)))
+    return out + [tuple(pts[-1])]
