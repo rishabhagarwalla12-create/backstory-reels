@@ -1414,8 +1414,8 @@ def stadium_world(width=1500, night=False, seed=41, screen=''):
     # outfield
     for k in range(9):
         y = 1134 + k * 92
-        p.rect([-10, y, width + 10, y + 92], (86, 160, 76) if k % 2 == 0 else (98, 172, 86), ol=None)
-    if night: p.rect([-10, 1134, width + 10, H + 10], (0, 0, 40, 60), ol=None)
+        a_, b_ = ((44, 98, 62), (52, 110, 70)) if night else ((86, 160, 76), (98, 172, 86))   # night grass is green too (fixed 18 Dec 2026)
+        p.rect([-10, y, width + 10, y + 92], a_ if k % 2 == 0 else b_, ol=None)
     # pitch
     cx = width / 2
     p.poly([(cx - 70, 1180), (cx + 70, 1180), (cx + 150, H + 10), (cx - 150, H + 10)], (214, 190, 140), lw=3)
@@ -1445,13 +1445,13 @@ def cricket_bat(h=360, col=(232, 200, 140)):
 
 
 @functools.lru_cache(maxsize=16)
-def cricket_ball(w=90, col=(186, 36, 40)):
-    """A red (or white) leather ball with its seam."""
+def cricket_ball(w=90, col=(186, 36, 40), seam=(250, 240, 230)):
+    """A leather ball with its seam. One-day cricket uses a white ball: white_ball(w)."""
     p = Pen(w, w)
     p.ell([4, 4, w - 4, w - 4], col, lw=4)
-    p.arc([w * 0.18, w * 0.02, w * 1.1, w * 0.98], 120, 240, (250, 240, 230), 3)
-    p.arc([w * 0.24, w * 0.02, w * 1.16, w * 0.98], 120, 240, (250, 240, 230), 2)
-    p.ell([w * 0.22, w * 0.18, w * 0.42, w * 0.34], (255, 255, 255, 110), ol=None)
+    p.arc([w * 0.18, w * 0.02, w * 1.1, w * 0.98], 120, 240, seam, 3)
+    p.arc([w * 0.24, w * 0.02, w * 1.16, w * 0.98], 120, 240, seam, 2)
+    p.ell([w * 0.22, w * 0.18, w * 0.42, w * 0.34], tuple(int(v + (255 - v) * 0.43) for v in col[:3]), ol=None)   # opaque: a see-through fill punches a hole (18 Dec 2026)
     return p.img()
 
 
@@ -3050,3 +3050,122 @@ def curve(pts, n=60):
         for s in np.linspace(0, 1, max(4, n // (len(pts) - 1)), endpoint=False):
             out.append(tuple(0.5 * (2 * b[j] + (c_[j] - a[j]) * s + (2 * a[j] - 5 * b[j] + 4 * c_[j] - d[j]) * s * s + (3 * b[j] - a[j] - 3 * c_[j] + d[j]) * s ** 3) for j in (0, 1)))
     return out + [tuple(pts[-1])]
+
+
+# ---------------------------------------------------------------- more props (18 Dec 2026, Rohit's 400 sixes reel)
+def white_ball(w=90):
+    """The white ball used in one-day cricket."""
+    return cricket_ball(w, (248, 246, 238), (60, 110, 80))
+
+
+@functools.lru_cache(maxsize=128)
+def six_grid(shown, total=400, cols=25, w=900, split=None, low=(120, 160, 214), high=GOLD, title='', glow=0):
+    """A wall of small balls, one per six: `shown` are filled, the rest up to `total` are empty slots.
+    split=n colours the first n balls `low` and the others `high`; glow=1 lights the empty slots. Dark card."""
+    rows_ = -(-total // cols); step = (w - 60) / cols; d_ = step * 0.82
+    top = 84 if title else 30; h = int(top + rows_ * step + 30); p = Pen(w, h)
+    p.rect([3, 3, w - 3, h - 3], (20, 22, 32, 236), ol=GOLD, lw=4, r=26)
+    if title: p.text(title, w / 2, 48, 36, (240, 236, 224))
+    for i in range(total):
+        x = 30 + (i % cols) * step + step / 2; y = top + (i // cols) * step + step / 2; b = [x - d_ / 2, y - d_ / 2, x + d_ / 2, y + d_ / 2]
+        if i < shown:
+            col = (248, 246, 238) if split is None else (low if i < split else high)
+            p.ell(b, col, ol=(12, 12, 16), lw=1.5)
+            if d_ > 18: p.arc([x - d_ * .1, y - d_ * .5, x + d_ * .7, y + d_ * .5], 130, 230, (90, 120, 96) if split is None else (12, 12, 16), 1.5)
+        elif glow: p.ell([b[0] - 3, b[1] - 3, b[2] + 3, b[3] + 3], (255, 214, 90, 90), ol=GOLD, lw=4)
+        else: p.ell([b[0] + 2, b[1] + 2, b[2] - 2, b[3] - 2], (44, 48, 64), ol=(84, 90, 110), lw=1.5)
+    return p.img()
+
+
+ORDER_ROW = 66
+@functools.lru_cache(maxsize=32)
+def order_card(names=(), w=460, title='BATTING ORDER', hot=(), hot_label=''):
+    """A batting order, 1 to 11. names = ((slot, text), ...) printed in those slots; hot = slots drawn gold.
+    Slide a player's token over it with order_y(slot): the card is pasted centred at (cx, cy)."""
+    h = 90 + 11 * ORDER_ROW + 16; p = Pen(w, h); p.rect([3, 3, w - 3, h - 3], (252, 250, 246), lw=4, r=24)
+    p.text(title, w / 2, 48, 36, INK); nm = dict(names)
+    for k in range(11):
+        y = 90 + k * ORDER_ROW
+        p.rect([18, y + 4, w - 18, y + ORDER_ROW - 4], (250, 222, 140) if k + 1 in hot else (238, 232, 220), ol=(196, 186, 170), lw=2, r=12)
+        p.text(str(k + 1), 50, y + ORDER_ROW / 2, 30, (120, 108, 96))
+        if k + 1 in nm: p.text(nm[k + 1], w / 2 + 20, y + ORDER_ROW / 2, 32, INK)
+        elif k + 1 in hot and hot_label: p.text(hot_label, w / 2 + 20, y + ORDER_ROW / 2, 30, (150, 110, 30))
+    return p.img()
+
+
+def order_y(slot, cy):
+    """Screen y of a slot (may be fractional, to slide a token) on an order_card pasted centred at cy."""
+    h = 90 + 11 * ORDER_ROW + 16
+    return cy - h / 2 + 90 + (slot - 0.5) * ORDER_ROW
+
+
+# fielders seen from above: (inside x, y), (deep x, y) around the pitch; the first two are always deep
+_FIELD = (((-250, -270), (-250, -270)), ((318, -170), (318, -170)), ((-46, -168), (-372, 70)), ((-150, -70), (-150, -70)),
+          ((-160, 70), (-160, 70)), ((-80, 170), (-160, 344)), ((80, 170), (170, 340)), ((160, 70), (160, 70)), ((150, -80), (150, -80)))
+@functools.lru_cache(maxsize=2)
+def _field_bg(r=430):
+    p = Pen(2 * r + 20, 2 * r + 20); c0 = r + 10
+    p.ell([10, 10, 2 * r + 10, 2 * r + 10], (98, 172, 86), ol=(250, 248, 240), lw=8)
+    rx, ry = 200, 250; pts = []
+    for k in range(0, 181, 6): pts.append((c0 - rx * math.cos(math.radians(k)), c0 - (ry - rx) - rx * math.sin(math.radians(k))))
+    for k in range(0, 181, 6): pts.append((c0 + rx * math.cos(math.radians(k)), c0 + (ry - rx) + rx * math.sin(math.radians(k))))
+    pts.append(pts[0])
+    p.poly(pts, (112, 186, 98), ol=None)
+    for k in range(len(pts) - 1):
+        (ax, ay), (bx, by) = pts[k], pts[k + 1]
+        if abs(ay - by) > 60:      # the straight sides, dashed to match
+            for m in range(0, 5, 2): p.line([(ax, ay + (by - ay) * (m + .5) / 5), (ax, ay + (by - ay) * (m + 1.5) / 5)], (255, 255, 255), 6)
+        elif k % 2 == 0: p.line([pts[k], pts[k + 1]], (255, 255, 255), 6)
+    p.rect([c0 - 22, c0 - 92, c0 + 22, c0 + 92], (222, 200, 150), ol=(170, 146, 104), lw=3)
+    for yy in (-80, 80): p.line([(c0 - 18, c0 + yy), (c0 + 18, c0 + yy)], (255, 255, 255), 4)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=8)
+def _dot(col, d_=40):
+    p = Pen(d_ + 6, d_ + 6); p.ell([3, 3, d_ + 3, d_ + 3], col, ol=(20, 24, 36), lw=4); return p.img()
+
+
+def field_top(c, cx, cy, spread=0.0, t=0.0, scale=1.0):
+    """A cricket ground from above with the 30-yard circle, a batter, bowler, keeper and nine fielders.
+    spread=0: overs 1-10 (two outside the circle); spread=1: the last ten overs (five outside). Outside = red."""
+    paste(c, _field_bg(), cx, cy, scale=scale)
+    for x, y in ((0, -140), (0, 120)): paste(c, _dot((40, 90, 170)), cx + x * scale, cy + y * scale, scale=scale)
+    paste(c, _dot(GOLD, 46), cx, cy - 66 * scale, scale=scale)
+    for k, (a, b) in enumerate(_FIELD):
+        q = eio(spread); x = a[0] + (b[0] - a[0]) * q; y = a[1] + (b[1] - a[1]) * q
+        out = k < 2 or (a != b and q > 0.6)
+        paste(c, _dot((214, 64, 52) if out else (40, 90, 170)), cx + x * scale, cy + y * scale, scale=scale * ((1.15 + 0.1 * math.sin(t * 6)) if out else 1))
+
+
+def lofted(c, x0, y0, x1, y1, q, size=70, trail=8):
+    """A ball hit high from (x0, y0) to (x1, y1): it swells in mid-air, with a shadow and a dotted trail (q 0-1)."""
+    if q <= 0: return
+    q = min(1, q)
+    for k in range(int(q * trail * 2)):
+        u = k / (trail * 2); paste(c, _dot((255, 255, 255), 12), x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, alpha=0.75)
+    x, y = x0 + (x1 - x0) * q, y0 + (y1 - y0) * q; up = math.sin(q * math.pi)
+    paste(c, _dot((30, 60, 30), 30), x + 26 * up, y + 34 * up, alpha=0.35)
+    paste(c, white_ball(size), x, y, scale=0.55 + 0.75 * up, rot=-q * 400)
+
+
+@functools.lru_cache(maxsize=64)
+def overs_bar(name, a, b, w=820, col=GOLD, total=50):
+    """A 50-over innings as cells; cells a..b are filled (the overs someone gets to bat)."""
+    h = 130; p = Pen(w, h); p.rect([3, 3, w - 3, h - 3], (20, 22, 32, 240), ol=GOLD, lw=4, r=22)
+    im_ = ptext(name, 36 * S, (240, 236, 224)); p.im.alpha_composite(im_, (28 * S, 14 * S))
+    st = (w - 56) / total
+    for k in range(total): p.rect([28 + k * st + 1, 74, 28 + (k + 1) * st - 1, 108], col if a <= k < b else (58, 62, 80), ol=None, r=3)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=32)
+def _plate(s, size, col):
+    im = text_img(s, 'anton', size, col); w, h = im.width + 56, im.height + 26; p = Pen(w, h)
+    p.rect([4, 4, w - 4, h - 4], (252, 250, 246), ol=col, lw=9, r=14); out = p.img(); out.alpha_composite(im, (28, 11)); return out
+
+
+def fstamp(c, s, cx, cy, t, t0, size=110, col=RED, rot=-6, dur=0.3):
+    """reel.stamp() on a solid cream plate: use it over busy scenes (a crowd), where the see-through stamp can't be read."""
+    q = clamp((t - t0) / dur)
+    if q > 0: paste(c, _plate(s, size, col), cx, cy, scale=2.2 - 1.2 * eo(q), alpha=eo(q * 1.5), rot=rot)
