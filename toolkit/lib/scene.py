@@ -3169,3 +3169,72 @@ def fstamp(c, s, cx, cy, t, t0, size=110, col=RED, rot=-6, dur=0.3):
     """reel.stamp() on a solid cream plate: use it over busy scenes (a crowd), where the see-through stamp can't be read."""
     q = clamp((t - t0) / dur)
     if q > 0: paste(c, _plate(s, size, col), cx, cy, scale=2.2 - 1.2 * eo(q), alpha=eo(q * 1.5), rot=rot)
+
+
+# ---------------------------------------------------------------- sugar and fuel (18 Dec 2026 strategy session, for the sugar-import reel)
+@functools.lru_cache(maxsize=16)
+def sugarcane(h=620, n=5, dry=False, seed=151):
+    """A clump of sugarcane, base at the bottom edge. dry=True = a thirsty, yellowed crop (poor rain)."""
+    w = int(h * 0.62); p = Pen(w, h); r = _rng(seed)
+    stalk, joint, leaf = ((186, 160, 84), (128, 100, 48), (176, 158, 84)) if dry else ((146, 168, 74), (92, 112, 44), (74, 142, 70))
+    for i in range(n):
+        bx = w * (0.24 + 0.52 * i / max(1, n - 1)); tx = bx + (i - (n - 1) / 2) * w * 0.045; top = h * r.uniform(0.22, 0.32); sw = h * 0.034
+        for k in range(5):                                                                     # long leaves from the top, drooping more when dry
+            side = -1 if k % 2 else 1; L = h * r.uniform(0.20, 0.30); drop = L * (0.75 if dry else 0.28) * (0.6 + 0.2 * k)
+            x1, y1 = tx + side * L * 0.55, top - L * (0.28 if dry else 0.62); x2, y2 = tx + side * L, y1 + drop
+            p.poly([(tx - 4, top + 8), (x1, y1 - 6), (x2, y2), (x1 - side * 4, y1 + 14), (tx + 4, top + 22)], leaf, lw=3)
+        p.poly([(bx - sw, h - 4), (bx + sw, h - 4), (tx + sw * .85, top), (tx - sw * .85, top)], stalk, lw=4)
+        for k in range(1, 8):
+            f = k / 8; y = h - 4 - (h - 4 - top) * f; x = bx + (tx - bx) * f; p.line([(x - sw, y), (x + sw, y)], joint, 5)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=32)
+def sugar_sack(label='SUGAR', w=300, sub='', col=(244, 236, 218), mark=(196, 84, 52)):
+    """A stitched sack with any label (a generic sack, no brand); sub = a small second line, e.g. '50 kg'."""
+    h = int(w * 1.22); p = Pen(w, h); k = w / 300
+    p.poly([(24 * k, 46 * k), (276 * k, 46 * k), (292 * k, 150 * k), (284 * k, h - 26 * k), (262 * k, h - 5), (38 * k, h - 5), (16 * k, h - 26 * k), (8 * k, 150 * k)], col, lw=5)
+    p.poly([(24 * k, 46 * k), (12 * k, 8 * k), (60 * k, 24 * k), (240 * k, 24 * k), (288 * k, 8 * k), (276 * k, 46 * k)], col, lw=5)
+    for x in range(34, 270, 20): p.line([(x * k, 42 * k), ((x + 10) * k, 54 * k)], mark, 4 * k)
+    p.rect([34 * k, 118 * k, 266 * k, 262 * k], None, mark, 5 * k, r=10 * k)
+    t = text_img(label, 'anton', int(88 * k * S), mark); m = 204 * k * S
+    if t.width > m: t = t.resize((int(m), int(t.height * m / t.width)), Image.LANCZOS)
+    cy = (172 if sub else 190) * k; p.im.alpha_composite(t, (int(w / 2 * S - t.width / 2), int(cy * S - t.height / 2)))
+    if sub: p.text(sub, w / 2, 234 * k, int(30 * k), INK)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=32)
+def sugar_jar(level=1.0, h=420, tag=''):
+    """A steel-lidded glass jar of sugar, from a kitchen shelf. level 0-1 = how full; tag = a price on a round label."""
+    w = int(h * 0.72); p = Pen(w, h); k = h / 420; l, r_, top, bot = 18 * k, w - 18 * k, 74 * k, h - 8
+    p.rect([l, top, r_, bot], (222, 236, 242, 150), lw=5, r=34 * k)
+    if level > 0.02:
+        y = bot - 12 * k - (bot - top - 46 * k) * clamp(level); rr = _rng(152)
+        p.rect([l + 12 * k, y + 14 * k, r_ - 12 * k, bot - 10 * k], (252, 250, 244), ol=None, r=24 * k); p.ell([l + 12 * k, y, r_ - 12 * k, y + 34 * k], (255, 255, 252), ol=(206, 204, 196), lw=3)
+        for _ in range(int(110 * level)):
+            x0, y0 = rr.uniform(l + 24 * k, r_ - 24 * k), rr.uniform(y + 30 * k, bot - 24 * k); p.rect([x0, y0, x0 + 5 * k, y0 + 5 * k], (214, 216, 216), ol=None)
+    p.line([(l + 26 * k, top + 40 * k), (l + 26 * k, bot - 60 * k)], (255, 255, 255, 190), 9 * k)
+    p.rect([l - 6 * k, 22 * k, r_ + 6 * k, top + 10 * k], (186, 192, 198), lw=5, r=12 * k); p.ell([w / 2 - 22 * k, 3, w / 2 + 22 * k, 34 * k], (166, 172, 180), lw=4)
+    if tag:
+        cy = (top + bot) / 2 + 14 * k; q = 78 * k; p.ell([w / 2 - q, cy - q, w / 2 + q, cy + q], (255, 226, 130), lw=4)
+        t = text_img(tag, 'anton', int(70 * k * S), INK); m = q * 1.6 * S
+        if t.width > m: t = t.resize((int(m), int(t.height * m / t.width)), Image.LANCZOS)
+        p.im.alpha_composite(t, (int(w / 2 * S - t.width / 2), int(cy * S - t.height / 2)))
+    return p.img()
+
+
+@functools.lru_cache(maxsize=16)
+def fuel_pump(h=560, screen='E20', col=(214, 84, 52)):
+    """A generic petrol pump (no oil company's colours or logo) with any text on its screen; base at the bottom edge."""
+    w = int(h * 0.66); p = Pen(w, h); k = h / 560
+    p.rect([10 * k, h - 30 * k, 270 * k, h - 4], (120, 116, 118), lw=5, r=6); p.rect([26 * k, 14 * k, 254 * k, h - 30 * k], col, lw=6, r=26 * k)
+    p.rect([50 * k, 46 * k, 230 * k, 178 * k], (30, 40, 44), lw=5, r=12 * k)
+    t = text_img(screen, 'anton', int(84 * k * S), (150, 240, 160)); m = 156 * k * S
+    if t.width > m: t = t.resize((int(m), int(t.height * m / t.width)), Image.LANCZOS)
+    p.im.alpha_composite(t, (int(140 * k * S - t.width / 2), int(112 * k * S - t.height / 2)))
+    p.rect([50 * k, 214 * k, 230 * k, h - 64 * k], (250, 240, 222), lw=5, r=14 * k); p.poly([(140 * k, 262 * k), (178 * k, 336 * k), (166 * k, 378 * k), (140 * k, 390 * k), (114 * k, 378 * k), (102 * k, 336 * k)], col, lw=4)
+    hose = [(254 * k, 330 * k), (306 * k, 352 * k), (330 * k, 420 * k), (348 * k, 380 * k), (346 * k, 250 * k), (330 * k, 196 * k)]
+    p.line(hose, INK, 17 * k); p.line(hose, (74, 70, 76), 10 * k)
+    p.poly([(300 * k, 120 * k), (344 * k, 120 * k), (350 * k, 200 * k), (310 * k, 200 * k)], (70, 74, 84), lw=4); p.line([(304 * k, 126 * k), (270 * k, 118 * k), (262 * k, 150 * k)], (70, 74, 84), 13 * k)
+    return p.img()
