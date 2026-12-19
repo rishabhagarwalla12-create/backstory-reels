@@ -3402,3 +3402,163 @@ def number_line(mark=None, lo=50, hi=55, w=920, l1='OWNERS', l2='DISTRIBUTOR', t
         x = x0 + (x1 - x0) * (mark - lo) / (hi - lo); p.poly([(x - 26, y - 62), (x + 26, y - 62), (x, y - 18)], RED, lw=4)
         t = text_img(f'{mark:g}%', 'anton', 78 * S, RED); p.im.alpha_composite(t, (int(x * S - t.width / 2), int((y - 118) * S - t.height / 2)))
     return p.img()
+
+
+# ---------------------------------------------------------------- kitchen, cane fields, petrol pump forecourt (19 Dec 2026, the sugar reel)
+@functools.lru_cache(maxsize=4)
+def kitchen_world(width=1500, night=False):
+    """An Indian kitchen: tiled wall, a shelf of steel dabbas, a window, a stone counter. Props stand on the counter at y 1320."""
+    c = Image.new('RGBA', (width, H), (0, 0, 0, 255)); p = Pen(width, H)
+    wall = (250, 234, 204) if not night else (112, 104, 124); p.rect([-10, 200, width + 10, 1300], wall, ol=None)
+    for y in range(900, 1300, 100):
+        for x in range(-10, width, 100): p.rect([x, y, x + 100, y + 100], (206, 230, 224) if (x // 100 + y // 100) % 2 else (232, 244, 238), ol=(176, 206, 200), lw=2)
+    p.rect([-10, 888, width + 10, 906], (120, 164, 158), lw=3)
+    for sy, n0 in ((800, 0),):                                                                     # shelf with dabbas
+        p.rect([-10, sy, width + 10, sy + 26], (160, 108, 70), lw=4)
+        for i in range(11):
+            x = 24 + i * 138; h = (150, 118, 170, 130)[i % 4]; w_ = (96, 104, 88, 100)[i % 4]; col = ((204, 210, 216), (222, 160, 60), (204, 210, 216), (196, 84, 62))[i % 4]
+            p.rect([x, sy - h, x + w_, sy - 2], col, lw=4, r=10); p.rect([x - 5, sy - h - 16, x + w_ + 5, sy - h + 14], tuple(max(0, v - 34) for v in col), lw=4, r=8); p.ell([x + w_ / 2 - 12, sy - h - 34, x + w_ / 2 + 12, sy - h - 12], tuple(max(0, v - 50) for v in col), lw=3)
+            p.line([(x + 16, sy - h + 28), (x + 16, sy - 22)], (255, 255, 255), 5)
+    p.rect([-10, 1296, width + 10, 1372], (92, 96, 108), lw=4); p.line([(-10, 1312), (width + 10, 1312)], (132, 138, 150), 6)
+    p.rect([-10, 1372, width + 10, H + 10], (178, 112, 72), lw=4)
+    for x in range(40, width, 290): p.rect([x, 1410, x + 250, H + 10], (196, 130, 86), lw=4, r=8); p.ell([x + 206, 1560, x + 230, 1584], GOLD, lw=3)
+    c.alpha_composite(p.img()); return c
+
+
+@functools.lru_cache(maxsize=8)
+def chai_glass(h=260, level=0.82):
+    """A ribbed cutting-chai glass."""
+    w = int(h * 0.72); p = Pen(w, h); k = h / 260; a, b = 8 * k, 34 * k; top, bot = 8 * k, h - 8 * k
+    xl = lambda y: a + (b - a) * (y - top) / (bot - top); y = bot - 22 * k - (bot - top - 40 * k) * level
+    p.poly([(a, top), (w - a, top), (w - b, bot), (b, bot)], (232, 242, 244, 150), lw=5)
+    p.poly([(xl(y) + 7 * k, y), (w - xl(y) - 7 * k, y), (w - b - 6 * k, bot - 18 * k), (b + 6 * k, bot - 18 * k)], (190, 122, 66), ol=None)
+    p.ell([xl(y) + 6 * k, y - 11 * k, w - xl(y) - 6 * k, y + 11 * k], (214, 150, 92), ol=(150, 92, 50), lw=3)
+    for f in (0.28, 0.5, 0.72): p.line([(a + (w - 2 * a) * f, top + 74 * k), (b + (w - 2 * b) * f, bot - 22 * k)], (255, 255, 255, 110), 6 * k)
+    return p.img()
+
+
+def steam(c, x, y, t, n=3, gap=34, h=150, col=(255, 255, 255)):
+    """Wavy steam rising from (x, y)."""
+    def fn(d, lay):
+        for i in range(n):
+            x0 = x + (i - (n - 1) / 2) * gap; pts = []
+            for k in range(16): f = k / 15; pts.append((x0 + 13 * math.sin(f * 7 - t * 3.4 + i), y - h * f))
+            for k in range(15): d.line([pts[k], pts[k + 1]], fill=col + (int(170 * (1 - k / 15)),), width=10)
+    overlay(c, fn)
+
+
+@functools.lru_cache(maxsize=8)
+def spoon(w=150, sugar=True, hot=False):
+    """A steel spoon seen from the side, heaped with sugar (hot=True: gold sugar, for the one that goes elsewhere)."""
+    h = int(w * 0.46); p = Pen(w, h); k = w / 150
+    p.line([(70 * k, 44 * k), (146 * k, 22 * k)], INK, 13 * k); p.line([(70 * k, 44 * k), (144 * k, 22.5 * k)], (190, 196, 204), 7 * k)
+    if sugar: p.poly([(10 * k, 42 * k), (24 * k, 20 * k), (42 * k, 8 * k), (60 * k, 20 * k), (76 * k, 42 * k)], (255, 214, 90) if hot else (255, 255, 252), lw=4 * k)
+    p.d.pieslice([4 * k * S, 16 * k * S, 82 * k * S, 66 * k * S], 0, 180, fill=_c((196, 202, 210)), outline=_c(INK), width=int(4 * k * S))
+    return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def cane_world(mood='ok', width=1500, seed=171):
+    """A sugarcane field seen from its edge. mood: ok | dry (cracked earth, hard sun) | flood (grey sky, standing water; add rain() on top)."""
+    tops = {'ok': ((146, 202, 232), (248, 238, 206)), 'dry': ((244, 196, 120), (252, 232, 178)), 'flood': ((104, 118, 140), (176, 188, 198))}[mood]
+    c = sky(width, H, *tops).copy(); p = Pen(width, H); r = _rng(seed)
+    if mood == 'dry': p.ell([width * .5 - 110, 330, width * .5 + 110, 550], (255, 222, 110), ol=(240, 170, 60), lw=8)
+    else:
+        for i in range(5): c.alpha_composite(cloud(260 if mood == 'ok' else 380, i + seed), (int(i * 320 - 60), int(300 + (i % 2) * 90)))
+    hill = {'ok': (132, 172, 96), 'dry': (206, 176, 104), 'flood': (92, 124, 100)}[mood]
+    p.poly([(-10, 1000)] + [(x, 960 + 26 * math.sin(x / 170)) for x in range(0, width + 60, 60)] + [(width + 10, 1500), (-10, 1500)], hill, ol=None)
+    c.alpha_composite(p.img())
+    for row, (y, h, n) in enumerate(((1150, 430, 12), (1290, 560, 9))):
+        for i in range(n):
+            im = sugarcane(h, 5, dry=mood == 'dry', seed=151 + (i * 3 + row) % 5); x = int(-120 + i * (width + 200) / n + r.integers(-18, 18)); c.alpha_composite(im, (max(0, x), y - h))
+    p = Pen(width, H); g = {'ok': (150, 108, 70), 'dry': (206, 160, 100), 'flood': (88, 128, 150)}[mood]
+    p.rect([-10, 1270, width + 10, H + 10], g, ol=None)
+    if mood == 'dry':
+        for i in range(46):
+            x, y = r.integers(0, width), r.integers(1300, 1800); p.line([(x, y), (x + r.integers(-60, 60), y + r.integers(14, 50)), (x + r.integers(-90, 90), y + r.integers(40, 90))], (146, 102, 60), 5)
+    elif mood == 'flood':
+        for i in range(40): x, y = r.integers(0, width), r.integers(1290, 1840); p.line([(x, y), (x + 100, y)], (140, 176, 194), 5)
+    else:
+        for k in range(8): p.line([(-10, 1310 + k * 58), (width + 10, 1310 + k * 58)], (124, 86, 54), 6)
+    c.alpha_composite(p.img()); return c
+
+
+def rain(c, t, x0=0, x1=W, y0=240, y1=1420, n=60, seed=9):
+    r = _rng(seed)
+    def fn(d, lay):
+        for i in range(n):
+            x = x0 + r.random() * (x1 - x0); y = y0 + ((r.random() + t * 1.9) % 1) * (y1 - y0 - 60); d.line([(x, y), (x - 12, y + 54)], fill=(224, 236, 248, 190), width=5)
+    overlay(c, fn)
+
+
+@functools.lru_cache(maxsize=8)
+def cane_cut(w=880, sick=0.0):
+    """One cane stalk split open lengthwise: healthy pale flesh, or red rot spreading as `sick` goes 0 to 1."""
+    h = int(w * 0.26); p = Pen(w, h); k = w / 880; r = _rng(173)
+    p.rect([4, 10 * k, w - 4, h - 10 * k], (134, 158, 70), lw=6, r=30 * k); p.rect([22 * k, 42 * k, w - 22 * k, h - 42 * k], (246, 240, 204), lw=3, r=14 * k)
+    for i in range(int(70 * sick)):
+        x = 60 * k + (w - 120 * k) * ((i * 0.618) % 1); y = r.uniform(62 * k, h - 62 * k); q = r.uniform(14, 34) * k; p.ell([x - q * 1.7, y - q * .6, x + q * 1.7, y + q * .6], ((190, 44, 40), (160, 32, 36), (214, 84, 62))[i % 3], ol=None)
+    for i in range(1, 5): x = w * i / 5; p.rect([x - 8 * k, 6 * k, x + 8 * k, h - 6 * k], (98, 118, 48), lw=4, r=4 * k)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def petrol_world(width=1500, sign='PETROL', night=False):
+    """A generic petrol pump forecourt: canopy, pillars, a small shop. Stand fuel_pump()s at GROUND."""
+    c = (sky(width, H, (30, 38, 84), (110, 92, 130)) if night else sky(width, H, (150, 204, 232), (250, 236, 208))).copy(); c.alpha_composite(buildings_back(width, 420), (0, 700)); p = Pen(width, H)
+    p.rect([980, 980, 1420, GROUND], (244, 230, 206), lw=5); p.rect([980, 940, 1420, 1000], (46, 124, 84), lw=5); p.text('SHOP', 1200, 970, 40)
+    p.rect([1010, 1040, 1180, 1250], (170, 208, 226), lw=4); p.rect([1230, 1040, 1380, GROUND], (150, 190, 206), lw=4)
+    for x in (150, 1290): p.rect([x, 640, x + 54, GROUND], (236, 232, 224), lw=5)
+    p.poly([(20, 470), (width - 40, 470), (width - 80, 640), (60, 640)], (214, 84, 52), lw=6); p.rect([20, 452, width - 40, 486], (252, 246, 232), lw=5)
+    t = text_img(sign, 'anton', 120 * S, WHITE); p.im.alpha_composite(t, (int(width / 2 * S - t.width / 2), int(556 * S - t.height / 2)))
+    p.rect([60, 640, width - 80, 660], (255, 244, 200), lw=3)
+    p.rect([-10, GROUND - 10, width + 10, H + 10], (150, 148, 152), ol=None); p.rect([250, GROUND - 30, 1240, GROUND + 24], (206, 200, 190), lw=4, r=10)
+    for k in range(8): p.line([(k * 200 - 20, GROUND + 110), (k * 200 + 90, GROUND + 110)], (232, 190, 70), 9)
+    c.alpha_composite(p.img()); return c
+
+
+@functools.lru_cache(maxsize=2)
+def godown_world(width=1500):
+    """Inside a warehouse: brick walls, roof trusses, windows throwing light, a concrete floor at GROUND."""
+    c = Image.new('RGBA', (width, H), (0, 0, 0, 255)); p = Pen(width, H); p.rect([-10, 200, width + 10, GROUND], (196, 150, 116), ol=None)
+    for j in range(22):
+        y = 560 + j * 37; p.line([(-10, y), (width + 10, y)], (178, 132, 100), 3)
+        for i in range(20): x = i * 80 + (40 if j % 2 else 0); p.line([(x, y), (x, y + 37)], (178, 132, 100), 3)
+    p.rect([-10, 200, width + 10, 560], (88, 92, 104), ol=None)
+    for i in range(6): x = i * 280 - 60; p.line([(x, 552), (x + 140, 300), (x + 280, 552)], (54, 58, 68), 13); p.line([(x + 140, 300), (x + 140, 552)], (54, 58, 68), 9)
+    p.line([(-10, 556), (width + 10, 556)], (54, 58, 68), 16)
+    for i in range(4): x = 110 + i * 380; p.rect([x, 640, x + 170, 800], (252, 240, 196), lw=5); p.line([(x + 85, 640), (x + 85, 800)], INK, 5); p.line([(x, 720), (x + 170, 720)], INK, 5)
+    p.rect([-10, GROUND - 10, width + 10, H + 10], (166, 158, 150), ol=None); p.line([(-10, GROUND - 10), (width + 10, GROUND - 10)], INK, 4)
+    c.alpha_composite(p.img())
+    overlay(c, lambda d, lay: [d.polygon([(110 + i * 380, 800), (280 + i * 380, 800), (420 + i * 380, GROUND + 60), (160 + i * 380, GROUND + 60)], fill=(255, 246, 206, 46)) for i in range(4)]) if width == W else None
+    return c
+
+
+@functools.lru_cache(maxsize=4)
+def lectern(w=360, label='GOVERNMENT OF INDIA'):
+    """A speaker's lectern with two news mics; a person stands behind it."""
+    h = int(w * 1.05); p = Pen(w, h); k = w / 360
+    for x, a in ((130, -14), (230, 14)): p.line([((x + a) * k, 78 * k), (x * k, 22 * k)], INK, 9 * k); p.ell([(x - 17) * k, 2, (x + 17) * k, 44 * k], (60, 64, 76), lw=4)
+    p.poly([(14 * k, 74 * k), (346 * k, 74 * k), (322 * k, 122 * k), (38 * k, 122 * k)], (176, 116, 72), lw=5); p.poly([(44 * k, 122 * k), (316 * k, 122 * k), (300 * k, h - 4), (60 * k, h - 4)], (150, 94, 58), lw=5)
+    if label: p.rect([66 * k, 176 * k, 294 * k, 236 * k], CREAM, lw=4, r=8); p.text(label, 180 * k, 206 * k, int(20 * k), INK)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def diya(w=150):
+    """A clay lamp with a flame."""
+    h = int(w * 0.92); p = Pen(w, h); k = w / 150
+    p.ell([44 * k, 2, 106 * k, 84 * k], (255, 214, 110, 110), ol=None); p.poly([(75 * k, 8 * k), (92 * k, 48 * k), (75 * k, 72 * k), (58 * k, 48 * k)], (255, 170, 50), lw=3); p.poly([(75 * k, 30 * k), (83 * k, 52 * k), (75 * k, 66 * k), (67 * k, 52 * k)], (255, 240, 170), ol=None)
+    p.d.pieslice([8 * k * S, 14 * k * S, 142 * k * S, 132 * k * S], 0, 180, fill=_c((196, 92, 52)), outline=_c(INK), width=int(5 * k * S)); p.ell([8 * k, 62 * k, 142 * k, 86 * k], (226, 130, 78), lw=4)
+    return p.img()
+
+
+MONTHS = ('OCT', 'NOV', 'DEC', 'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP')
+@functools.lru_cache(maxsize=64)
+def month_strip(shown=12, busy=7, hot=-1, w=940, title='THE SUGAR YEAR'):
+    """Twelve month tiles, October to September, 6 a row: `busy` gold ones (mills running), the rest grey; `hot` is ringed red."""
+    h = int(w * 0.46); p = Pen(w, h); p.rect([3, 3, w - 3, h - 3], (252, 250, 246), lw=4, r=18); p.text(title, w / 2, h * 0.11, int(h * 0.085), INK); tw = (w - 60) / 6
+    for i, m in enumerate(MONTHS[:shown]):
+        x, y = 30 + (i % 6) * tw, h * 0.22 + (i // 6) * h * 0.37; on = i < busy
+        p.rect([x + 6, y, x + tw - 6, y + h * 0.32], GOLD if on else (212, 210, 206), ol=RED if i == hot else INK, lw=10 if i == hot else 4, r=12); p.text(m, x + tw / 2, y + h * 0.16, int(h * 0.1), INK if on else (120, 118, 116))
+    return p.img()

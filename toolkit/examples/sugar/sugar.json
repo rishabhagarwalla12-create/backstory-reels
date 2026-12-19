@@ -1,0 +1,167 @@
+[
+[
+"a1",
+"Your chai has a problem. India is short of sugar."
+],
+[
+"a2",
+"This year, we were selling it abroad. So where did it go?",
+1.0,
+0.15
+],
+[
+"b1",
+"This Thursday, India's food secretary said it out loud."
+],
+[
+"b2",
+"There is a shortage.",
+0.95,
+0.25
+],
+[
+"b3",
+"This season, India will eat about two hundred ninety lakh tonnes."
+],
+[
+"b4",
+"It expects to make two hundred seventy."
+],
+[
+"b5",
+"So it hopes to import twenty to thirty lakh tonnes."
+],
+[
+"b6",
+"And that's strange, because only Brazil makes more sugar than us.",
+1.0,
+0.2
+],
+[
+"c1",
+"Rewind to last November."
+],
+[
+"c2",
+"A big harvest was expected, so India cleared exports."
+],
+[
+"c3",
+"Fifteen lakh tonnes. In February, the limit went up again."
+],
+[
+"c4",
+"But the mills were making far less than expected.",
+1.0,
+0.1
+],
+[
+"c5",
+"In May, exports were banned, with immediate effect."
+],
+[
+"c6",
+"By August, we were letting foreign sugar in. Tax free.",
+0.97,
+0.3
+],
+[
+"d1",
+"So what went wrong? First, the fields."
+],
+[
+"d2",
+"In some places, too little rain. In others, too much."
+],
+[
+"d3",
+"Then a disease called red rot got into the cane."
+],
+[
+"d4",
+"And this season, farmers planted less of it.",
+1.0,
+0.2
+],
+[
+"e1",
+"But there's another place our sugar goes. You've stood right next to it.",
+0.97,
+0.4
+],
+[
+"e2",
+"The petrol pump."
+],
+[
+"e3",
+"India mixes ethanol into petrol, so it can import less oil."
+],
+[
+"e4",
+"And some of that ethanol is made from sugarcane."
+],
+[
+"e5",
+"Last season, about one spoon in every ten went that way.",
+0.95,
+0.3
+],
+[
+"e6",
+"The government says the price rise isn't just about ethanol."
+],
+[
+"e7",
+"But in October, oil companies stopped ordering the kind that uses up sugar."
+],
+[
+"f1",
+"So this season, no sugar goes into petrol. And we're still short.",
+1.0,
+0.25
+],
+[
+"f2",
+"Here's why that matters. Most mills start only around October."
+],
+[
+"f3",
+"So the sugar left in September has to last through the festivals."
+],
+[
+"f4",
+"Without imports, that's about fifteen lakh tonnes."
+],
+[
+"f5",
+"For all of India, that's nineteen days of sugar.",
+0.93,
+0.4
+],
+[
+"g1",
+"You can already see it at the shop."
+],
+[
+"g2",
+"A kilo was about forty-seven rupees last December. Now it's sixty-one."
+],
+[
+"g3",
+"The government hopes imports will cool that down.",
+1.0,
+0.2
+],
+[
+"i1",
+"So, where did our sugar go?",
+0.97,
+0.5
+],
+[
+"i2",
+"Last season, petrol drank more than we now need to buy.",
+0.9
+]
+]
