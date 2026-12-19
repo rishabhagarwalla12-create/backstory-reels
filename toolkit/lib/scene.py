@@ -3238,3 +3238,167 @@ def fuel_pump(h=560, screen='E20', col=(214, 84, 52)):
     p.line(hose, INK, 17 * k); p.line(hose, (74, 70, 76), 10 * k)
     p.poly([(300 * k, 120 * k), (344 * k, 120 * k), (350 * k, 200 * k), (310 * k, 200 * k)], (70, 74, 84), lw=4); p.line([(304 * k, 126 * k), (270 * k, 118 * k), (262 * k, 150 * k)], (70, 74, 84), 13 * k)
     return p.img()
+
+
+# ---------------------------------------------------------------- cinemas and ticket money (19 Dec 2026, the 450-cinema fight)
+TERRA = (190, 92, 58)
+
+
+def _palm(p, x, base, hgt, lean=0.08, L=170):
+    top = (x + lean * hgt, base - hgt)
+    p.poly([(x - 15, base), (x + 15, base), (top[0] + 9, top[1]), (top[0] - 9, top[1])], (146, 108, 72), lw=3)
+    for a in range(9):
+        ang = math.pi * (0.98 + a * 0.13); m = (top[0] + L * 0.62 * math.cos(ang), top[1] + L * 0.42 * math.sin(ang) - 22)
+        p.poly([top, m, (top[0] + L * math.cos(ang), top[1] + L * 0.5 * math.sin(ang) + 58), (m[0], m[1] + 34)], (52, 138, 78) if a % 2 else (72, 160, 88), lw=3)
+    for dx in (-16, 4, 20): p.ell([top[0] + dx - 12, top[1] + 2, top[0] + dx + 12, top[1] + 26], (120, 150, 60), lw=2)
+
+
+@functools.lru_cache(maxsize=4)
+def houseboat(w=340):
+    """A Kerala houseboat (kettuvallam): long dark hull, woven barrel roof, two windows."""
+    h = int(w * 0.46); p = Pen(w, h)
+    p.poly([(w * .16, h * .66), (w * .20, h * .26), (w * .34, h * .08), (w * .70, h * .08), (w * .82, h * .28), (w * .84, h * .66)], (214, 172, 104), lw=4)
+    for k in range(6): x = w * (.24 + k * .105); p.line([(x, h * .12), (x - 6, h * .64)], (170, 126, 70), 3)
+    for x in (.34, .56): p.rect([w * x, h * .34, w * (x + .12), h * .58], (250, 236, 200), lw=3, r=5)
+    p.poly([(w * .01, h * .48), (w * .12, h * .68), (w * .88, h * .68), (w * .99, h * .46), (w * .90, h * .96), (w * .12, h * .96)], (92, 60, 44), lw=4)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=6)
+def kerala_world(width=1500, sign='SINGLE SCREEN', lines=('AVENGERS', 'COMING SOON'), seed=161, night=False):
+    """A stand-alone cinema in Kerala: coconut palms, backwater with a houseboat on the left, a red-tiled roof and a marquee.
+    The doorway is x 480-1020, y 1040-1360 (centre 750): put shutter() over it. People stand at GROUND."""
+    c = (sky(width, H, (40, 44, 96), (236, 150, 110)) if night else sky(width, H, (126, 196, 226), (248, 236, 206))).copy()
+    for i in range(4): c.alpha_composite(cloud(230, i + seed), (int(40 + i * 380), int(290 + (i % 2) * 90)))
+    p = Pen(width, H)
+    p.poly([(-10, 1010)] + [(x, 900 + 60 * math.sin(x / 170) - 40 * math.sin(x / 61)) for x in range(-10, width + 30, 30)] + [(width + 10, 1010)], (110, 170, 112), ol=None)
+    p.rect([-10, 1000, width + 10, 1230], (74, 158, 176), ol=None)
+    for k in range(16): x = (k * 211) % width; y = 1024 + (k * 37) % 190; p.line([(x, y), (x + 110, y)], (150, 212, 220), 3)
+    p.rect([-10, 1225, width + 10, H + 10], (198, 126, 84), ol=None); p.poly([(-10, 1212), (width + 10, 1212), (width + 10, 1240), (-10, 1240)], (96, 158, 84), ol=None)
+    for x, hh, ln in ((60, 640, .10), (330, 700, -.10), (1210, 720, .06), (1420, 620, -.09)): _palm(p, x, 1262 + x % 5 * 4, hh, ln)
+    cx = width / 2
+    p.rect([cx - 370, 780, cx + 370, GROUND], (246, 232, 204), lw=5)
+    p.poly([(cx - 425, 800), (cx - 290, 600), (cx + 290, 600), (cx + 425, 800)], TERRA, lw=5)
+    for r_ in range(1, 5):
+        y = 600 + r_ * 40; m = 290 + (y - 600) * 0.675; p.line([(cx - m, y), (cx + m, y)], (150, 66, 42), 3)
+    p.rect([cx - 230, 650, cx + 230, 740], (46, 124, 84), lw=5, r=12); p.text(sign, cx, 695, 44, (255, 244, 214))
+    p.rect([cx - 340, 822, cx + 340, 1012], (252, 248, 236), lw=6, r=10)
+    for i in range(18):
+        for y in (822, 1012): p.ell([cx - 340 + i * 40 - 8, y - 8, cx - 340 + i * 40 + 8, y + 8], (255, 206, 90), lw=2)
+    for i, ln in enumerate(lines[:2]):
+        t = text_img(ln, 'anton', 72 * S, INK if i == 0 else RED)
+        if t.width > 620 * S: t = t.resize((620 * S, int(t.height * 620 * S / t.width)), Image.LANCZOS)
+        p.im.alpha_composite(t, (int(cx * S - t.width / 2), int((872 + i * 86) * S - t.height / 2)))
+    p.rect([cx - 270, 1040, cx + 270, GROUND], (255, 222, 150), lw=5)
+    for k in (-90, 90): p.line([(cx + k, 1040), (cx + k, GROUND)], INK, 5)
+    p.rect([-10, GROUND, width + 10, GROUND + 52], PAVE, lw=4); p.rect([-10, GROUND + 52, width + 10, H], ROAD, ol=None)
+    c.alpha_composite(p.img()); c.alpha_composite(houseboat(340), (70, 1050)); return c
+
+
+@functools.lru_cache(maxsize=64)
+def shutter(down=1.0, w=540, h=320):
+    """A rolling shop shutter; down 1 = closed, 0 = rolled up. Paste its TOP edge at the doorway's top (anchor with y + h/2)."""
+    p = Pen(w, h); d = h * clamp(down); p.rect([2, 2, w - 2, 26], (110, 114, 124), lw=4)
+    if d > 30:
+        p.rect([2, 22, w - 2, d - 2], (172, 178, 188), lw=4)
+        for y in range(40, int(d) - 6, 18): p.line([(6, y), (w - 6, y)], (128, 134, 146), 3)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=160)
+def share_bar(film=50, title='WEEK 1', w=920, h=330, l1='FILM SIDE', l2='CINEMA', c1=(58, 78, 160), c2=(236, 150, 56), nums=True):
+    """One ticket's money as a bar cut in two: `film` percent on the left, the rest on the right. Step `film` to slide the cut."""
+    p = Pen(w, h); p.rect([3, 3, w - 3, h - 3], (252, 250, 246), lw=4, r=24); p.text(title, w / 2, 48, 44, INK)
+    x0, x1 = 34, w - 34; xm = x0 + (x1 - x0) * film / 100
+    p.rect([x0, 92, xm, 222], c1, lw=4, r=10); p.rect([xm, 92, x1, 222], c2, lw=4, r=10)
+    f = lambda v: f'{v:g}%'
+    for s_, x, fg in ((f(film), (x0 + xm) / 2, WHITE), (f(round(100 - film, 1)), (xm + x1) / 2, INK)):
+        t = text_img(s_ if nums else '?', 'anton', 84 * S, fg); p.im.alpha_composite(t, (int(x * S - t.width / 2), int(157 * S - t.height / 2)))
+    p.text(l1, (x0 + xm) / 2, 268, 34, INK); p.text(l2, (xm + x1) / 2, 268, 34, INK); return p.img()
+
+
+@functools.lru_cache(maxsize=24)
+def film_reel(w=200, ang=0, col=(86, 90, 104)):
+    """A film reel; step `ang` (degrees) to roll it."""
+    p = Pen(w, w); c_ = w / 2; p.ell([4, 4, w - 4, w - 4], col, lw=5); p.ell([w * .06, w * .06, w * .94, w * .94], None, (170, 174, 186), 3)
+    for k in range(5):
+        a = math.radians(ang + k * 72); x, y = c_ + w * .27 * math.cos(a), c_ + w * .27 * math.sin(a); r_ = w * .115; p.ell([x - r_, y - r_, x + r_, y + r_], (236, 232, 222), lw=3)
+    p.ell([c_ - w * .07, c_ - w * .07, c_ + w * .07, c_ + w * .07], (236, 232, 222), lw=3); return p.img()
+
+
+@functools.lru_cache(maxsize=40)
+def stairs(vals=(50, 42.5, 37.5, 30), shown=4, w=920, h=620, title='', col=(58, 78, 160), word='WEEK', card=True):
+    """A staircase going down, one step per value (drawn to scale from 0); `shown` steps are lit. step_xy() gives each step's top."""
+    p = Pen(w, h); n = len(vals); sw = (w - 60) / n
+    if card: p.rect([3, 3, w - 3, h - 3], (252, 250, 246), lw=4, r=24)
+    if title: p.text(title, w / 2, 44, 38, INK)
+    for i, v in enumerate(vals):
+        x, y = 30 + i * sw, h - 70 - (h - 230) * v / max(vals); on = i < shown
+        p.rect([x, y, x + sw, h - 70], col if on else (206, 202, 196), lw=4)
+        if on: t = text_img(f'{v:g}%', 'anton', 68 * S, WHITE); p.im.alpha_composite(t, (int((x + sw / 2) * S - t.width / 2), int((y + 62) * S - t.height / 2)))
+        p.text(f'{word} {i + 1}', x + sw / 2, h - 34, 34, INK)
+    return p.img()
+
+
+def step_xy(i, cx, cy, vals=(50, 42.5, 37.5, 30), w=920, h=620):
+    """Top centre of step i for stairs() pasted at (cx, cy)."""
+    sw = (w - 60) / len(vals); return cx - w / 2 + 30 + (i + .5) * sw, cy - h / 2 + h - 70 - (h - 230) * vals[i] / max(vals)
+
+
+@functools.lru_cache(maxsize=72)
+def seat_rows(n=60, w=960, cols=12, rows=5, seed=163):
+    """A block of cinema seats seen from behind; `n` of them have someone in them. Step `n` down to empty the hall."""
+    r = _rng(seed); order = list(r.permutation(cols * rows)); taken = set(order[:int(n)]); cw = w / cols; ch = cw * 1.12; p = Pen(w, int(ch * rows + 30))
+    for j in range(rows):
+        for i in range(cols):
+            k = j * cols + i; x = (i + .5) * cw; y = 34 + j * ch; h_ = tuple(int(v) for v in _rng(seed + k).integers(30, 80, 3))
+            if k in taken: p.ell([x - cw * .23, y - cw * .28, x + cw * .23, y + cw * .20], h_, ol=(250, 232, 190), lw=2)
+            p.rect([x - cw * .41, y + cw * .10, x + cw * .41, y + cw * .86], (190, 56, 70) if k in taken else (92, 46, 62), ol=(50, 16, 26), lw=3, r=int(cw * .18))
+    return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def box_office_world(width=1500, sign='BOX OFFICE', seed=167):
+    """Inside a cinema foyer: a lit BOX OFFICE sign, poster frames, a ticket counter. Space for a card at y 420-980; people at GROUND."""
+    p = Pen(width, H); p.rect([-10, -10, width + 10, GROUND], (244, 222, 188), ol=None)
+    for k in range(16): p.rect([k * 100, -10, k * 100 + 50, GROUND], (238, 212, 174), ol=None)
+    cx = width / 2; p.rect([cx - 250, 262, cx + 250, 366], (196, 62, 52), lw=6, r=20); p.text(sign, cx, 314, 58, (255, 238, 190))
+    for i in range(13):
+        for y in (262, 366): p.ell([cx - 246 + i * 41 - 8, y - 8, cx - 246 + i * 41 + 8, y + 8], (255, 214, 96), lw=2)
+    for k, x in enumerate((120, 1380)): p.rect([x - 90, 470, x + 90, 760], (58, 46, 60), lw=6, r=6); p.rect([x - 72, 490, x + 72, 740], ((74, 58, 120), (222, 150, 84))[k], lw=3)
+    p.rect([-10, 1140, width + 10, GROUND], (150, 92, 62), lw=5); p.rect([-10, 1116, width + 10, 1156], (196, 138, 92), lw=5)
+    for k in range(10): p.rect([k * 160 + 20, 1186, k * 160 + 140, GROUND - 26], (168, 106, 72), lw=3, r=8)
+    p.rect([-10, GROUND, width + 10, H], (104, 60, 66), lw=5); return p.img()
+
+
+@functools.lru_cache(maxsize=8)
+def torn_parts(title='AVENGERS', price='₹250', sub='1 TICKET', w=760, col=(196, 208, 250), a=0.632, b=0.708, hot=(255, 204, 70)):
+    """A movie ticket cut into (left, slice, right) images the size of the whole ticket; the slice is tinted `hot`."""
+    im = movie_ticket(title, price, sub, w, col); W_, H_ = im.size; sl = H_ * 0.10; out = []
+    for k, (x0, x1) in enumerate(((-1, a), (a, b), (b, 2))):
+        if k == 1:
+            p = Pen(W_, H_); p.poly([(x0 * W_ + sl, 5), (x1 * W_ + sl, 5), (x1 * W_ - sl, H_ - 5), (x0 * W_ - sl, H_ - 5)], hot, lw=5); out.append(p.img()); continue
+        m = Image.new('L', (W_ * 2, H_ * 2), 0); ImageDraw.Draw(m).polygon([((x0 * W_ + sl) * 2, 0), ((x1 * W_ + sl) * 2, 0), ((x1 * W_ - sl) * 2, H_ * 2), ((x0 * W_ - sl) * 2, H_ * 2)], fill=255)
+        m = m.resize((W_, H_), Image.LANCZOS)
+        o = Image.new('RGBA', im.size, (0, 0, 0, 0)); o.paste(im, (0, 0), Image.fromarray((np.asarray(m).astype(np.uint16) * np.asarray(im.getchannel('A')) // 255).astype(np.uint8))); out.append(o)
+    return out
+
+
+def torn_ticket(c, x, y, out=0.0, gap=18, rot=0, scale=1.0, lift=150, **kw):
+    """Paste a ticket whose slice pulls up and away as `out` goes 0 -> 1. Returns the slice's centre."""
+    l, s_, r = torn_parts(**kw); g = gap * clamp(out); w = l.width; sx = x + (kw.get('a', .632) + kw.get('b', .708) - 1) / 2 * w * scale
+    for im, dx in ((l, -g), (r, g)): paste(c, im, x + dx, y, rot=rot, scale=scale)
+    paste(c, s_, x, y - lift * clamp(out), rot=rot, scale=scale); return sx, y - lift * clamp(out)
+
+
+@functools.lru_cache(maxsize=96)
+def number_line(mark=None, lo=50, hi=55, w=920, l1='OWNERS', l2='DISTRIBUTOR', title='WEEK 2: THE FILM SIDE\'S SHARE'):
+    """A line from `lo` to `hi` with a marker at `mark`: where two sides of a deal met."""
+    h = 420; p = Pen(w, h); p.rect([3, 3, w - 3, h - 3], (252, 250, 246), lw=4, r=24); p.text(title, w / 2, 48, 36, INK); x0, x1, y = 130, w - 130, 262
+    p.line([(x0, y), (x1, y)], INK, 8)
+    for k in range(11): x = x0 + (x1 - x0) * k / 10; p.line([(x, y - 14), (x, y + 14)], INK, 4)
+    for x, v, lb, cl in ((x0, lo, l1, (236, 150, 56)), (x1, hi, l2, (58, 78, 160))): p.ell([x - 24, y - 24, x + 24, y + 24], cl, lw=4); p.text(f'{v:g}%', x, y + 62, 48, INK); p.text(lb, x, y + 112, 30, INK)
+    if mark is not None:
+        x = x0 + (x1 - x0) * (mark - lo) / (hi - lo); p.poly([(x - 26, y - 62), (x + 26, y - 62), (x, y - 18)], RED, lw=4)
+        t = text_img(f'{mark:g}%', 'anton', 78 * S, RED); p.im.alpha_composite(t, (int(x * S - t.width / 2), int((y - 118) * S - t.height / 2)))
+    return p.img()
