@@ -3562,3 +3562,59 @@ def month_strip(shown=12, busy=7, hot=-1, w=940, title='THE SUGAR YEAR'):
         x, y = 30 + (i % 6) * tw, h * 0.22 + (i // 6) * h * 0.37; on = i < busy
         p.rect([x + 6, y, x + tw - 6, y + h * 0.32], GOLD if on else (212, 210, 206), ol=RED if i == hot else INK, lw=10 if i == hot else 4, r=12); p.text(m, x + tw / 2, y + h * 0.16, int(h * 0.1), INK if on else (120, 118, 116))
     return p.img()
+
+
+# ---------------------------------------------------------------- paper and plastic money (19 Dec 2026 strategy session, for the plastic ₹10 note reel)
+def _note_art(p, w, h, value, col, ink, wheel=True):
+    """Shared face of an invented note: frame, guilloche waves, a spoked wheel, the value twice. Not a copy of any real note."""
+    k = w / 520; p.rect([3, 3, w - 3, h - 3], col, lw=5, r=10 * k); lt = tuple(min(255, v + 26) for v in col[:3]); p.rect([18 * k, 18 * k, w - 18 * k, h - 18 * k], lt, ol=ink, lw=3, r=8 * k)
+    for j in range(5):
+        p.line([(x, h * (0.30 + 0.10 * j) + math.sin(x / (26 * k) + j) * 7 * k) for x in range(int(30 * k), int(w - 30 * k), 6)], tuple(int(v + (u - v) * 0.28) for v, u in zip(lt, ink)), 2)
+    if wheel:
+        cx, cy, q = w * 0.27, h * 0.5, 62 * k; p.ell([cx - q, cy - q, cx + q, cy + q], lt, ol=ink, lw=5 * k); p.ell([cx - 13 * k, cy - 13 * k, cx + 13 * k, cy + 13 * k], ink, ol=None)
+        for a in range(0, 360, 30): p.line([(cx, cy), (cx + q * math.cos(math.radians(a)), cy + q * math.sin(math.radians(a)))], ink, 4 * k)
+    t = text_img(value, 'anton', int(112 * k * S), ink); p.im.alpha_composite(t, (int(w * 0.53 * S - t.width / 2), int(h * 0.5 * S - t.height / 2)))
+    t = text_img(value, 'anton', int(38 * k * S), ink); p.im.alpha_composite(t, (int(34 * k * S), int(26 * k * S)))
+
+
+@functools.lru_cache(maxsize=16)
+def polymer_note(value='₹10', w=620, col=(206, 150, 96), ink=(112, 62, 34), shine=0.35):
+    """A plastic note: a see-through window on the right (you can see the scene through it) and a glossy streak; shine 0-1 slides the streak across."""
+    h = int(w * 0.47); p = Pen(w, h); k = w / 520; _note_art(p, w, h, value, col, ink)
+    box = [w * 0.755, h * 0.20, w * 0.915, h * 0.80]; hole = Image.new('L', p.im.size, 0); ImageDraw.Draw(hole).rounded_rectangle([v * S for v in box], radius=int(34 * k * S), fill=255)
+    p.im.paste((214, 236, 246, 70), (0, 0), hole); p.rect(box, None, ink, 5 * k, r=34 * k)
+    for j in range(3): p.line([(box[0] + (16 + 14 * j) * k, box[3] - 22 * k), (box[2] - (44 - 14 * j) * k, box[1] + 22 * k)], (255, 255, 255, 150), 4 * k)
+    g = Image.new('RGBA', p.im.size, (0, 0, 0, 0)); x = (-0.15 + 1.2 * clamp(shine)) * w; q = 46 * k
+    ImageDraw.Draw(g).polygon([(v * S, y * S) for v, y in ((x, 0), (x + q, 0), (x + q - 60 * k, h), (x - 60 * k, h))], fill=(255, 255, 255, 105))
+    m = Image.new('L', p.im.size, 0); ImageDraw.Draw(m).rounded_rectangle([6 * S, 6 * S, (w - 6) * S, (h - 6) * S], radius=int(10 * k * S), fill=255)
+    g.putalpha(Image.fromarray(np.minimum(np.array(g.getchannel('A')), np.array(m)))); p.im.alpha_composite(g); return p.img()
+
+
+@functools.lru_cache(maxsize=16)
+def worn_note(value='₹10', w=620, wear=1.0, col=(196, 158, 118), ink=(112, 76, 50), seed=161):
+    """The same note in paper, after a hard life. wear 0 = crisp; 0.5 = creased and stained; 1 = torn corner, frayed edge, sticky tape."""
+    h = int(w * 0.47); p = Pen(w, h); k = w / 520; r = _rng(seed); wear = clamp(wear); fade = tuple(int(v + (214 - v) * 0.35 * wear) for v in col); _note_art(p, w, h, value, fade, tuple(int(v + (150 - v) * 0.35 * wear) for v in ink))
+    ov = Image.new('RGBA', p.im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
+    for _ in range(int(9 * wear)):
+        x, y, q = r.uniform(0.08, 0.92) * w, r.uniform(0.12, 0.88) * h, r.uniform(16, 52) * k; d.ellipse([(x - q) * S, (y - q * .7) * S, (x + q) * S, (y + q * .7) * S], fill=(104, 74, 46, 46))
+    if wear > 0.2:
+        for f in (0.33, 0.665): d.line([(w * f * S, 6 * S), ((w * f + 6 * k) * S, (h - 6) * S)], fill=(92, 66, 46, 150), width=int(4 * k * S)); d.line([((w * f + 5 * k) * S, 6 * S), ((w * f + 11 * k) * S, (h - 6) * S)], fill=(255, 250, 236, 130), width=int(3 * k * S))
+        d.line([(6 * S, h * .5 * S), ((w - 6) * S, (h * .5 + 5 * k) * S)], fill=(92, 66, 46, 130), width=int(4 * k * S))
+    base = np.array(p.im.getchannel('A')); ov.putalpha(Image.fromarray(np.minimum(np.array(ov.getchannel('A')), base))); p.im.alpha_composite(ov)
+    if wear > 0.6:                                                                               # tear the corner and the edge, then a strip of tape
+        cut = Image.new('L', p.im.size, 0); c_ = ImageDraw.Draw(cut); z = [(w, 0), (w * 0.80, 0), (w * 0.825, h * 0.08), (w * 0.86, h * 0.10), (w * 0.875, h * 0.20), (w * 0.93, h * 0.23), (w * 0.945, h * 0.33), (w, h * 0.37)]
+        c_.polygon([(x * S, y * S) for x, y in z], fill=255)
+        for x in range(int(w * 0.08), int(w * 0.72), int(58 * k)): j = r.uniform(5, 20) * k; c_.polygon([(x * S, h * S), ((x + 12 * k) * S, (h - j) * S), ((x + 26 * k) * S, h * S)], fill=255)
+        a = np.array(p.im.getchannel('A')); a[np.array(cut) > 0] = 0; p.im.putalpha(Image.fromarray(a)); p.line([(x, y) for x, y in z[1:]], INK, 4)
+        tp = Image.new('RGBA', p.im.size, (0, 0, 0, 0)); ImageDraw.Draw(tp).polygon([(x * w * S, y * h * S) for x, y in ((0.40, 0.04), (0.50, 0.02), (0.60, 0.97), (0.50, 0.985))], fill=(250, 244, 206, 130), outline=(190, 176, 120, 200)); p.im.alpha_composite(tp)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=8)
+def shred_heap(w=620, n=520, seed=162, cols=((196, 150, 104), (150, 170, 120), (170, 150, 190), (214, 190, 130))):
+    """A heap of shredded old notes (what happens to soiled ones); base at the bottom edge."""
+    h = int(w * 0.5); p = Pen(w, h); r = _rng(seed); p.poly([(8, h - 4), (w * .20, h * .52), (w * .40, h * .20), (w * .52, h * .12), (w * .66, h * .26), (w * .84, h * .58), (w - 8, h - 4)], (150, 126, 92), lw=5)
+    for _ in range(n):
+        x = r.uniform(0.04, 0.96); top = np.interp(x, (0, .2, .4, .52, .66, .84, 1), (1, .5, .18, .09, .24, .56, 1)); y = r.uniform(top, 0.97); a = r.uniform(0, math.pi); L = r.uniform(12, 26) * w / 620
+        dx, dy = math.cos(a) * L, math.sin(a) * L * .6; p.line([(x * w - dx, y * h - dy), (x * w, y * h + r.uniform(-4, 4)), (x * w + dx, y * h + dy)], cols[int(r.integers(len(cols)))], 6 * w / 620)
+    return p.img()
