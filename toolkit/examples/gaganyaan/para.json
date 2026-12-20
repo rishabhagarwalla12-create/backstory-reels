@@ -1,0 +1,143 @@
+[
+[
+"a1",
+"India's astronauts will land under three parachutes. One can fail."
+],
+[
+"a2",
+"So what happens if it does?",
+1.0,
+0.15
+],
+[
+"b1",
+"On Tuesday, a plane flew over Madhya Pradesh."
+],
+[
+"b2",
+"Two and a half kilometres up, it dropped five tonnes."
+],
+[
+"b3",
+"It was a test for Gaganyaan, India's first human spaceflight."
+],
+[
+"b4",
+"Going up is the famous part. Coming down takes ten parachutes.",
+0.96,
+0.25
+],
+[
+"c1",
+"Two pull the cover off."
+],
+[
+"c2",
+"Two more steady the capsule."
+],
+[
+"c3",
+"Three small ones pull out the three giants."
+],
+[
+"c4",
+"But if a giant snaps open all at once, the jerk is enormous."
+],
+[
+"c5",
+"So it's tied half shut, then let go in stages."
+],
+[
+"c6",
+"On Tuesday, India did it in two stages. A first.",
+0.96,
+0.2
+],
+[
+"d1",
+"Clever. But what if one still fails?",
+0.96,
+0.45
+],
+[
+"d2",
+"August nineteen seventy-one. Apollo 15 is coming home from the Moon."
+],
+[
+"d3",
+"Three men. Three perfect parachutes."
+],
+[
+"d4",
+"Then, less than two kilometres up, one of them collapses.",
+0.94,
+0.2
+],
+[
+"d5",
+"The rescue ship gets on the radio."
+],
+[
+"d6",
+"Stand by for a hard impact.",
+0.9,
+0.5
+],
+[
+"e1",
+"What went wrong? Most likely, their own fuel."
+],
+[
+"e2",
+"The capsule was dumping its leftover fuel, and it was burning."
+],
+[
+"e3",
+"NASA thinks that's what damaged the parachute's lines."
+],
+[
+"f1",
+"So now two parachutes had to do the job of three."
+],
+[
+"f2",
+"And here's the twist. It only ever needed two.",
+0.95,
+0.3
+],
+[
+"f3",
+"Gaganyaan works the same way. The third one is a spare."
+],
+[
+"f4",
+"In 2022, ISRO even rehearsed it, with one that didn't open."
+],
+[
+"g1",
+"Physics helps too. Fall a little faster, and the air pushes back a lot harder."
+],
+[
+"g2",
+"So two parachutes slow you almost as well as three."
+],
+[
+"h1",
+"Next, an empty Gaganyaan has to come home from space."
+],
+[
+"h2",
+"That now looks likely next year."
+],
+[
+"i1",
+"And Apollo 15? They hit the sea. Nobody was hurt.",
+0.96,
+0.45
+],
+[
+"j1",
+"That hard impact? About five kilometres an hour faster.",
+0.9
+]
+]

@@ -87,12 +87,12 @@ def sky(w=W, h=H, top=SKY_T, bottom=SKY_B):
 
 @functools.lru_cache(maxsize=32)
 def cloud(w=260, seed=0):
-    r = _rng(seed); h = int(w * 0.45); p = Pen(w, h)
+    r = _rng(seed); h = int(w * 0.45); p = Pen(w, h + int(h * 0.12)); top = h * 0.10          # room above, so big puffs aren't cut flat (20 Dec 2026)
     blobs = [(0.10, 0.55, 0.30), (0.30, 0.38, 0.38), (0.55, 0.30, 0.42), (0.78, 0.48, 0.30), (0.45, 0.62, 0.40)]
     for bx, by, br in blobs:
-        rr = br * h * (0.9 + 0.2 * r.random()); cx, cy = bx * w + rr * 0.3, by * h
+        rr = br * h * (0.9 + 0.2 * r.random()); cx, cy = bx * w + rr * 0.3, by * h + top
         p.ell([cx - rr, cy - rr * 0.8, cx + rr, cy + rr * 0.8], (252, 248, 238), ol=None)
-    p.rect([w * 0.05, h * 0.62, w * 0.95, h * 0.86], (252, 248, 238), ol=None, r=int(h * 0.12))
+    p.rect([w * 0.05, h * 0.62 + top, w * 0.95, h * 0.86 + top], (252, 248, 238), ol=None, r=int(h * 0.12))
     return p.img()
 
 
@@ -3618,3 +3618,134 @@ def shred_heap(w=620, n=520, seed=162, cols=((196, 150, 104), (150, 170, 120), (
         x = r.uniform(0.04, 0.96); top = np.interp(x, (0, .2, .4, .52, .66, .84, 1), (1, .5, .18, .09, .24, .56, 1)); y = r.uniform(top, 0.97); a = r.uniform(0, math.pi); L = r.uniform(12, 26) * w / 620
         dx, dy = math.cos(a) * L, math.sin(a) * L * .6; p.line([(x * w - dx, y * h - dy), (x * w, y * h + r.uniform(-4, 4)), (x * w + dx, y * h + dy)], cols[int(r.integers(len(cols)))], 6 * w / 620)
     return p.img()
+
+
+# ---------------------------------------------------------------- air drops and splashdowns (20 Dec 2026 1:30 PM, Gaganyaan parachute reel)
+@functools.lru_cache(maxsize=3)
+def farmland_air(width=1500, seed=181, horizon=960):
+    """Farmland seen from a plane: sky, haze on the horizon, winter fields shrinking into the distance and a river."""
+    im = sky(width, H, (92, 152, 208), (226, 238, 242)).copy(); r = _rng(seed); p = Pen(width, H)
+    cols = [(150, 176, 92), (186, 168, 98), (206, 188, 110), (122, 156, 84), (170, 140, 92), (222, 196, 84), (140, 168, 104)]
+    ys = [horizon]; step = 16
+    while ys[-1] < H: ys.append(ys[-1] + step); step *= 1.42
+    vx = width * 0.5
+    for a, b in zip(ys, ys[1:]):
+        ka, kb = (a - horizon + 30) / 300, (b - horizon + 30) / 300; n = 26; edges = [(i - n / 2) * 190 + r.integers(-40, 40) for i in range(n + 1)]
+        for e0, e1 in zip(edges, edges[1:]):
+            q = [(vx + e0 * ka, a), (vx + e1 * ka, a), (vx + e1 * kb, b), (vx + e0 * kb, b)]
+            if max(x for x, _ in q) < -50 or min(x for x, _ in q) > width + 50: continue
+            f = min(1, (a - horizon) / 260); c0 = cols[int(r.integers(0, len(cols)))]; c1 = tuple(int(v * f + w_ * (1 - f)) for v, w_ in zip(c0, (206, 220, 214)))
+            p.poly(q, c1, ol=tuple(int(v * 0.86) for v in c1), lw=2)
+    riv = [(vx + 180 + 60 * math.sin(i / 3.2) * (1 + i / 5), horizon + 4 + (i / 24) ** 1.8 * (H - horizon)) for i in range(25)]
+    L = [(x - 3 - i * 2.4, y) for i, (x, y) in enumerate(riv)]; R_ = [(x + 3 + i * 2.4, y) for i, (x, y) in enumerate(riv)]
+    p.poly(L + R_[::-1], (126, 178, 204), ol=None); p.rect([0, horizon - 4, width, horizon + 12], (222, 234, 236, 180), ol=None)
+    im.alpha_composite(p.img()); return im
+
+
+@functools.lru_cache(maxsize=3)
+def sea_air(width=1500, seed=183, horizon=1080, top=(84, 146, 206), bottom=(228, 240, 244)):
+    """Open sky over open sea: the place a capsule comes down."""
+    im = sky(width, H, top, bottom).copy(); g = sky(width, H - horizon, (70, 140, 178), (28, 84, 130)); im.paste(g, (0, horizon)); r = _rng(seed); p = Pen(width, H)
+    p.rect([0, horizon - 3, width, horizon + 3], (236, 246, 248), ol=None)
+    for _ in range(150):
+        y = horizon + 10 + (r.random() ** 1.6) * (H - horizon - 20); k = (y - horizon) / (H - horizon); x = r.random() * width; w = 14 + 90 * k
+        p.line([(x, y), (x + w / 2, y - 4 * k - 1), (x + w, y)], (150, 204, 224) if r.random() < .6 else (214, 238, 244), 1.5 + 3 * k)
+    im.alpha_composite(p.img()); return im
+
+
+def rising_clouds(c, t, speed=260, n=6, seed=3, alpha=0.9, y0=230, y1=1440):
+    """Clouds streaming upwards past the camera, so whatever hangs in the middle looks like it's falling."""
+    r = _rng(seed); span = y1 - y0 + 500
+    for k in range(n):
+        x = 60 + r.random() * 960; w = int(180 + 40 * int(r.integers(0, 5))); ph = r.random(); sp = 0.7 + 0.6 * r.random()
+        y = y1 + 250 - ((t * speed * sp + ph * span) % span); paste(c, cloud(w, seed=k), x, y, alpha=alpha)
+
+
+@functools.lru_cache(maxsize=4)
+def airlifter(w=720, mark='india'):
+    """A generic heavy military transport, flying right: high wing, four jets, T-tail, cargo ramp open at the back. Cargo leaves at about (0.17 w, 0.60 h)."""
+    h = int(w * 0.46); p = Pen(w, h); B, D_, K = (206, 212, 218), (168, 176, 186), (120, 128, 140)
+    p.poly([(w * .05, h * .42), (w * .02, h * .06), (w * .12, h * .06), (w * .27, h * .40)], B, lw=4)                       # fin
+    p.poly([(w * .00, h * .03), (w * .16, h * .03), (w * .18, h * .085), (w * .01, h * .085)], D_, lw=4)                    # T-tail
+    p.poly([(w * .06, h * .40), (w * .30, h * .36), (w * .84, h * .36), (w * .95, h * .46), (w * .985, h * .55), (w * .95, h * .64), (w * .84, h * .70), (w * .34, h * .70), (w * .20, h * .56)], B, lw=4)
+    p.poly([(w * .20, h * .56), (w * .34, h * .70), (w * .25, h * .80), (w * .12, h * .66)], K, lw=4)                        # ramp
+    p.poly([(w * .22, h * .555), (w * .335, h * .67), (w * .33, h * .55)], (60, 58, 62), ol=None)
+    p.poly([(w * .86, h * .42), (w * .925, h * .46), (w * .93, h * .51), (w * .86, h * .50)], (60, 84, 116), lw=3)          # cockpit
+    for k in range(3): p.ell([w * (.44 + .1 * k), h * .46, w * (.465 + .1 * k), h * .515], (110, 150, 186), lw=2)
+    p.poly([(w * .50, h * .36), (w * .66, h * .36), (w * .50, h * .56), (w * .36, h * .56)], D_, lw=4)                      # wing
+    for x in (.40, .50): p.rect([w * x, h * .56, w * (x + .13), h * .655], (236, 238, 242), lw=4, r=int(h * .045)); p.ell([w * (x + .105), h * .56, w * (x + .145), h * .655], (90, 96, 108), lw=3)
+    im = p.img()
+    if mark: f = flag(mark, int(w * .062)); im.alpha_composite(f, (int(w * .062), int(h * .16)))
+    return im
+
+
+@functools.lru_cache(maxsize=6)
+def drop_pallet(w=220, label='5.25 T', col=(214, 128, 52)):
+    """A dummy weight on a metal platform, the thing a parachute test drops."""
+    h = int(w * .72); p = Pen(w, h)
+    p.rect([w * .14, h * .10, w * .86, h * .74], col, lw=5, r=10); p.rect([w * .03, h * .72, w * .97, h * .94], (150, 156, 168), lw=5, r=8)
+    for k in range(5): p.ell([w * (.12 + .17 * k), h * .79, w * (.17 + .17 * k), h * .87], (90, 96, 108), ol=None)
+    for x in (.22, .78): p.line([(w * x, h * .12), (w * .5, 3)], (90, 86, 84), 4)
+    p.text(label, w / 2, h * .43, int(w * .17), (255, 250, 240)); return p.img()
+
+
+def pallet_under(opens=(1.0, 1.0, 1.0), w=240, box=170, lean=40, sway=0.0, label='5.25 T'):
+    """drop_pallet() hanging under one to three parachutes (the same geometry as capsule_under)."""
+    n = len(opens); ch_ = [parachute(w, round(o, 2)) for o in opens]; ch = ch_[0].height; W_ = int(w * (1.0 if n == 1 else 2.5) + 60)
+    b = drop_pallet(box, label); cx = W_ / 2; jy = ch + 26; im = Image.new('RGBA', (W_, int(jy + b.height + 10)), (0, 0, 0, 0))
+    for i in sorted(range(n), key=lambda i: -abs(i - (n - 1) / 2)):
+        th = -(i - (n - 1) / 2) * lean + sway; a = math.radians(th); d = ch / 2 - 4; r = ch_[i].rotate(th, expand=True, resample=Image.BICUBIC)
+        im.alpha_composite(r, (max(0, int(cx - d * math.sin(a) - r.width / 2)), max(0, int(jy - 4 - d * math.cos(a) - r.height / 2))))
+    im.alpha_composite(b, (int(cx - b.width / 2), int(jy))); return im
+
+
+@functools.lru_cache(maxsize=6)
+def rocket(h=620, mark='india', flame=1):
+    """A generic crewed launcher: tall core, two strap-on boosters, an escape tower. flame 0-2 flickers the exhaust."""
+    w = int(h * .40); p = Pen(w, h); cx = w / 2; u = h / 620
+    for s in (-1, 1):
+        x = cx + s * 58 * u; p.poly([(x - 17 * u, 250 * u), (x, 205 * u), (x + 17 * u, 250 * u)], (226, 120, 52), lw=4); p.rect([x - 17 * u, 250 * u, x + 17 * u, 500 * u], (244, 244, 246), lw=4)
+        p.poly([(x - 14 * u, 502 * u), (x + 14 * u, 502 * u), (x, (560 + 22 * flame) * u)], (255, 190, 60), (236, 120, 44), 4)
+    p.rect([cx - 5 * u, 8 * u, cx + 5 * u, 90 * u], (206, 66, 56), lw=3); p.poly([(cx - 26 * u, 150 * u), (cx - 12 * u, 84 * u), (cx + 12 * u, 84 * u), (cx + 26 * u, 150 * u)], (238, 240, 244), lw=4)
+    p.rect([cx - 34 * u, 150 * u, cx + 34 * u, 520 * u], (250, 250, 250), lw=4); p.rect([cx - 34 * u, 330 * u, cx + 34 * u, 350 * u], (226, 120, 52), lw=3)
+    p.poly([(cx - 24 * u, 522 * u), (cx + 24 * u, 522 * u), (cx, (580 + 18 * flame) * u)], (255, 214, 90), (236, 120, 44), 4); im = p.img()
+    f = flag(mark, int(52 * u)); im.alpha_composite(f, (int(cx - f.width / 2), int(210 * u))); return im
+
+
+@functools.lru_cache(maxsize=4)
+def recovery_ship(w=720):
+    """A grey flat-topped helicopter ship, facing right, with one helicopter on deck. Waterline at 0.88 of its height."""
+    h = int(w * .42); p = Pen(w, h); u = w / 720; G1, G2 = (150, 160, 172), (186, 194, 202)
+    p.rect([330 * u, 60 * u, 470 * u, 150 * u], G2, lw=4); p.rect([360 * u, 22 * u, 430 * u, 62 * u], G2, lw=4); p.line([(395 * u, 22 * u), (395 * u, 2 * u)], INK, 5)
+    for k in range(4): p.rect([(346 + 30 * k) * u, 84 * u, (364 + 30 * k) * u, 102 * u], (110, 150, 176), ol=None)
+    p.ell([110 * u, 92 * u, 200 * u, 140 * u], (96, 122, 92), lw=4); p.poly([(190 * u, 108 * u), (262 * u, 100 * u), (262 * u, 110 * u), (192 * u, 124 * u)], (96, 122, 92), lw=3)
+    p.line([(80 * u, 84 * u), (232 * u, 84 * u)], INK, 5); p.line([(156 * u, 84 * u), (156 * u, 94 * u)], INK, 5)
+    p.poly([(8 * u, 148 * u), (712 * u, 148 * u), (650 * u, 282 * u), (60 * u, 282 * u)], G1, lw=5); p.poly([(44 * u, 248 * u), (666 * u, 248 * u), (650 * u, 282 * u), (60 * u, 282 * u)], (150, 62, 54), lw=4)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def moon_disc(size=380):
+    """The Moon, grey with craters."""
+    p = Pen(size, size); R = size / 2 - 6; c = size / 2; p.ell([c - R, c - R, c + R, c + R], (214, 212, 204), (120, 116, 110), 5)
+    for dx, dy, r_ in ((-.4, -.3, .2), (.3, -.42, .13), (.1, .1, .25), (-.35, .4, .15), (.5, .3, .12), (-.05, -.65, .09), (.2, .62, .13)):
+        p.ell([c + (dx - r_) * R, c + (dy - r_) * R, c + (dx + r_) * R, c + (dy + r_) * R], (190, 188, 180), (164, 160, 152), 3)
+    return p.img()
+
+
+def alt_tape(c, m, x=950, y0=420, y1=1240, top=3200, alpha=1.0):
+    """A height ruler on the right edge with a red pointer at `m` metres (top = the metres at the upper end)."""
+    def fn(d, lay):
+        d.rounded_rectangle([x - 18, y0 - 24, x + 18, y1 + 24], radius=18, fill=(20, 24, 38, 190))
+        for k in range(0, int(top // 200) + 1):
+            y = y1 - (y1 - y0) * k * 200 / top; d.line([(x - (12 if k % 5 == 0 else 7), y), (x + (12 if k % 5 == 0 else 7), y)], fill=(255, 255, 255, 230), width=3)
+    overlay(c, fn, alpha); y = y1 - (y1 - y0) * clamp(m / top); s = f'{int(round(m / 10.0) * 10):,} m'; paste(c, pill(s, 'red', 38), x - 26, y, alpha=alpha, anchor='r')
+
+
+def push_arrows(c, cx, y, power=0.5, n=5, spread=150, t=0.0, col=(52, 120, 214)):
+    """Air pushing back: blue arrows under a falling thing, longer and thicker as `power` goes 0 to 1."""
+    def fn(d, lay):
+        for k in range(n):
+            x = cx + (k - (n - 1) / 2) * spread; L = 60 + 230 * power; w = 12 + 20 * power; b = y + 18 * math.sin(t * 9 + k)
+            d.line([(x, b + L), (x, b + w * 1.5)], fill=col + (235,), width=int(w)); d.polygon([(x - w * 1.6, b + w * 1.9), (x + w * 1.6, b + w * 1.9), (x, b - w * .6)], fill=col + (235,))
+    overlay(c, fn)
