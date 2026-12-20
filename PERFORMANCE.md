@@ -69,6 +69,7 @@ Watched % = avg watch time / reel length. Decisions go in the log at the bottom 
 | 12-19 | 1:30 PM | Avengers vs 450 Kerala cinemas: how one ticket is cut up, and a fight over about ₹10 | 108 | not on Instagram as of 20 Dec 11:50 IST (connector signed out; Windsor counts 60 posts) | — | — | — | — | — | — | — | **1,036** |
 | 12-19 | 7 PM | Where India's sugar went: short of sugar months after exporting it, and last season's petrol took more than we now need to buy | 111 | not on Instagram as of 20 Dec 11:50 IST (same reason) | — | — | — | — | — | — | — | **974** (at ~23 h) |
 | 12-20 | 1:30 PM | India's astronauts will land under three parachutes, one can fail: the Gaganyaan test of 15 Dec and Apollo 15's "hard impact" | 99 | not on Instagram as of 13:32 IST (connector signed out; Windsor counts 60 posts) | — | — | — | — | — | — | — | 277 (at ~4 h) |
+| 12-20 | 7 PM | That plastic ₹10 note is fake, a real one is coming: the RBI's 2027 trial, and the heat that beat Nigeria's plastic notes | 99 | not on Instagram as of 19:01 IST (connector signed out; Windsor counts 60 posts, cached) | — | — | — | — | — | — | — | — (up at 19:00 IST) |
 
 ## What the numbers say (25 Nov)
 - Every reel gets a test audience of ~100–200. Only the ones that **held people 13+ seconds on average** (rupee, oil, PlayStation) got pushed to 500–1,200. Watch time is the lever.
