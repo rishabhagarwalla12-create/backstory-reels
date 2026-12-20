@@ -3855,3 +3855,50 @@ def flag(country='india', w=150):
     h = int(w * 0.5); p = Pen(w, h); p.rect([2, 2, w - 2, h - 2], (255, 255, 255), ol=None)
     for a in (0, 2): p.rect([2 + a * (w - 4) / 3, 2, 2 + (a + 1) * (w - 4) / 3, h - 2], (0, 135, 81), ol=None)
     p.rect([2, 2, w - 2, h - 2], None, lw=3); return p.img()
+
+
+# ---- 20 Dec 2026 strategy session: a light tank, high mountains, and a village being counted at night ----
+@functools.lru_cache(maxsize=8)
+def light_tank(w=620, col=(150, 152, 96), heavy=False, label=''):
+    """A generic tank from the side (tracks at the bottom edge); heavy=True is the bigger, darker kind, for a size comparison.
+    No real tank is copied. `label` goes on a plate on the hull ('25 tonnes')."""
+    h = int(w * (0.50 if heavy else 0.44)); p = Pen(w, h); k = w / 620; d_ = tuple(int(v * .78) for v in col); dk = (62, 60, 58)
+    if heavy: col = tuple(int(v * .82) for v in col); d_ = tuple(int(v * .78) for v in col)
+    top, hull = h * (.10 if heavy else .16), h * .46
+    p.rect([w * .60, top + h * .13, w * .985, top + h * .19], d_, lw=3.5, r=4 * k); p.rect([w * .93, top + h * .115, w * .99, top + h * .205], dk, lw=3, r=4 * k)
+    p.poly([(w * .24, hull), (w * .28, top + h * .02), (w * .56, top + h * .02), (w * .67, hull)], col, lw=5); p.rect([w * .33, top - h * .05, w * .43, top + h * .03], d_, lw=3.5, r=5 * k)
+    p.line([(w * .29, top + h * .02), (w * .25, top - h * .08)], dk, 4)
+    p.poly([(w * .05, hull), (w * .86, hull), (w * .95, h * .62), (w * .90, h * .72), (w * .06, h * .72), (w * .02, h * .60)], col, lw=5)
+    p.rect([w * .03, h * .64, w * .94, h * .97], dk, lw=5, r=h * .16); n = 7 if heavy else 6; r = h * .105
+    for i in range(n): x = w * .115 + i * w * .745 / (n - 1); p.ell([x - r, h * .805 - r, x + r, h * .805 + r], (168, 164, 150), lw=4); p.ell([x - r * .32, h * .805 - r * .32, x + r * .32, h * .805 + r * .32], dk, lw=2)
+    if label: p.rect([w * .12, hull + h * .025, w * .64, h * .625], (250, 246, 232), lw=3, r=6 * k); p.text(label, w * .38, hull + h * .09, int(h * .105), INK)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def ladakh_world(width=1500, seed=131, night=False):
+    """A high cold desert: bare brown and violet ridges with snow on the tops, a gravel plain. Vehicles stand at y 1300."""
+    c = (sky(width, H, (24, 32, 62), (70, 84, 124)) if night else sky(width, H, (92, 156, 214), (214, 232, 242))).copy(); p = Pen(width, H); r = _rng(seed)
+    for (col, base, amp, step, snow) in (((150, 132, 150), 900, 330, 250, .42), ((168, 136, 112), 1060, 260, 210, .22), ((190, 158, 122), 1190, 150, 260, 0)):
+        if night: col = tuple(int(v * .5) for v in col)
+        xs = list(range(-step, width + 2 * step, step)); ys = [base - amp * (r.uniform(.55, 1) if i % 2 else r.uniform(.12, .4)) for i in range(len(xs))]
+        p.poly([(-step, 1500)] + list(zip(xs, ys)) + [(width + 2 * step, 1500)], col, ol=tuple(int(v * .72) for v in col), lw=4)
+        for i in range(1, len(xs) - 1):
+            if snow and ys[i] < ys[i - 1] and ys[i] < ys[i + 1]:
+                a, b = snow, snow * .9; L = (xs[i] + (xs[i - 1] - xs[i]) * a, ys[i] + (ys[i - 1] - ys[i]) * a); R = (xs[i] + (xs[i + 1] - xs[i]) * b, ys[i] + (ys[i + 1] - ys[i]) * b)
+                my = max(L[1], R[1]); p.poly([(xs[i], ys[i]), R, (xs[i] + (R[0] - xs[i]) * .35, my - 34), (xs[i], my + 4), (xs[i] + (L[0] - xs[i]) * .45, my - 30), L], (206, 216, 236) if night else (250, 252, 255), ol=None)
+    g = (92, 82, 84) if night else (206, 180, 142); p.rect([-10, 1190, width + 10, H], g, ol=None)
+    for _ in range(90): x, y, q, m = r.uniform(0, width), r.uniform(1210, 1440), r.uniform(5, 17), r.uniform(.74, .92); p.ell([x, y, x + q * 1.7, y + q], tuple(int(v * m) for v in g), ol=None)
+    c.alpha_composite(p.img()); return c
+
+
+@functools.lru_cache(maxsize=8)
+def count_house(w=300, lit=True, num='', wall=(206, 164, 120)):
+    """A thatched mud house at night with a lamp in the doorway; lit=False is dark (not counted yet). `num` is chalked on the wall once it's counted."""
+    h = int(w * .92); p = Pen(w, h); k = w / 300; wl = wall if lit else tuple(int(v * .42) for v in wall); th = (186, 146, 84) if lit else (84, 70, 56)
+    p.rect([w * .12, h * .42, w * .88, h * .98], wl, lw=5); p.poly([(w * .01, h * .48), (w * .24, h * .06), (w * .76, h * .06), (w * .99, h * .48)], th, lw=5)
+    for i in range(9): x = w * (.12 + i * .095); p.line([(w * .5 + (x - w * .5) * .62, h * .10), (x, h * .45)], tuple(int(v * .8) for v in th), 3)
+    p.rect([w * .40, h * .56, w * .62, h * .98], (255, 214, 120) if lit else (34, 30, 36), lw=4.5)
+    if lit: p.poly([(w * .455, h * .90), (w * .565, h * .90), (w * .54, h * .955), (w * .48, h * .955)], (176, 92, 54), lw=3); p.ell([w * .487, h * .80, w * .533, h * .905], (255, 140, 40), (214, 92, 30), 2)
+    if num: p.text(num, w * .255, h * .72, int(50 * k), (255, 255, 255))
+    return p.img()
