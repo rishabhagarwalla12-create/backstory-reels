@@ -3570,17 +3570,19 @@ def _note_art(p, w, h, value, col, ink, wheel=True):
     k = w / 520; p.rect([3, 3, w - 3, h - 3], col, lw=5, r=10 * k); lt = tuple(min(255, v + 26) for v in col[:3]); p.rect([18 * k, 18 * k, w - 18 * k, h - 18 * k], lt, ol=ink, lw=3, r=8 * k)
     for j in range(5):
         p.line([(x, h * (0.30 + 0.10 * j) + math.sin(x / (26 * k) + j) * 7 * k) for x in range(int(30 * k), int(w - 30 * k), 6)], tuple(int(v + (u - v) * 0.28) for v, u in zip(lt, ink)), 2)
-    if wheel:
+    if wheel == 'star':                                                                          # foreign notes: a star in a ring instead of the wheel
+        cx, cy, q = w * 0.27, h * 0.5, 62 * k; p.ell([cx - q, cy - q, cx + q, cy + q], lt, ol=ink, lw=5 * k); p.poly([(cx + (q * .78 if a % 2 == 0 else q * .34) * math.sin(math.radians(36 * a)), cy - (q * .78 if a % 2 == 0 else q * .34) * math.cos(math.radians(36 * a))) for a in range(10)], ink, ol=None)
+    elif wheel:
         cx, cy, q = w * 0.27, h * 0.5, 62 * k; p.ell([cx - q, cy - q, cx + q, cy + q], lt, ol=ink, lw=5 * k); p.ell([cx - 13 * k, cy - 13 * k, cx + 13 * k, cy + 13 * k], ink, ol=None)
         for a in range(0, 360, 30): p.line([(cx, cy), (cx + q * math.cos(math.radians(a)), cy + q * math.sin(math.radians(a)))], ink, 4 * k)
     t = text_img(value, 'anton', int(112 * k * S), ink); p.im.alpha_composite(t, (int(w * 0.53 * S - t.width / 2), int(h * 0.5 * S - t.height / 2)))
     t = text_img(value, 'anton', int(38 * k * S), ink); p.im.alpha_composite(t, (int(34 * k * S), int(26 * k * S)))
 
 
-@functools.lru_cache(maxsize=16)
-def polymer_note(value='₹10', w=620, col=(206, 150, 96), ink=(112, 62, 34), shine=0.35):
+@functools.lru_cache(maxsize=96)
+def polymer_note(value='₹10', w=620, col=(206, 150, 96), ink=(112, 62, 34), shine=0.35, wheel=True):
     """A plastic note: a see-through window on the right (you can see the scene through it) and a glossy streak; shine 0-1 slides the streak across."""
-    h = int(w * 0.47); p = Pen(w, h); k = w / 520; _note_art(p, w, h, value, col, ink)
+    h = int(w * 0.47); p = Pen(w, h); k = w / 520; _note_art(p, w, h, value, col, ink, wheel)
     box = [w * 0.755, h * 0.20, w * 0.915, h * 0.80]; hole = Image.new('L', p.im.size, 0); ImageDraw.Draw(hole).rounded_rectangle([v * S for v in box], radius=int(34 * k * S), fill=255)
     p.im.paste((214, 236, 246, 70), (0, 0), hole); p.rect(box, None, ink, 5 * k, r=34 * k)
     for j in range(3): p.line([(box[0] + (16 + 14 * j) * k, box[3] - 22 * k), (box[2] - (44 - 14 * j) * k, box[1] + 22 * k)], (255, 255, 255, 150), 4 * k)
@@ -3591,9 +3593,9 @@ def polymer_note(value='₹10', w=620, col=(206, 150, 96), ink=(112, 62, 34), sh
 
 
 @functools.lru_cache(maxsize=16)
-def worn_note(value='₹10', w=620, wear=1.0, col=(196, 158, 118), ink=(112, 76, 50), seed=161):
+def worn_note(value='₹10', w=620, wear=1.0, col=(196, 158, 118), ink=(112, 76, 50), seed=161, wheel=True):
     """The same note in paper, after a hard life. wear 0 = crisp; 0.5 = creased and stained; 1 = torn corner, frayed edge, sticky tape."""
-    h = int(w * 0.47); p = Pen(w, h); k = w / 520; r = _rng(seed); wear = clamp(wear); fade = tuple(int(v + (214 - v) * 0.35 * wear) for v in col); _note_art(p, w, h, value, fade, tuple(int(v + (150 - v) * 0.35 * wear) for v in ink))
+    h = int(w * 0.47); p = Pen(w, h); k = w / 520; r = _rng(seed); wear = clamp(wear); fade = tuple(int(v + (214 - v) * 0.35 * wear) for v in col); _note_art(p, w, h, value, fade, tuple(int(v + (150 - v) * 0.35 * wear) for v in ink), wheel)
     ov = Image.new('RGBA', p.im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
     for _ in range(int(9 * wear)):
         x, y, q = r.uniform(0.08, 0.92) * w, r.uniform(0.12, 0.88) * h, r.uniform(16, 52) * k; d.ellipse([(x - q) * S, (y - q * .7) * S, (x + q) * S, (y + q * .7) * S], fill=(104, 74, 46, 46))
@@ -3749,3 +3751,107 @@ def push_arrows(c, cx, y, power=0.5, n=5, spread=150, t=0.0, col=(52, 120, 214))
             x = cx + (k - (n - 1) / 2) * spread; L = 60 + 230 * power; w = 12 + 20 * power; b = y + 18 * math.sin(t * 9 + k)
             d.line([(x, b + L), (x, b + w * 1.5)], fill=col + (235,), width=int(w)); d.polygon([(x - w * 1.6, b + w * 1.9), (x + w * 1.6, b + w * 1.9), (x, b - w * .6)], fill=col + (235,))
     overlay(c, fn)
+
+
+# ---------------------------------------------------------------- plastic money (20 Dec 2026 7 PM, plastic ₹10 note reel)
+@functools.lru_cache(maxsize=48)
+def faded_note(value='N10', w=620, fade=0.0, col=(126, 186, 140), ink=(24, 84, 52), shine=0.35):
+    """A plastic note whose ink is washing out: fade 0 = fresh, 1 = almost blank. The plastic itself stays whole."""
+    f = round(clamp(fade) * 20) / 20; lt = tuple(min(255, v + 26) for v in col)
+    return polymer_note(value, w, tuple(int(v + (232 - v) * 0.55 * f) for v in col), tuple(int(a + (b + (236 - b) * 0.5 - a) * 0.93 * f) for a, b in zip(ink, lt)), shine, 'star')
+
+
+@functools.lru_cache(maxsize=16)
+def atm(w=520, screen='WELCOME', bad=False, col=(58, 98, 158)):
+    """A cash machine: hood, screen with any text (red when bad), keypad, card slot, and a cash slot at y = 0.80 h."""
+    h = int(w * 1.45); p = Pen(w, h); k = w / 520
+    p.rect([6, 60 * k, w - 6, h - 6], (206, 212, 220), lw=6, r=26 * k); p.rect([6, 6, w - 6, 120 * k], col, lw=6, r=26 * k); p.text('ATM', w / 2, 62 * k, int(64 * k))
+    p.rect([46 * k, 150 * k, w - 46 * k, 410 * k], (40, 44, 58), lw=5, r=18 * k); p.rect([62 * k, 166 * k, w - 62 * k, 394 * k], (176, 44, 44) if bad else (74, 140, 190), ol=None, r=8 * k)
+    ls = screen.split('|'); fs = int(50 * k)
+    while max(pfont(fs * S).getlength(l) / S for l in ls) > w - 150 * k: fs -= 1
+    for i, l in enumerate(ls): p.text(l, w / 2, 280 * k + (i - (len(ls) - 1) / 2) * fs * 1.25, fs)
+    for r_ in range(3):
+        for q in range(3): p.rect([(70 + q * 62) * k, (438 + r_ * 44) * k, (120 + q * 62) * k, (472 + r_ * 44) * k], (244, 244, 240), lw=3, r=6)
+    p.rect([300 * k, 450 * k, 466 * k, 480 * k], (40, 44, 58), lw=4, r=8); p.text('CARD', 383 * k, 506 * k, int(24 * k), INK)
+    p.rect([60 * k, h * 0.80 - 20 * k, w - 60 * k, h * 0.80 + 20 * k], (30, 32, 42), lw=5, r=14 * k)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=16)
+def weather_tile(kind='sun', city='JAIPUR', w=290, word=''):
+    """A picture tile of a place's weather: 'snow' | 'rain' | 'sun' | 'storm' | 'cloud', with the city's name."""
+    h = int(w * 1.3); p = Pen(w, h); k = w / 290
+    sky_ = {'snow': (188, 208, 226), 'rain': (126, 148, 170), 'sun': (252, 206, 120), 'storm': (96, 108, 134), 'cloud': (190, 214, 226)}[kind]
+    p.rect([4, 4, w - 4, h - 4], sky_, lw=6, r=28 * k); cx = w / 2
+    if kind == 'snow':
+        p.poly([(22 * k, 250 * k), (110 * k, 90 * k), (160 * k, 170 * k), (200 * k, 120 * k), (268 * k, 250 * k)], (146, 164, 186), lw=4); p.poly([(110 * k, 90 * k), (138 * k, 136 * k), (112 * k, 128 * k), (84 * k, 138 * k)], (255, 255, 255), lw=3); p.poly([(200 * k, 120 * k), (222 * k, 156 * k), (198 * k, 150 * k), (180 * k, 154 * k)], (255, 255, 255), lw=3)
+        for x, y in ((50, 60), (200, 50), (250, 110), (40, 150), (160, 40), (236, 200), (80, 210), (150, 220)): p.ell([(x - 7) * k, (y - 7) * k, (x + 7) * k, (y + 7) * k], (255, 255, 255), ol=None)
+    if kind in ('rain', 'storm', 'cloud'):
+        for x, y, q in ((95, 120, 44), (145, 95, 56), (198, 120, 44)): p.ell([(x - q) * k, (y - q) * k, (x + q) * k, (y + q) * k], (240, 244, 248), lw=4)
+        for x, y, q in ((95, 120, 40), (145, 95, 52), (198, 120, 40)): p.ell([(x - q) * k, (y - q) * k, (x + q) * k, (y + q) * k], (240, 244, 248), ol=None)
+        p.rect([90 * k, 110 * k, 205 * k, 160 * k], (240, 244, 248), ol=None)
+        if kind != 'cloud':
+            for i in range(5): x = (80 + i * 34) * k; p.line([(x, (190 + 12 * (i % 2)) * k), (x - 12 * k, (232 + 12 * (i % 2)) * k)], (52, 120, 214) if kind == 'rain' else (150, 196, 246), 8 * k)
+    if kind == 'sun':
+        for a in range(0, 360, 30): p.line([(cx + 74 * k * math.cos(math.radians(a)), 150 * k + 74 * k * math.sin(math.radians(a))), (cx + 104 * k * math.cos(math.radians(a)), 150 * k + 104 * k * math.sin(math.radians(a)))], (222, 108, 30), 10 * k)
+        p.ell([cx - 58 * k, 92 * k, cx + 58 * k, 208 * k], (255, 238, 140), (222, 108, 30), 6 * k)
+    p.rect([14 * k, 284 * k, w - 14 * k, h - 16 * k], (252, 250, 246), lw=4, r=18 * k); fs = int(38 * k)
+    while pfont(fs * S).getlength(city) / S > w - 56 * k: fs -= 1
+    p.text(city, cx, 322 * k, fs, INK)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=24)
+def thermometer(h=620, level=0.5, lo='', hi=''):
+    """A glass thermometer; level 0-1 is the red column."""
+    w = int(h * 0.30); p = Pen(w, h); k = h / 620; cx = w / 2; top, bulb = 24 * k, h - 76 * k
+    p.rect([cx - 36 * k, top, cx + 36 * k, bulb + 20 * k], (252, 250, 246), lw=6 * k, r=36 * k); p.ell([cx - 66 * k, bulb - 60 * k, cx + 66 * k, bulb + 70 * k], (252, 250, 246), lw=6 * k)
+    y = bulb - 20 * k - (bulb - top - 70 * k) * clamp(level); p.rect([cx - 17 * k, y, cx + 17 * k, bulb + 10 * k], (214, 52, 44), ol=None, r=17 * k); p.ell([cx - 46 * k, bulb - 41 * k, cx + 46 * k, bulb + 51 * k], (214, 52, 44), ol=None)
+    for i in range(9): yy = top + 46 * k + i * (bulb - top - 130 * k) / 8; p.line([(cx + 14 * k, yy), (cx + 32 * k, yy)], INK, 4 * k)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def jeans_pocket(w=760, col=(66, 98, 150)):
+    """The front of a denim back pocket (top edge at y = 0): paste a note first, then this over it, so the note sits inside."""
+    h = int(w * 1.02); p = Pen(w, h); d_ = tuple(int(v * 0.8) for v in col); st = (236, 176, 84)
+    p.poly([(6, 6), (w - 6, 6), (w - 20, h * 0.72), (w / 2, h - 8), (20, h * 0.72)], col, lw=7); p.rect([6, 6, w - 6, w * 0.12], tuple(min(255, v + 14) for v in col), lw=6)
+    for y in (w * 0.03, w * 0.09):
+        for x in range(26, int(w) - 40, 30): p.line([(x, y), (x + 18, y)], st, 5)
+    for m in (22, 38):
+        pts = [(m + 4, w * 0.15), (m + 16, h * 0.70), (w / 2, h - 12 - m * 1.1), (w - m - 16, h * 0.70), (w - m - 4, w * 0.15)]
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            n = int(math.hypot(x1 - x0, y1 - y0) // 30)
+            for i in range(n): a, b = i / n, (i + .6) / n; p.line([(x0 + (x1 - x0) * a, y0 + (y1 - y0) * a), (x0 + (x1 - x0) * b, y0 + (y1 - y0) * b)], st, 4)
+    for x in (22, w - 22): p.ell([x - 11, 20, x + 11, 42], (206, 150, 70), lw=3)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def shredder(w=760, label='WORN-OUT NOTES'):
+    """A big note shredder: feed slot on top (y = 0.12 h), a sign, and strips hanging out at the bottom."""
+    h = int(w * 0.62); p = Pen(w, h); r = _rng(5)
+    for i in range(44):
+        x = w * .14 + i * w * .72 / 43; L = r.uniform(.06, .17) * h; p.line([(x, h * .80), (x + r.uniform(-6, 6), h * .82 + L)], ((196, 150, 104), (150, 170, 120), (170, 150, 190), (214, 190, 130))[i % 4], 8)
+    p.rect([8, h * .10, w - 8, h * .82], (96, 104, 120), lw=7, r=28); p.rect([w * .10, h * .05, w * .90, h * .17], (40, 44, 58), lw=6, r=16); p.rect([w * .16, h * .34, w * .84, h * .56], (250, 244, 226), lw=5, r=12); p.text(label, w / 2, h * .45, int(w * .062), INK)
+    for x in (.13, .87): p.ell([w * x - 13, h * .68 - 13, w * x + 13, h * .68 + 13], (46, 160, 90) if x < .5 else (214, 52, 44), lw=3)
+    p.rect([w * .10, h * .76, w * .90, h * .82], (40, 44, 58), lw=5, r=8)
+    return p.img()
+
+
+def sun_rays(c, x, y, r0=230, r1=1500, t=0.0, n=16, col=(255, 236, 150), a=70):
+    """Slowly turning rays behind a blazing sun."""
+    def fn(d, lay):
+        for k in range(n):
+            q = math.radians(360 / n * k + t * 9); u = math.radians(360 / n * .25); d.polygon([(x + r0 * math.cos(q - u), y + r0 * math.sin(q - u)), (x + r1 * math.cos(q - u), y + r1 * math.sin(q - u)), (x + r1 * math.cos(q + u), y + r1 * math.sin(q + u)), (x + r0 * math.cos(q + u), y + r0 * math.sin(q + u))], fill=col + (a,))
+    overlay(c, fn)
+
+
+_flag1 = flag
+@functools.lru_cache(maxsize=32)
+def flag(country='india', w=150):
+    """All the earlier flags, and from 20 Dec 2026 'nigeria'."""
+    if country != 'nigeria': return _flag1(country, w)
+    h = int(w * 0.5); p = Pen(w, h); p.rect([2, 2, w - 2, h - 2], (255, 255, 255), ol=None)
+    for a in (0, 2): p.rect([2 + a * (w - 4) / 3, 2, 2 + (a + 1) * (w - 4) / 3, h - 2], (0, 135, 81), ol=None)
+    p.rect([2, 2, w - 2, h - 2], None, lw=3); return p.img()

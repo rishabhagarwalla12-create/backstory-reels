@@ -1,0 +1,179 @@
+[
+[
+"a1",
+"That plastic ten rupee note is fake. A real one is coming.",
+1.0
+],
+[
+"a2",
+"One country already tried it, and gave up. Why?",
+1.0,
+0.1
+],
+[
+"b1",
+"This week, a video of a shiny plastic ten went viral.",
+1.0
+],
+[
+"b2",
+"On Friday, the Reserve Bank called it counterfeit.",
+1.0
+],
+[
+"b3",
+"It says it has never issued one.",
+0.95,
+0.3
+],
+[
+"b4",
+"But here's the twist. It wants to.",
+0.95,
+0.1
+],
+[
+"b5",
+"Two hundred crore of them. Tens and twenties.",
+1.0
+],
+[
+"b6",
+"The target? April. If the tests go well.",
+1.0,
+0.1
+],
+[
+"c1",
+"So what's wrong with paper?",
+1.0,
+0.4
+],
+[
+"c2",
+"Well, your note isn't really paper. It's cotton.",
+0.95
+],
+[
+"c3",
+"It soaks up sweat, rain, even your chai.",
+1.0
+],
+[
+"c4",
+"Last year, India destroyed seventeen hundred crore worn-out notes.",
+1.0
+],
+[
+"c5",
+"That's about five hundred and forty, every single second.",
+0.93,
+0.2
+],
+[
+"d1",
+"Plastic doesn't soak anything up.",
+1.0
+],
+[
+"d2",
+"So it can last up to four times longer.",
+1.0
+],
+[
+"d3",
+"Australia went first, in nineteen eighty-eight. With a ten.",
+1.0
+],
+[
+"d4",
+"Today, more than sixty countries use plastic notes.",
+1.0,
+0.1
+],
+[
+"e1",
+"So why don't we?",
+0.95,
+0.45
+],
+[
+"e2",
+"India first planned this in two thousand nine.",
+1.0
+],
+[
+"e3",
+"A hundred crore notes, in five cities with very different weather.",
+1.0
+],
+[
+"e4",
+"Cold Shimla. Rainy Kochi. Hot Jaipur.",
+0.97
+],
+[
+"e5",
+"Then it stalled. Many cash machines couldn't read plastic reliably.",
+1.0
+],
+[
+"e6",
+"And after demonetisation, the plan lost steam.",
+1.0
+],
+[
+"e7",
+"Reports say today's machines can handle it.",
+1.0,
+0.1
+],
+[
+"f1",
+"Which leaves one problem. The one that beat Nigeria.",
+0.95,
+0.3
+],
+[
+"f2",
+"From two thousand seven, Nigeria put its small notes on plastic.",
+1.0
+],
+[
+"f3",
+"The plastic lasted.",
+0.95,
+0.4
+],
+[
+"f4",
+"The ink didn't.",
+0.9,
+0.2
+],
+[
+"f5",
+"Its central bank blamed the country's, quote, peculiar hot climate.",
+1.0
+],
+[
+"f6",
+"By twenty thirteen, it said it was going back to paper.",
+1.0
+],
+[
+"g1",
+"So for now, any plastic ten you're handed is a fake.",
+1.0
+],
+[
+"g2",
+"Your old notes stay valid. And the real test is still ahead.",
+1.0
+],
+[
+"h1",
+"Plastic can survive your pocket. Now it has to survive May.",
+0.9
+]
+]
