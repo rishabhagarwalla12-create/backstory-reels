@@ -10,6 +10,10 @@ from kokoro_onnx import Kokoro
 VOICE = 'am_fenrir'       # owner's pick, 25 Nov 2026. A Kokoro voice name, or a blend like 'am_michael+am_onyx:0.55'
 LANG = 'en-us'
 SPEED = 1.05              # story pace (was 1.2 before 25 Nov 2026)
+# Hindi twins (YouTube only, test 21-27 Dec 2026): VO_LANG=hi python3 vo.py <slug>_hi.json outdir
+# Write lines in Devanagari, acronyms and digits spelled the way they're said (आर बी आई, दो हज़ार नौ). hm_psi is the other male voice.
+if os.environ.get('VO_LANG') == 'hi': LANG, VOICE = 'hi', 'hm_omega'
+VOICE = os.environ.get('VO_VOICE', VOICE)
 
 # Spoken-text fixes applied to EVERY line before phonemizing (added 12 Dec 2026 after a viewer
 # wrote "Broo It's 'I P L' not epel" on the 6-7 reel: espeak reads "IPL" before a full stop or
@@ -49,7 +53,9 @@ for row in lines:
     if ONLY and key not in ONLY: continue
     spoken = say(text)
     if spoken != text: print('  said as:', spoken)
-    ph = k.tokenizer.phonemize(spoken, LANG)
+    ph = k.tokenizer.phonemize(spoken.replace('।', '.'), LANG)
+    if LANG == 'hi':                                     # espeak writes ड़/ढ़ as "r."/"r.h"; Kokoro knows ɽ, and "r." reads as a full stop
+        ph = re.sub(r'\((?:en|hi)[a-z-]*\)', '', ph).replace('r.h', 'ɽʰ'); ph = re.sub(r'r\.(?=\S)|r\.(?=\s*[^\s])', 'ɽ', ph)
     for a, b in FIX: ph = ph.replace(a, b)
     s, sr = k.create(ph, voice=STYLE, speed=SPEED * mult, lang=LANG, is_phonemes=True)
     a = np.abs(s); idx = np.where(a > 0.01)[0]

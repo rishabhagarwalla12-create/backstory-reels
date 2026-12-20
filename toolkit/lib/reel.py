@@ -19,8 +19,14 @@ def back(x):
 def prog(t, start, dur=0.35): return clamp((t - start) / dur)
 
 # ---------- fonts / text ----------
+POPPINS_B = '/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf'; POPPINS_M = '/usr/share/fonts/truetype/google-fonts/Poppins-Medium.ttf'
+def is_hindi(s): return any('\u0900' <= ch <= '\u097f' for ch in s)
+
 @functools.lru_cache(maxsize=None)
 def font(kind, size, weight=700):
+    # 'hindi' / 'hindi_m': Poppins has Devanagari, Anton and DM Sans don't (20 Dec 2026). text_img() and wrap() switch by themselves.
+    if kind == 'hindi': return ImageFont.truetype(POPPINS_B, int(size * 0.80))
+    if kind == 'hindi_m': return ImageFont.truetype(POPPINS_M, int(size * 0.92))
     if kind == 'anton': return ImageFont.truetype(ANTON, size)
     f = ImageFont.truetype(DMS, size)
     f.set_variation_by_axes([min(40, max(9, size // 2)), weight])
@@ -28,6 +34,7 @@ def font(kind, size, weight=700):
 
 @functools.lru_cache(maxsize=4096)
 def text_img(text, kind='anton', size=120, color=WHITE, weight=700, spacing=0):
+    if is_hindi(text): kind, spacing = ('hindi' if kind == 'anton' else 'hindi_m'), 0
     f = font(kind, size, weight)
     if spacing:
         widths = [f.getlength(c) for c in text]
@@ -44,6 +51,7 @@ def text_img(text, kind='anton', size=120, color=WHITE, weight=700, spacing=0):
     return im
 
 def wrap(text, kind, size, maxw, weight=700):
+    if is_hindi(text): kind = 'hindi' if kind == 'anton' else 'hindi_m'
     f = font(kind, size, weight); words = text.split(); lines = []; cur = ''
     for w in words:
         test = (cur + ' ' + w).strip()
