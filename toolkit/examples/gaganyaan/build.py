@@ -245,8 +245,12 @@ def s_end(c, t, cu):
             for k, (x, r_) in enumerate(((190, 70), (880, -66))): paste(c, parachute(330, 1.0).crop((0, 0, 330, 182)), x, 1190 + b * .5 + 6 * math.sin(t * 2 + k), rot=r_ * .16)
             paste(c, crew_capsule(330, True, 'usa'), 530, 1100 + b, rot=3 * math.sin(t * 2)); q = 1 - prog(t, hit, .9)
             if q > 0:
-                def splash(d, lay):
-                    for k in range(26): a = math.pi * (k + .5) / 26; L = 420 * (1 - q) + 60; x, y = 530 - L * math.cos(a), 1230 - L * math.sin(a) * .8 + 260 * (1 - q) ** 2; rr = 22 * q + 5; d.ellipse([x - rr, y - rr, x + rr, y + rr], fill=(232, 246, 250, int(240 * q)))
+                def splash(d, lay):                                     # separate drops flying out and falling back, plus foam at the waterline
+                    r = np.random.default_rng(11)
+                    for k in range(46):
+                        an = math.radians(18 + 144 * r.random()); v = .55 + .75 * r.random(); f = 1 - q; x = 530 + math.cos(an) * 620 * v * f + (150 if math.cos(an) > 0 else -150); y = 1235 - math.sin(an) * 900 * v * f + 900 * f * f; rr = (6 + 15 * r.random()) * (.45 + .55 * q)
+                        d.ellipse([x - rr, y - rr * 1.25, x + rr, y + rr * 1.25], fill=(236, 246, 250, int(245 * min(1, q * 1.6))))
+                    for k in range(12): x = 530 + (k - 5.5) * (44 + 34 * (1 - q)); rr = 30 * q + 4; d.ellipse([x - rr, 1250 - rr * .55 + b, x + rr, 1250 + rr * .55 + b], fill=(240, 248, 250, int(230 * q)))
                 overlay(c, splash)
             w0 = hit + .45; p = Pen(620, 90); p.rect([8, 8, 612, 82], (238, 150, 50), lw=5, r=40); pop_in(c, p.img(), 530, 1330 + b * .6, t, w0 - .1)
             for k in range(3): qk = prog(t, w0 + .12 * k, .3); paste(c, person('man', (240, 240, 244), 0, 250, wave=1 if math.sin(t * 7 + k) > -.3 else 0), 350 + 180 * k, 1210 + b * .6, alpha=eo(qk * 1.5), scale=.7 + .3 * back(qk)) if qk > 0 else None
