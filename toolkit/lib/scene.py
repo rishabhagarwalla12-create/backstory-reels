@@ -3902,3 +3902,44 @@ def count_house(w=300, lit=True, num='', wall=(206, 164, 120)):
     if lit: p.poly([(w * .455, h * .90), (w * .565, h * .90), (w * .54, h * .955), (w * .48, h * .955)], (176, 92, 54), lw=3); p.ell([w * .487, h * .80, w * .533, h * .905], (255, 140, 40), (214, 92, 30), 2)
     if num: p.text(num, w * .255, h * .72, int(50 * k), (255, 255, 255))
     return p.img()
+
+
+# ---- 21 Dec 2026 (India-EU trade deal): the EU flag and a treaty that signs itself
+_flag_pre_eu = flag
+def _star(p, cx, cy, r, col):
+    pts = [(cx + (r if k % 2 == 0 else r * 0.4) * math.cos(math.radians(-90 + 36 * k)), cy + (r if k % 2 == 0 else r * 0.4) * math.sin(math.radians(-90 + 36 * k))) for k in range(10)]
+    p.poly(pts, col, ol=None)
+@functools.lru_cache(maxsize=32)
+def flag(country='india', w=150):
+    """All the earlier countries, plus 'eu' (from 21 Dec 2026): blue with a ring of 12 gold stars."""
+    if country != 'eu': return _flag_pre_eu(country, w)
+    h = int(w * 0.66); p = Pen(w, h); p.rect([2, 2, w - 2, h - 2], (0, 51, 153), ol=None); R = h * 0.32
+    for k in range(12): a = math.radians(-90 + 30 * k); _star(p, w / 2 + R * math.cos(a), h / 2 + R * math.sin(a), h * 0.055, (255, 204, 0))
+    p.rect([2, 2, w - 2, h - 2], None, lw=3); return p.img()
+
+
+@functools.lru_cache(maxsize=64)
+def treaty_doc(w=520, title='FREE TRADE AGREEMENT', left='INDIA', right='EUROPE', signed=(1.0, 1.0), seal=False):
+    """A two-party agreement on cream paper, with two signature lines; `signed` = how far each squiggle has been drawn (0..1)."""
+    h = int(w * 1.18); p = Pen(w, h); k = w / 520
+    p.rect([6, 6, w - 6, h - 6], (252, 248, 236), lw=5, r=10)
+    p.text(title, w / 2, 70 * k, int(34 * k), INK); p.line([(60 * k, 104 * k), (w - 60 * k, 104 * k)], (160, 140, 100), 3)
+    for i in range(9): y = (150 + 34 * i) * k; p.line([(60 * k, y), (w - (60 + (40 if i % 3 == 2 else 0)) * k, y)], (196, 190, 176), 5)
+    for j, (lab, sp) in enumerate(((left, signed[0]), (right, signed[1]))):
+        x0 = (50 + j * 240) * k; x1 = x0 + 200 * k; y = h - 110 * k
+        p.line([(x0, y), (x1, y)], INK, 3); p.text(lab, (x0 + x1) / 2, y + 34 * k, int(26 * k), (90, 86, 80))
+        if sp > 0:
+            n = max(2, int(40 * sp)); pts = [(x0 + 10 * k + 180 * k * i / 40, y - 22 * k - 18 * k * math.sin(i * 0.9 + j) * (1 - i / 60)) for i in range(n)]
+            p.line(pts, (30, 50, 120), 5)
+    if seal: r = 46 * k; p.ell([w / 2 - r, h - 200 * k - r, w / 2 + r, h - 200 * k + r], (196, 52, 44), (150, 30, 30), 4); p.text('SEAL', w / 2, h - 200 * k, int(22 * k), (255, 240, 220))
+    return p.img()
+
+
+@functools.lru_cache(maxsize=8)
+def fountain_pen(w=300):
+    """A fountain pen lying at an angle, nib at the bottom left (paste it at the nib point + (w*0.42, -w*0.3))."""
+    h = int(w * 0.75); p = Pen(w, h)
+    p.poly([(w * 0.08, h * 0.92), (w * 0.2, h * 0.7), (w * 0.28, h * 0.78)], (220, 196, 120), lw=3)
+    p.poly([(w * 0.2, h * 0.7), (w * 0.86, h * 0.06), (w * 0.96, h * 0.16), (w * 0.28, h * 0.78)], (24, 30, 46), lw=4)
+    p.line([(w * 0.5, h * 0.46), (w * 0.62, h * 0.34)], (232, 184, 64), 6)
+    return p.img()
