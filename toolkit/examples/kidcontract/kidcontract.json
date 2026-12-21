@@ -1,0 +1,158 @@
+[
+[
+"a1",
+"Sooryavanshi can open for India tomorrow. He can't sign a contract.",
+1.0,
+0
+],
+[
+"a2",
+"So who signed for him?",
+1.0,
+0.45
+],
+[
+"b1",
+"November 2024. The IPL auction.",
+1.0,
+0
+],
+[
+"b2",
+"A thirteen-year-old from Bihar goes for one point one crore rupees.",
+1.0,
+0
+],
+[
+"b3",
+"At fourteen, he hits the youngest hundred in IPL history. In thirty-five balls.",
+1.0,
+0
+],
+[
+"b4",
+"And this July, at fifteen, he became India's youngest ever player.",
+0.95,
+0.2
+],
+[
+"c1",
+"But here's the twist.",
+0.95,
+0.4
+],
+[
+"c2",
+"Indian law says you must be eighteen to sign a contract.",
+0.95,
+0
+],
+[
+"c2b",
+"Section eleven of the Contract Act, from eighteen seventy-two.",
+1.0,
+0
+],
+[
+"c3",
+"So what happens if a child signs one anyway?",
+1.0,
+0.5
+],
+[
+"d1",
+"Calcutta. Eighteen ninety-five.",
+1.0,
+0
+],
+[
+"d2",
+"A young man named Dharmodas Ghose needs money.",
+1.0,
+0
+],
+[
+"d3",
+"He mortgages his property to a moneylender, for a twenty thousand rupee loan.",
+1.0,
+0
+],
+[
+"d4",
+"The lender's own agent knows he's under age.",
+1.0,
+0
+],
+[
+"d5",
+"Through his mother, Ghose goes to court.",
+1.0,
+0
+],
+[
+"d6",
+"In 1903, the Privy Council in London decides.",
+1.0,
+0.3
+],
+[
+"d7",
+"A minor's contract isn't weak. It's void. From day one.",
+0.92,
+0.2
+],
+[
+"d8",
+"The lender couldn't even get his money back.",
+0.95,
+0
+],
+[
+"e1",
+"That ruling still stands.",
+1.0,
+0
+],
+[
+"e2",
+"And the child labour law? It bans work under fourteen.",
+1.0,
+0
+],
+[
+"e3",
+"But it makes an exception for sport.",
+0.95,
+0
+],
+[
+"e4",
+"Cricket drew its own line in 2020. Fifteen, to play for a country.",
+1.0,
+0
+],
+[
+"e5",
+"He cleared it by ninety-nine days.",
+0.95,
+0.3
+],
+[
+"h1",
+"So who signs? The law's answer: a parent or guardian, for the child.",
+1.0,
+0
+],
+[
+"h2",
+"And courts hold it only when the deal is for the child's good.",
+0.95,
+0
+],
+[
+"k1",
+"He can sign autographs. Not contracts.",
+0.9,
+0
+]
+]
