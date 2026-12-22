@@ -3943,3 +3943,53 @@ def fountain_pen(w=300):
     p.poly([(w * 0.2, h * 0.7), (w * 0.86, h * 0.06), (w * 0.96, h * 0.16), (w * 0.28, h * 0.78)], (24, 30, 46), lw=4)
     p.line([(w * 0.5, h * 0.46), (w * 0.62, h * 0.34)], (232, 184, 64), 6)
     return p.img()
+
+
+# ---- 22 Dec 2026 (census reel): a census form on a phone, a village at night, a list with a ceiling
+@functools.lru_cache(maxsize=64)
+def census_phone(w=420, title='CENSUS 2027', rows=('Name', 'Age', 'Mobile (if any)', 'Bank accounts: how many?'), ticks=0):
+    """A generic phone showing a form: a header and question rows; the first `ticks` rows get a green tick. No real app or logo."""
+    h = int(w * 1.95); p = Pen(w, h); k = w / 420
+    p.rect([4, 4, w - 4, h - 4], (34, 34, 40), lw=5, r=int(w * 0.12))
+    p.rect([w * 0.06, h * 0.05, w * 0.94, h * 0.95], (246, 243, 236), ol=None, r=int(w * 0.07))
+    p.rect([w * 0.06, h * 0.05, w * 0.94, h * 0.15], (40, 64, 120), ol=None, r=int(w * 0.07)); p.rect([w * 0.06, h * 0.11, w * 0.94, h * 0.15], (40, 64, 120), ol=None)
+    p.text(title, w / 2, h * 0.10, int(34 * k), (255, 255, 255))
+    y = h * 0.19; rh = h * 0.115
+    for i, l in enumerate(rows):
+        p.rect([w * 0.10, y, w * 0.90, y + rh * 0.82], (255, 255, 255), ol=(196, 190, 178), lw=2, r=int(10 * k))
+        f = pfont(int(24 * k) * S); s = l
+        while f.getlength(s) / S > w * 0.56 and len(s) > 4: s = s[:-2]
+        if s != l: s = s.rstrip() + '…'
+        p.d.text(((w * 0.14) * S, (y + rh * 0.41) * S), s, font=f, fill=_c(INK), anchor='lm')
+        bx = w * 0.76; by = y + rh * 0.18; bs = rh * 0.46
+        p.rect([bx, by, bx + bs, by + bs], (226, 244, 230) if i < ticks else (255, 255, 255), ol=(46, 124, 84) if i < ticks else (170, 164, 150), lw=3, r=int(6 * k))
+        if i < ticks: p.line([(bx + bs * .2, by + bs * .52), (bx + bs * .42, by + bs * .76), (bx + bs * .82, by + bs * .24)], (46, 124, 84), int(6 * k))
+        y += rh
+    return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def village_night(width=1500, seed=11, ground=1250):
+    """A village at night: starry sky, a dark tree line and an earth ground from y `ground`. Stand count_house() on it."""
+    c = night_sky(width, H, seed=seed, n=160, top=(14, 18, 40), bottom=(52, 54, 92)).copy(); p = Pen(width, H); r = _rng(seed)
+    pts = [(-20, ground - 60)] + [(x, ground - 90 - r.uniform(0, 120) * (0.4 + 0.6 * ((x // 70) % 2))) for x in range(0, width + 80, 70)] + [(width + 20, ground - 60), (width + 20, ground + 5), (-20, ground + 5)]
+    p.poly(pts, (26, 34, 40), ol=None)
+    p.rect([-10, ground, width + 10, H], (92, 70, 54), ol=None)
+    for _ in range(70): x, y, q = r.uniform(0, width), r.uniform(ground + 20, H - 300), r.uniform(6, 16); p.ell([x, y, x + q * 1.8, y + q], (78, 60, 46), ol=None)
+    p.ell([width * 0.78, 330, width * 0.78 + 120, 450], (244, 238, 210), (200, 196, 170), 3)
+    c.alpha_composite(p.img()); return c
+
+
+@functools.lru_cache(maxsize=64)
+def cap_bar(w=900, filled=0.0, cap_label='LIMIT', fill_label='', title='', col=(46, 124, 84)):
+    """A white card with a horizontal bar that fills up to `filled` (0..1) and a red limit line at the right end."""
+    h = 300 if title else 230; p = Pen(w, h); p.rect([4, 4, w - 4, h - 4], (252, 250, 246), lw=4, r=24)
+    y0 = 70 if title else 30
+    if title: p.text(title, w / 2, 40, 38, INK)
+    x0, x1, by, bh = 40, w - 70, y0 + 30, 70
+    p.rect([x0, by, x1, by + bh], (232, 228, 218), lw=3, r=14)
+    if filled > 0: p.rect([x0, by, x0 + (x1 - x0) * min(1, filled), by + bh], col, lw=3, r=14)
+    p.line([(x1 + 10, by - 24), (x1 + 10, by + bh + 24)], (196, 52, 44), 8)
+    if fill_label: p.text(fill_label, x0 + (x1 - x0) * min(1, max(filled, .3)) / 2 + 10, by + bh / 2, 34, (255, 255, 255))
+    p.text(cap_label, x1 - 150, by + bh + 52, 32, (196, 52, 44))
+    return p.img()
