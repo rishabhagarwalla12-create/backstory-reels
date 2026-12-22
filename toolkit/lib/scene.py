@@ -603,7 +603,7 @@ def banner(lines, size=120, gold_words=(), w=960):
     `lines` is a tuple of strings; words listed in gold_words are drawn gold."""
     ims = []
     for l in lines:
-        parts = l.split(' '); pieces = [text_img(wd, 'anton', size, GOLD if wd.strip('.,?!').upper() in gold_words else WHITE) for wd in parts]
+        parts = l.split(' '); gw = {g.strip('.,?!').upper() for g in gold_words}; pieces = [text_img(wd, 'anton', size, GOLD if wd.strip('.,?!').upper() in gw else WHITE) for wd in parts]
         sp = int(size * 0.22); lw_ = sum(i.width for i in pieces) + sp * (len(pieces) - 1)
         row = Image.new('RGBA', (lw_, max(i.height for i in pieces)), (0, 0, 0, 0)); x = 0
         for i in pieces: row.alpha_composite(i, (x, 0)); x += i.width + sp
@@ -3992,4 +3992,25 @@ def cap_bar(w=900, filled=0.0, cap_label='LIMIT', fill_label='', title='', col=(
     p.line([(x1 + 10, by - 24), (x1 + 10, by + bh + 24)], (196, 52, 44), 8)
     if fill_label: p.text(fill_label, x0 + (x1 - x0) * min(1, max(filled, .3)) / 2 + 10, by + bh / 2, 34, (255, 255, 255))
     p.text(cap_label, x1 - 150, by + bh + 52, 32, (196, 52, 44))
+    return p.img()
+
+
+# ---- 22 Dec 2026 (Zorawar reel): falling snow and a bolt-on armour plate ----
+def snow(c, t, n=70, seed=3, speed=120, a=220):
+    """Snowflakes drifting down over the whole frame (y 230-1430); more n and speed for a blizzard."""
+    import random as _r
+    r = _r.Random(seed); pts = [(r.uniform(0, W), r.uniform(0, 1400), r.uniform(3, 8), r.uniform(.6, 1.4)) for _ in range(n)]
+    def fn(d, lay):
+        for x, y0, s_, sp in pts:
+            y = 230 + (y0 + t * speed * sp) % 1200; xx = x + math.sin(t * 1.5 + y0) * 20
+            d.ellipse([xx - s_, y - s_, xx + s_, y + s_], fill=(255, 255, 255, a))
+    overlay(c, fn)
+
+
+@functools.lru_cache(maxsize=8)
+def armour_plate(w=120, h=70):
+    """A grey bolted plate; drop a few onto light_tank() to show armour being added."""
+    p = Pen(w, h); p.rect([3, 3, w - 3, h - 3], (120, 124, 132), lw=4, r=6)
+    for x in (.2, .8):
+        for y in (.3, .7): p.ell([w * x - 5, h * y - 5, w * x + 5, h * y + 5], (80, 84, 92), ol=None)
     return p.img()
