@@ -4014,3 +4014,199 @@ def armour_plate(w=120, h=70):
     for x in (.2, .8):
         for y in (.3, .7): p.ell([w * x - 5, h * y - 5, w * x + 5, h * y + 5], (80, 84, 92), ol=None)
     return p.img()
+
+
+# ------------------------------------------------------------------ rivers and barrages (23 Dec 2026, Ganga water treaty reel)
+# river_map() sketch of a river crossing a border and splitting at a barrage (not a map) + flow() moving water along FULL/CAN,
+# barrage_mark()/border_mark() on it; barrage_scene(c, t, mood='day'|'dusk', open_) a front view of a barrage whose gates lift;
+# dry_world() a dried riverbed; timeline() a year line; lectern_pair() Dhaka/New Delhi lecterns; press_room(); letter_fly().
+import bisect as _bisect, random as _random
+from reel import envelope, prog
+WATER = (84, 150, 204); WATER_D = (44, 78, 120); FOAM = (236, 246, 255); SAND = (226, 204, 150)
+RIV = [(-60, 430), (120, 470), (300, 560), (470, 700)]
+MAIN = [(470, 700), (620, 800), (800, 880), (980, 940), (1140, 975)]
+CANAL = [(470, 700), (440, 860), (410, 1030), (390, 1190)]
+BX, BY = 470, 700
+
+
+def _path(pts):
+    P = curve(pts, 90); L = [0.0]
+    for a, b in zip(P, P[1:]): L.append(L[-1] + math.dist(a, b))
+    return P, L
+def path_at(path, s):
+    P, L = path; d = max(0.0, min(1.0, s)) * L[-1]; i = min(max(_bisect.bisect(L, d) - 1, 0), len(P) - 2)
+    f = (d - L[i]) / max(1e-6, L[i + 1] - L[i]); return P[i][0] + (P[i + 1][0] - P[i][0]) * f, P[i][1] + (P[i + 1][1] - P[i][1]) * f
+FULL = _path(RIV + MAIN[1:]); CAN = _path(CANAL)
+
+
+def flow(c, path, t, n=14, speed=0.06, r=7, col=FOAM, a=230, upto=1.0, seed=0):
+    """Water moving along a drawn river: short dashes travelling along `path` (from _path)."""
+    def fn(d, lay):
+        for i in range(n):
+            s = (i / n + t * speed + seed * 0.37) % 1
+            if s > upto: continue
+            x, y = path_at(path, s); d.ellipse([x - r * 1.7, y - r * 0.8, x + r * 1.7, y + r * 0.8], fill=col + (a,))
+    overlay(c, fn)
+
+
+@functools.lru_cache(maxsize=4)
+def river_map(canal=True):
+    """A sketch of a river crossing a border and splitting at a barrage (not a map): fields, the river, a feeder canal."""
+    im = Image.new('RGBA', (W, H), (226, 232, 196, 255)); p = Pen(W, H); r = _random.Random(4)
+    for i in range(46):
+        x, y, s = r.uniform(-60, W), r.uniform(240, 1440), r.uniform(70, 170)
+        col = (212, 224, 172) if i % 3 == 0 else ((236, 230, 192) if i % 3 == 1 else (222, 230, 182))
+        p.rect([x, y, x + s * 1.6, y + s], col, ol=col, lw=1, r=18)
+    for i in range(26):
+        x, y = r.uniform(0, W), r.uniform(260, 1420)
+        if min(math.dist((x, y), q) for q in FULL[0] + CAN[0]) < 90: continue
+        p.ell([x - 16, y - 16, x + 16, y + 16], (120, 160, 96), lw=3); p.line([(x, y + 16), (x, y + 30)], (110, 84, 60), 5)
+    P = FULL[0]; p.line(P, WATER_D, 94); p.line(P, WATER, 78); p.line(P, (120, 178, 222), 26)
+    if canal:
+        Q = CAN[0]; p.line(Q, WATER_D, 46); p.line(Q, WATER, 34)
+    im.alpha_composite(p.img()); return im
+
+
+def barrage_mark(c, x=BX, y=BY, s=1.0, alpha=1.0):
+    """The barrage as a bar across the river on river_map()."""
+    u = (0.8, 0.6); v = (-0.6, 0.8); L, Tk = 74 * s, 16 * s
+    pts = [(x + v[0] * L * sx + u[0] * Tk * sy, y + v[1] * L * sx + u[1] * Tk * sy) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    def fn(d, lay):
+        d.polygon(pts, fill=(196, 192, 182, int(255 * alpha)), outline=INK + (int(255 * alpha),), width=5)
+        for k in range(-3, 4):
+            cx, cy = x + v[0] * L * k / 4, y + v[1] * L * k / 4; d.line([(cx - u[0] * Tk, cy - u[1] * Tk), (cx + u[0] * Tk, cy + u[1] * Tk)], fill=INK + (int(255 * alpha),), width=3)
+    overlay(c, fn)
+
+
+def border_mark(c, s_at=0.66, p=1.0):
+    """A short dashed line across the river only, where it crosses the border."""
+    x, y = path_at(FULL, s_at); v = (-0.45, 0.89)
+    def fn(d, lay):
+        for k in range(-7, 7):
+            if k % 2: continue
+            a, b = k * 14 * p, (k + 1) * 14 * p
+            d.line([(x + v[0] * a, y + v[1] * a), (x + v[0] * b, y + v[1] * b)], fill=(196, 52, 44, 255), width=8)
+    overlay(c, fn)
+
+
+@functools.lru_cache(maxsize=6)
+def barrage_back(mood='day'):
+    top, bot = {'day': ((112, 170, 220), (234, 240, 236)), 'dusk': ((46, 44, 86), (232, 150, 104))}[mood]
+    im = sky(W, H, top, bot).copy(); p = Pen(W, H); r = _random.Random(9)
+    tree = (110, 144, 86) if mood == 'day' else (60, 70, 62)
+    p.rect([-10, 560, W + 10, 640], tree, ol=tree, lw=1)
+    for i in range(30):
+        x = r.uniform(-20, W + 20); s = r.uniform(30, 60); p.ell([x - s, 560 - s * 0.8, x + s, 560 + s * 0.6], tree, ol=tuple(v - 25 for v in tree), lw=3)
+    up = (70, 128, 182) if mood == 'day' else (54, 70, 110)
+    dn = WATER if mood == 'day' else (70, 92, 132)
+    p.rect([-10, 640, W + 10, 1000], up, ol=up, lw=1)
+    p.rect([-10, 1000, W + 10, H], dn, ol=dn, lw=1)
+    im.alpha_composite(p.img()); return im
+
+
+@functools.lru_cache(maxsize=4)
+def barrage_front(mood='day', sign='FARAKKA BARRAGE'):
+    p = Pen(W, H); con = (204, 198, 186) if mood == 'day' else (150, 146, 150)
+    for x in range(-20, W + 60, 124):
+        p.rect([x, 640, x + 38, 1010], con, lw=4)
+        p.poly([(x - 6, 1010), (x + 44, 1010), (x + 30, 1040), (x + 8, 1040)], tuple(v - 20 for v in con), lw=3)
+    p.rect([-10, 588, W + 10, 652], con, lw=5)
+    for x in range(0, W, 46): p.line([(x, 560), (x, 588)], INK, 5)
+    p.line([(-10, 560), (W + 10, 560)], INK, 6)
+    for x in (120, 540, 960):
+        p.line([(x, 560), (x, 470)], (70, 74, 84), 7); p.ell([x - 16, 456, x + 16, 480], (255, 236, 170) if mood == 'dusk' else (236, 236, 230), lw=3)
+    if sign:
+        p.rect([W / 2 - 220, 596, W / 2 + 220, 644], (40, 66, 110), lw=3, r=8); p.text(sign, W / 2, 620, 30, (255, 255, 255))
+    return p.img()
+
+
+def barrage_scene(c, t, mood='day', open_=1.0, sign='FARAKKA BARRAGE', zoom=1.0, dy=140):
+    """Front view of a river barrage: gates lift by `open_` (0..1) and water rushes out under them; `dy` lowers it."""
+    base = barrage_back(mood).copy()
+    def fn(d, lay):
+        for i, x in enumerate(range(-20, W + 60, 124)):
+            x0, x1 = x + 38, x + 124
+            gb = 930 - 250 * open_
+            d.rectangle([x0, 640, x1, 1000], fill=(54, 96, 146, 255) if mood == 'day' else (40, 54, 90, 255))
+            d.rectangle([x0 + 2, gb - 300, x1 - 2, gb], fill=(118, 132, 150, 255), outline=INK + (255,), width=4)
+            for k in range(1, 4): d.line([(x0 + 2, gb - 75 * k), (x1 - 2, gb - 75 * k)], fill=(90, 102, 118, 255), width=3)
+            if open_ > 0.02:
+                d.rectangle([x0, gb, x1, 1010], fill=(150, 200, 236, 255))
+                hh = 1010 - gb
+                for j in range(5):
+                    yy = gb + ((t * 260 + j * hh / 5 + i * 17) % max(1, hh))
+                    d.line([(x0 + 8 + j * 13, yy), (x0 + 8 + j * 13, min(1010, yy + 26))], fill=FOAM + (255,), width=5)
+        r = _random.Random(3)
+        for k in range(26):
+            x = r.uniform(0, W); sp = r.uniform(50, 110) * (0.4 + open_)
+            yy = 1020 + ((t * sp + k * 37) % 420); w_ = 30 + (yy - 1020) * 0.18
+            d.arc([x - w_, yy - 8, x + w_, yy + 8], 200, 340, fill=FOAM + (200,), width=4)
+    overlay(base, fn)
+    base.alpha_composite(barrage_front(mood, sign))
+    if dy:
+        top = base.getpixel((W // 2, 2)); sh = Image.new('RGBA', (W, H), top); sh.alpha_composite(base.crop((0, 0, W, H - dy)), (0, dy)); base = sh
+    if zoom != 1.0: base = view(base, x=0, y=0, zoom=zoom)
+    c.alpha_composite(base)
+
+
+@functools.lru_cache(maxsize=2)
+def dry_world():
+    """A river in a dry summer: a wide bed of cracked sand with a thin channel left, a country boat on the sand."""
+    im = sky(W, H, (226, 182, 118), (250, 236, 200)).copy(); p = Pen(W, H); r = _random.Random(12)
+    p.rect([-10, 600, W + 10, 680], (168, 156, 96), ol=(168, 156, 96), lw=1)
+    for i in range(14):
+        x = r.uniform(0, W); s = r.uniform(24, 46); p.line([(x, 640), (x, 600 - s)], (110, 84, 60), 5); p.ell([x - s, 600 - s * 1.8, x + s, 600 - s * 0.6], (150, 150, 80), lw=3)
+    p.rect([-10, 660, W + 10, H], SAND, ol=SAND, lw=1)
+    ch = [(600, 660), (560, 820), (640, 980), (520, 1180), (470, 1440)]
+    cp = curve(ch, 60); p.line(cp, (150, 130, 92), 40); p.line(cp, (110, 164, 206), 26)
+    for i in range(60):
+        x, y = r.uniform(0, W), r.uniform(700, 1430)
+        if min(math.dist((x, y), q) for q in cp) < 60: continue
+        pts = [(x, y)]
+        for k in range(3): pts.append((pts[-1][0] + r.uniform(-34, 34), pts[-1][1] + r.uniform(-18, 18)))
+        p.line(pts, (186, 156, 104), 4)
+    bx, by = 820, 1140
+    p.poly([(bx - 170, by - 30), (bx + 170, by - 46), (bx + 120, by + 30), (bx - 130, by + 34)], (150, 96, 60), lw=5)
+    p.line([(bx - 150, by - 26), (bx + 150, by - 40)], (196, 140, 90), 6); p.line([(bx + 40, by - 40), (bx + 120, by - 210)], (110, 80, 52), 7)
+    im.alpha_composite(p.img()); return im
+
+
+def timeline(c, t, t0, items, y=900, x0=120, x1=960, upto=99):
+    """A year line: items = [(year, label, style, start_offset)], each pops in at its time."""
+    overlay(c, lambda d, lay: d.line([(x0, y), (x1, y)], fill=INK + (255,), width=8))
+    n = len(items)
+    for i, (yr, lab, sty, dt) in enumerate(items[:upto]):
+        x = x0 + (x1 - x0) * (i + 0.5) / n
+        q = prog(t, t0 + dt, 0.35)
+        if q <= 0: continue
+        overlay(c, lambda d, lay, x=x: d.ellipse([x - 18, y - 18, x + 18, y + 18], fill=GOLD + (255,), outline=INK + (255,), width=5))
+        paste(c, text_img(yr, 'anton', 74, INK), x, y - 90, scale=0.6 + 0.4 * back(q), alpha=eo(q * 1.5))
+        paste(c, pill(lab, sty, 30), x, y + 80 + (i % 2) * 70, scale=0.6 + 0.4 * back(q), alpha=eo(q * 1.5))
+
+
+def lectern_pair(c, t, hot=None):
+    """Two lecterns, Dhaka on the left and New Delhi on the right, a speaker behind each; `hot` lifts one."""
+    for x, lab, ctry, shirt in ((290, 'DHAKA', 'bangladesh', (60, 110, 90)), (790, 'NEW DELHI', 'india', (90, 110, 160))):
+        on = hot is None or hot == ctry; a = 1.0 if on else 0.45
+        paste(c, person('office', shirt, 1 if ctry == 'india' else 2, 380), x, 880, alpha=a)
+        paste(c, lectern(330, lab), x, 1150, alpha=a)
+        paste(c, flag(ctry, 120), x + 175 * (1 if x > 540 else -1), 760, alpha=a)
+
+
+@functools.lru_cache(maxsize=1)
+def press_room():
+    im = Image.new('RGBA', (W, H), (232, 222, 202, 255)); p = Pen(W, H)
+    for x in range(0, W, 90): p.line([(x, 230), (x, 1300)], (222, 210, 188), 4)
+    p.rect([-10, 1300, W + 10, H], (150, 116, 86), ol=(150, 116, 86), lw=1)
+    p.rect([W / 2 - 4, 300, W / 2 + 4, 1300], (210, 196, 172), ol=(210, 196, 172), lw=1)
+    im.alpha_composite(p.img()); return im
+
+
+def letter_fly(c, t, t0, a=(860, 1080), b=(250, 420), dur=1.6):
+    q = eio(prog(t, t0, dur))
+    if q <= 0: return
+    x = a[0] + (b[0] - a[0]) * q; y = a[1] + (b[1] - a[1]) * q - 220 * math.sin(q * math.pi)
+    def fn(d, lay): envelope(d, x, y, 170, 112, col=GOLD, fill=(252, 248, 236, 255), open_=0.0, lw=6)
+    overlay(c, fn)
+
+
