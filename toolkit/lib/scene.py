@@ -4210,3 +4210,54 @@ def letter_fly(c, t, t0, a=(860, 1080), b=(250, 420), dur=1.6):
     overlay(c, fn)
 
 
+
+
+# ---------------------------------------------------------------- from 24 Dec 2026 (bank SMS reel)
+@functools.lru_cache(maxsize=256)
+def sms_phone(w=460, msgs=(), title='BANK ALERTS', silent=False):
+    """A generic phone with an SMS inbox: msgs = ((text, alpha 0..1, style), ...); style 'ok' | 'red' | 'ghost'.
+    silent=True draws a crossed bell on an empty screen."""
+    h = int(w * 1.95); p = Pen(w, h)
+    p.rect([4, 4, w - 4, h - 4], (34, 34, 40), lw=5, r=int(w * 0.12))
+    p.rect([w * 0.06, h * 0.05, w * 0.94, h * 0.95], (240, 238, 232), ol=None, r=int(w * 0.07))
+    p.rect([w * 0.06, h * 0.05, w * 0.94, h * 0.13], (40, 56, 110), ol=None, r=int(w * 0.07)); p.rect([w * 0.06, h * 0.10, w * 0.94, h * 0.13], (40, 56, 110), ol=None)
+    p.text(title, w / 2, h * 0.093, int(w * 0.065), (255, 255, 255))
+    im = p.img(); y = h * 0.17
+    for txt, a, sty in msgs:
+        if a <= 0.01: y += w * 0.21; continue
+        b = Pen(int(w * 0.84), int(w * 0.17)); fill = {'ok': (255, 255, 255), 'red': (255, 228, 222), 'ghost': (240, 238, 232)}[sty]
+        ol = {'ok': (196, 192, 184), 'red': (196, 52, 44), 'ghost': (150, 146, 140)}[sty]
+        b.rect([2, 2, w * 0.84 - 2, w * 0.17 - 2], fill, ol=ol, lw=3, r=int(w * 0.04))
+        b.text(txt, w * 0.42, w * 0.085, int(w * 0.06), INK if sty != 'ghost' else (130, 126, 120))
+        bi = b.img()
+        if a < 1: bi.putalpha(bi.getchannel('A').point(lambda v: int(v * a)))
+        im.alpha_composite(bi, (int(w * 0.08), int(y))); y += w * 0.21
+    if silent:
+        q = Pen(int(w * 0.5), int(w * 0.5)); s = w * 0.5
+        q.poly([(s * 0.25, s * 0.68), (s * 0.3, s * 0.35), (s * 0.5, s * 0.2), (s * 0.7, s * 0.35), (s * 0.75, s * 0.68)], (200, 196, 188), lw=4)
+        q.ell([s * 0.43, s * 0.68, s * 0.57, s * 0.8], (200, 196, 188), lw=4); q.line([(s * 0.18, s * 0.82), (s * 0.82, s * 0.18)], (196, 52, 44), 9)
+        im.alpha_composite(q.img(), (int(w * 0.25), int(h * 0.42)))
+    return im
+
+@functools.lru_cache(maxsize=8)
+def bank_card(w=300, col=(58, 78, 160)):
+    h = int(w * 0.63); p = Pen(w, h); p.rect([3, 3, w - 3, h - 3], col, lw=4, r=int(w * 0.07))
+    p.rect([w * 0.1, h * 0.3, w * 0.28, h * 0.52], (231, 184, 74), lw=3, r=6); p.rect([w * 0.1, h * 0.68, w * 0.9, h * 0.76], (220, 224, 240), ol=None, r=4)
+    p.text('CARD', w * 0.76, h * 0.2, int(w * 0.09), (255, 255, 255)); return p.img()
+
+@functools.lru_cache(maxsize=16)
+def mail_card(line, w=640):
+    h = int(w * 0.36); p = Pen(w, h); p.rect([3, 3, w - 3, h - 3], (252, 250, 244), lw=4, r=24)
+    p.rect([w * 0.05, h * 0.2, w * 0.27, h * 0.8], GOLD, lw=4, r=10); p.line([(w * 0.05 + 6, h * 0.22), (w * 0.16, h * 0.52), (w * 0.27 - 6, h * 0.22)], INK, 4)
+    p.text('EMAIL ALERT', w * 0.62, h * 0.33, int(w * 0.06), (120, 110, 100)); p.text(line, w * 0.62, h * 0.63, int(w * 0.068), INK); return p.img()
+
+@functools.lru_cache(maxsize=32)
+def day_strip(lit, n=5, w=880, hot=False):
+    """n day tiles (DAY 1..n); the first `lit` are filled."""
+    tw = (w - (n - 1) * 18) / n; p = Pen(w, int(tw * 1.1))
+    for i in range(n):
+        x = i * (tw + 18); on = i < lit
+        p.rect([x + 2, 2, x + tw - 2, tw * 1.1 - 2], (GOLD if not hot else (240, 120, 100)) if on else (60, 62, 74), lw=4, r=16)
+        p.text('DAY', x + tw / 2, tw * 0.32, int(tw * 0.2), INK if on else (170, 170, 180)); p.text(str(i + 1), x + tw / 2, tw * 0.72, int(tw * 0.42), INK if on else (170, 170, 180))
+    return p.img()
+

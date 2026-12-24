@@ -1,0 +1,172 @@
+[
+[
+"a1",
+"Your bank won't have to text you for small payments. From January first."
+],
+[
+"a2",
+"So how will you know if one isn't yours?",
+1.0,
+0.15
+],
+[
+"a1t",
+"From January, your bank texts you less. And pays you back more."
+],
+[
+"a2t",
+"So what's the catch?",
+1.0,
+0.15
+],
+[
+"b1",
+"Two thousand nine. Indians had started paying online with cards."
+],
+[
+"b2",
+"So the RBI made banks send an alert for online card payments.",
+1.0,
+0.0
+],
+[
+"b3",
+"Five thousand rupees and above.",
+0.95,
+0.2
+],
+[
+"b4",
+"By twenty seventeen, every electronic payment had to get a text."
+],
+[
+"c1",
+"Then came UPI.",
+1.0,
+0.2
+],
+[
+"c2",
+"In November alone, Indians made nearly twenty-five billion UPI payments."
+],
+[
+"c3",
+"About nine and a half thousand, every second.",
+0.95,
+0.0
+],
+[
+"c4",
+"Chai. An auto. Vegetables. Each one, a text."
+],
+[
+"d1",
+"Someone paid for all those texts.",
+1.0,
+0.2
+],
+[
+"d2",
+"Banks typically charged you fifteen to eighteen rupees a quarter."
+],
+[
+"d3",
+"Then in June, the RBI changed the rules."
+],
+[
+"d4",
+"No more charging for these texts."
+],
+[
+"d5",
+"Above five hundred rupees, the text is a must."
+],
+[
+"d6",
+"At five hundred or less? Your bank decides.",
+0.93,
+0.3
+],
+[
+"e1",
+"And banks have decided."
+],
+[
+"e2",
+"HDFC: no SMS for UPI payments up to five hundred, from January first."
+],
+[
+"e3",
+"ICICI: none for any electronic payment up to five hundred, from January seventh."
+],
+[
+"e4",
+"Canara: texts only for debits above two hundred.",
+1.0,
+0.2
+],
+[
+"f1",
+"So how will you know?",
+1.0,
+0.2
+],
+[
+"f2",
+"Your bank must still email you, for every payment."
+],
+[
+"f3",
+"If it has your email."
+],
+[
+"f4",
+"Your UPI app keeps the history."
+],
+[
+"f5",
+"But nothing buzzes in your pocket.",
+0.95,
+0.3
+],
+[
+"g1",
+"And here's the part most people missed.",
+1.0,
+0.2
+],
+[
+"g2",
+"The same rules decide who pays when money leaves without you."
+],
+[
+"g3",
+"If someone else's breach took it, report within five days. You lose nothing."
+],
+[
+"g4",
+"If you were tricked, the RBI will now cover most of it."
+],
+[
+"g5",
+"Eighty-five percent, up to twenty-five thousand rupees. Once in your life.",
+0.95,
+0.0
+],
+[
+"g6",
+"Until now, that clock started when your bank's text reached you."
+],
+[
+"g7",
+"From January, it starts when the money goes.",
+0.93,
+0.0
+],
+[
+"i1",
+"Below five hundred, your phone goes quiet. Your five-day clock doesn't.",
+0.9,
+0.0
+]
+]
