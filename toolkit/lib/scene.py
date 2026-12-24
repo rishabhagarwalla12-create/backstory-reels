@@ -4261,3 +4261,168 @@ def day_strip(lit, n=5, w=880, hot=False):
         p.text('DAY', x + tw / 2, tw * 0.32, int(tw * 0.2), INK if on else (170, 170, 180)); p.text(str(i + 1), x + tw / 2, tw * 0.72, int(tw * 0.42), INK if on else (170, 170, 180))
     return p.img()
 
+
+
+# ---------------------------------------------------------------- from 24 Dec 2026 7 PM (Christmas cake reel)
+CAKE_B = (124, 70, 40)
+def _bits(p, r, n, x0, x1, y0, y1, s=1.0):
+    for _ in range(n):
+        x = x0 + (x1 - x0) * r.random(); y = y0 + (y1 - y0) * r.random(); k = r.integers(0, 3)
+        col, rx, ry = (((198, 36, 48), 9, 9), ((58, 30, 30), 8, 6), ((238, 212, 160), 11, 6))[k]
+        p.ell([x - rx * s, y - ry * s, x + rx * s, y + ry * s], col, ol=None)
+
+
+@functools.lru_cache(maxsize=16)
+def plum_cake(w=420, plate=True, col=CAKE_B):
+    """A round, dark fruit cake from the side on a plate, studded with cherries, raisins and cashews (no icing)."""
+    h = int(w * 0.66); p = Pen(w, h); r = np.random.default_rng(83); s = w / 420
+    if plate: p.ell([w * 0.02, h * 0.74, w * 0.98, h * 0.98], (240, 236, 226), lw=4)
+    x0, x1, ty, by, ry = w * 0.1, w * 0.9, h * 0.3, h * 0.78, h * 0.12
+    top = tuple(max(0, v - 26) for v in col)
+    p.ell([x0, by - ry, x1, by + ry], col, lw=4); p.rect([x0, ty, x1, by], col, ol=None)
+    p.line([(x0, ty), (x0, by)]); p.line([(x1, ty), (x1, by)])
+    _bits(p, r, 22, x0 + 14 * s, x1 - 14 * s, ty + ry + 6 * s, by + ry * 0.4, s)
+    p.ell([x0, ty - ry, x1, ty + ry], top, lw=4); _bits(p, r, 9, x0 + 40 * s, x1 - 40 * s, ty - ry * 0.5, ty + ry * 0.5, s)
+    p.arc([x0 + 20 * s, ty - ry + 6 * s, x1 - 20 * s, ty + ry - 6 * s], 200, 300, (150, 96, 60), 4 * s)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def plum(w=150):
+    """A purple plum with a stem and a leaf."""
+    p = Pen(w, w * 1.1); h = w * 1.1
+    p.ell([w * 0.08, h * 0.2, w * 0.92, h * 0.98], (112, 46, 120), lw=4)
+    p.arc([w * 0.3, h * 0.24, w * 0.7, h * 0.94], 250, 290, (150, 90, 160), 4)
+    p.ell([w * 0.22, h * 0.36, w * 0.38, h * 0.5], (176, 120, 186), ol=None)
+    p.line([(w * 0.5, h * 0.24), (w * 0.56, h * 0.04)], (96, 70, 40), 6)
+    p.poly([(w * 0.56, h * 0.1), (w * 0.86, h * 0.02), (w * 0.74, h * 0.18)], (90, 160, 80), lw=3)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=8)
+def fruit_bowl(kind='raisins', w=260):
+    """A cream bowl heaped with dried fruit: raisins | currants | dates."""
+    h = int(w * 0.72); p = Pen(w, h); r = np.random.default_rng({'raisins': 1, 'currants': 2, 'dates': 3}[kind])
+    col, rx, ry, n = {'raisins': ((110, 56, 60), 13, 10, 40), 'currants': ((46, 30, 40), 8, 8, 70), 'dates': ((132, 70, 34), 24, 11, 20)}[kind]
+    s = w / 260
+    for _ in range(n):
+        a = r.random() * math.pi; rr = r.random() ** 0.6
+        x = w / 2 + math.cos(a) * rr * w * 0.38; y = h * 0.5 - math.sin(a) * rr * h * 0.36
+        p.ell([x - rx * s, y - ry * s, x + rx * s, y + ry * s], tuple(int(v + r.integers(-12, 12)) for v in col), lw=2)
+    p.poly([(w * 0.04, h * 0.48), (w * 0.96, h * 0.48), (w * 0.8, h * 0.94), (w * 0.2, h * 0.94)], (246, 240, 226), lw=4)
+    p.line([(w * 0.08, h * 0.58), (w * 0.92, h * 0.58)], (96, 140, 180), 5)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=8)
+def clay_pot(w=260, label=''):
+    """A terracotta pot (a home brew) with an optional paper label."""
+    h = int(w * 1.15); p = Pen(w, h)
+    p.ell([w * 0.06, h * 0.3, w * 0.94, h * 0.98], (192, 98, 58), lw=4)
+    p.rect([w * 0.3, h * 0.12, w * 0.7, h * 0.36], (180, 90, 52), lw=4)
+    p.rect([w * 0.24, h * 0.06, w * 0.76, h * 0.16], (204, 112, 70), lw=4, r=8)
+    p.arc([w * 0.16, h * 0.4, w * 0.84, h * 0.9], 200, 250, (226, 150, 110), 6)
+    if label:
+        p.rect([w * 0.2, h * 0.56, w * 0.8, h * 0.74], (246, 236, 206), lw=3, r=6); p.text(label, w / 2, h * 0.65, int(w * 0.09), INK)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def cashew_apple(w=180):
+    """A cashew apple (red-yellow fruit) with its kidney-shaped nut hanging below."""
+    h = int(w * 1.25); p = Pen(w, h)
+    p.poly([(w * 0.2, h * 0.12), (w * 0.8, h * 0.12), (w * 0.9, h * 0.5), (w * 0.72, h * 0.72), (w * 0.28, h * 0.72), (w * 0.1, h * 0.5)], (232, 92, 48), lw=4)
+    p.poly([(w * 0.5, h * 0.12), (w * 0.8, h * 0.12), (w * 0.9, h * 0.5), (w * 0.72, h * 0.72), (w * 0.5, h * 0.72)], (246, 176, 54), ol=None)
+    p.line([(w * 0.5, h * 0.12), (w * 0.8, h * 0.12), (w * 0.9, h * 0.5), (w * 0.72, h * 0.72), (w * 0.5, h * 0.72)], INK, 4)
+    p.ell([w * 0.3, h * 0.7, w * 0.7, h * 0.98], (150, 136, 104), lw=4); p.arc([w * 0.4, h * 0.8, w * 0.6, h * 1.02], 200, 340, INK, 3)
+    p.line([(w * 0.5, h * 0.12), (w * 0.5, h * 0.0)], (96, 70, 40), 6)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def small_banana(w=200):
+    """A small yellow banana."""
+    h = int(w * 0.6); p = Pen(w, h); pts = []
+    for k in range(13): a = math.pi * (0.15 + 0.7 * k / 12); pts.append((w / 2 - math.cos(a) * w * 0.44, h * 0.05 + math.sin(a) * h * 0.7))
+    inner = [(x, y - h * 0.26 * math.sin(math.pi * i / 12)) for i, (x, y) in enumerate(pts)]
+    p.poly(pts + inner[::-1], (246, 208, 64), lw=4); p.line([pts[0], (pts[0][0] - 10, pts[0][1] - 8)], (90, 70, 40), 8)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=8)
+def spice(kind='cinnamon', w=150):
+    """One spice: cinnamon (two rolled sticks) | nutmeg | cloves."""
+    p = Pen(w, w)
+    if kind == 'cinnamon':
+        for k, dy in enumerate((0.36, 0.58)):
+            p.rect([w * 0.08, w * (dy - 0.09), w * 0.92, w * (dy + 0.09)], (168, 96, 52), lw=3, r=8)
+            p.ell([w * 0.82, w * (dy - 0.09), w * 0.98, w * (dy + 0.09)], (200, 130, 80), lw=3); p.arc([w * 0.85, w * (dy - 0.05), w * 0.95, w * (dy + 0.05)], 0, 300, (120, 66, 34), 3)
+    elif kind == 'nutmeg':
+        p.ell([w * 0.14, w * 0.16, w * 0.86, w * 0.86], (150, 92, 52), lw=4)
+        for k in range(4): p.arc([w * (0.2 + k * 0.05), w * 0.2, w * (0.8 - k * 0.05), w * 0.82], 120, 330, (110, 62, 32), 3)
+    else:
+        for k in range(3):
+            x = w * (0.28 + 0.22 * k); p.line([(x, w * 0.34), (x + 6, w * 0.86)], (100, 58, 34), 9)
+            for a in range(4): p.ell([x - 16 + (a % 2) * 16, w * 0.18 + (a // 2) * 14, x + (a % 2) * 16, w * 0.32 + (a // 2) * 14], (120, 70, 40), lw=2)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def cake_tin(w=300):
+    """A round tin cake mould from the side."""
+    h = int(w * 0.5); p = Pen(w, h)
+    p.ell([w * 0.04, h * 0.56, w * 0.96, h * 0.96], (150, 156, 164), lw=4); p.rect([w * 0.04, h * 0.24, w * 0.96, h * 0.76], (176, 182, 190), ol=None)
+    p.line([(w * 0.04, h * 0.24), (w * 0.04, h * 0.76)]); p.line([(w * 0.96, h * 0.24), (w * 0.96, h * 0.76)])
+    p.ell([w * 0.04, h * 0.04, w * 0.96, h * 0.44], (120, 126, 134), lw=4); p.line([(w * 0.2, h * 0.5), (w * 0.2, h * 0.78)], (230, 234, 240), 8)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=2)
+def hammer(w=200):
+    p = Pen(w, w); p.rect([w * 0.44, w * 0.2, w * 0.56, w * 0.98], (150, 100, 60), lw=4, r=6); p.rect([w * 0.14, w * 0.04, w * 0.86, w * 0.26], (110, 114, 122), lw=4, r=6)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def sail_ship(w=420):
+    """A three-masted sailing ship from the side (sits on the waterline at its bottom)."""
+    h = int(w * 0.9); p = Pen(w, h)
+    p.poly([(w * 0.02, h * 0.72), (w * 0.98, h * 0.72), (w * 0.84, h * 0.96), (w * 0.14, h * 0.96)], (120, 70, 40), lw=4)
+    p.line([(w * 0.06, h * 0.8), (w * 0.94, h * 0.8)], (236, 200, 120), 5)
+    for k, x in enumerate((0.28, 0.5, 0.72)):
+        mh = (0.12, 0.04, 0.14)[k]; p.line([(w * x, h * 0.72), (w * x, h * mh)], (90, 56, 30), 7)
+        for j, (y0, y1, sw) in enumerate(((mh + 0.06, mh + 0.28, 0.1), (mh + 0.32, 0.66, 0.13))):
+            p.poly([(w * (x - sw), h * y0), (w * (x + sw), h * y0), (w * (x + sw * 1.1), h * y1), (w * (x - sw * 1.1), h * y1)], (246, 240, 222), lw=3)
+    p.poly([(w * 0.72, h * 0.04), (w * 0.84, h * 0.08), (w * 0.72, h * 0.12)], (190, 60, 60), lw=2)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=2)
+def bakery_world(width=1500):
+    """An old bakery inside: a brick oven on the left with a fire, shelves of glass biscuit jars, a wooden counter whose top
+    is at y 1300 (stand props on it at y ~1300). People stand behind the counter, feet hidden."""
+    c = Image.new('RGBA', (width, H), (0, 0, 0, 255)); p = Pen(width, H)
+    p.rect([-10, 180, width + 10, 1300], (238, 214, 172), ol=None)
+    for x in range(-10, width, 60): p.line([(x, 180), (x, 1300)], (226, 200, 158), 3)
+    for sy in (640, 900):
+        p.rect([520, sy, width + 10, sy + 24], (150, 98, 60), lw=4)
+        for i in range(8):
+            x = 560 + i * 120; jh = 150 if (i + sy // 100) % 2 else 120
+            p.rect([x, sy - jh, x + 92, sy - 2], (214, 232, 236), lw=4, r=12); p.rect([x - 4, sy - jh - 20, x + 96, sy - jh + 6], (176, 120, 70), lw=3, r=6)
+            for k in range(3): p.ell([x + 14 + k * 22, sy - 44 - (k % 2) * 30, x + 40 + k * 22, sy - 18 - (k % 2) * 30], (222, 170, 96), ol=(170, 120, 60), lw=2)
+    p.rect([20, 520, 480, 1300], (176, 82, 56), lw=5)
+    for y in range(540, 1300, 44):
+        for x in range(20 + (22 if (y // 44) % 2 else 0), 480, 88): p.rect([x, y, x + 86, y + 42], (190, 94, 64), ol=(150, 66, 44), lw=2)
+    p.ell([110, 820, 390, 1140], (40, 24, 20), lw=5); p.rect([110, 980, 390, 1240], (40, 24, 20), ol=None); p.line([(110, 980), (110, 1240)], INK, 5); p.line([(390, 980), (390, 1240)], INK, 5)
+    p.rect([-10, 1290, width + 10, 1330], (128, 82, 48), lw=4); p.rect([-10, 1330, width + 10, H + 10], (150, 98, 60), lw=4)
+    for x in range(30, width, 250): p.rect([x, 1370, x + 220, H + 10], (166, 112, 72), lw=4, r=8)
+    c.alpha_composite(p.img()); return c
+
+
+def fire(c, x, y, t, w=200):
+    for k in range(5):
+        ph = t * 7 + k * 1.3; fh = w * (0.6 + 0.25 * math.sin(ph)); fx = x + (k - 2) * w * 0.17
+        col = ((255, 196, 60), (246, 120, 40), (255, 220, 120))[k % 3]
+        overlay(c, lambda d, lay, fx=fx, fh=fh, col=col: d.polygon([(fx - w * 0.12, y), (fx + w * 0.12, y), (fx + 6 * math.sin(ph), y - fh)], fill=col + (230,)))
+
+
