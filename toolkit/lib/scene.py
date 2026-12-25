@@ -4426,3 +4426,46 @@ def fire(c, x, y, t, w=200):
         overlay(c, lambda d, lay, fx=fx, fh=fh, col=col: d.polygon([(fx - w * 0.12, y), (fx + w * 0.12, y), (fx + 6 * math.sin(ph), y - fh)], fill=col + (230,)))
 
 
+
+
+# ---- 25 Dec 2026, 1:30 PM (HTT-40 reel): a small two-seat propeller trainer
+@functools.lru_cache(maxsize=24)
+def trainer_plane(w=560, body=(246, 246, 248), stripe=(226, 104, 44), crew=True, old=False, ang=0, gear=True, mark='india', grey=False):
+    """Side view of a generic two-seat turboprop trainer facing right (no real roundels or marks): slim fuselage, low wing,
+    a bubble canopy with two seats one behind the other (old=True: a boxier piston trainer with side-by-side seats under a
+    short canopy), a nose propeller (`ang` turns the blades; draw it every frame for a spinning prop), tricycle wheels.
+    mark puts a small flag on the fin ('' for none). Wheels touch the bottom edge (on_ground works)."""
+    h = int(w * 0.46); p = Pen(w, h)
+    if grey: body, stripe = (206, 204, 198), (150, 146, 140)
+    glass, dark = (150, 196, 226), (60, 66, 80)
+    p.poly([(w * .05, h * .46), (w * .02, h * .10), (w * .10, h * .10), (w * .22, h * .42)], body, lw=3)             # fin
+    p.poly([(w * .02, h * .10), (w * .10, h * .10), (w * .115, h * .20), (w * .03, h * .20)], stripe, lw=3)           # fin tip
+    if old:
+        p.poly([(w * .04, h * .44), (w * .36, h * .36), (w * .80, h * .36), (w * .87, h * .42), (w * .87, h * .62), (w * .80, h * .66), (w * .40, h * .68), (w * .06, h * .54)], body, lw=3)
+        p.poly([(w * .48, h * .37), (w * .54, h * .20), (w * .70, h * .20), (w * .76, h * .37)], glass, lw=3)         # short canopy
+        heads = ((.585, .27), (.655, .27))
+    else:
+        p.poly([(w * .04, h * .44), (w * .34, h * .38), (w * .80, h * .40), (w * .88, h * .45), (w * .88, h * .58), (w * .80, h * .63), (w * .40, h * .66), (w * .06, h * .54)], body, lw=3)
+        p.poly([(w * .40, h * .39), (w * .46, h * .25), (w * .55, h * .19), (w * .70, h * .19), (w * .77, h * .30), (w * .80, h * .40)], glass, lw=3)  # long tandem canopy
+        p.line([(w * .60, h * .19), (w * .60, h * .40)], INK, 3)
+        heads = ((.53, .28), (.68, .28))
+    if crew:
+        for hx, hy in heads:
+            p.ell([w * hx - w * .026, h * hy - w * .018, w * hx + w * .026, h * hy + w * .034], (70, 84, 112), lw=2)      # helmet
+            p.ell([w * hx - w * .014, h * hy - w * .010, w * hx + w * .002, h * hy + w * .002], (150, 170, 200), ol=None)  # shine
+    p.rect([w * .08, h * .505, w * .84, h * .545], stripe, ol=None)                                                     # side stripe
+    p.poly([(w * .00, h * .44), (w * .17, h * .43), (w * .17, h * .48), (w * .01, h * .49)], body, lw=3)               # tailplane
+    p.poly([(w * .36, h * .58), (w * .64, h * .57), (w * .62, h * .64), (w * .34, h * .66)], (220, 222, 228) if not grey else (180, 178, 172), lw=3)  # wing
+    p.ell([w * .855, h * .42, w * .935, h * .61], stripe, lw=3)                                                         # spinner
+    if gear:
+        for x, l in ((.48, .66), (.80, .62)):
+            p.line([(w * x, h * l), (w * x, h * .80)], INK, 4); p.ell([w * x - w * .026, h * .76, w * x + w * .026, h * .90], (40, 40, 44), lw=2)
+    im = p.img()
+    if mark:
+        f = flag(mark, int(w * .06)); im.alpha_composite(f, (int(w * .05), int(h * .24)))
+    q = Pen(w, h); cx, cy = w * .92, h * .515; a = math.radians(ang); L = h * .34
+    q.ell([cx - w * .012, cy - L, cx + w * .012, cy + L], (120, 120, 126, 60), ol=None)                                   # prop blur
+    for s in (1, -1):
+        dy = math.cos(a) * L * s; dx = math.sin(a) * w * .015 * s
+        q.poly([(cx - 4, cy), (cx + dx - 5, cy + dy), (cx + dx + 5, cy + dy), (cx + 4, cy)], (52, 52, 58), ol=None)
+    im.alpha_composite(q.img()); return im.crop((0, 0, w, int(h * .91)))
