@@ -4469,3 +4469,24 @@ def trainer_plane(w=560, body=(246, 246, 248), stripe=(226, 104, 44), crew=True,
         dy = math.cos(a) * L * s; dx = math.sin(a) * w * .015 * s
         q.poly([(cx - 4, cy), (cx + dx - 5, cy + dy), (cx + dx + 5, cy + dy), (cx + 4, cy)], (52, 52, 58), ol=None)
     im.alpha_composite(q.img()); return im.crop((0, 0, w, int(h * .91)))
+
+
+# ---- from 25 Dec 2026, 7 PM (Ben Stokes, KKR captain reel)
+@functools.lru_cache(maxsize=8)
+def cbadge(w=150):
+    """A captain's armband badge: a gold disc with a C (no team marks)."""
+    p = Pen(w, w); p.ell([4, 4, w - 4, w - 4], (231, 184, 74), ol=(30, 24, 14), lw=6); p.ell([w * .14, w * .14, w * .86, w * .86], None, ol=(120, 86, 24), lw=3)
+    im = p.img(); t = text_img('C', 'anton', int(w * 0.62), (30, 24, 14)); im.alpha_composite(t, (int(w / 2 - t.width / 2), int(w / 2 - t.height / 2)))
+    return im
+
+
+@functools.lru_cache(maxsize=64)
+def year_tile(year, style='grey', sub='', w=176, ring=(78, 46, 138)):
+    """One season or year as a tile: grey (plain), gold (highlighted), red (flagged), or 'kkr' (grey with a thick coloured
+    ring, `ring`). `sub` is a small line under the year (a name). Lay 19 of them in rows of 5 for 2008-2026."""
+    bg = {'grey': (236, 232, 224), 'gold': (231, 184, 74), 'red': (214, 64, 52), 'kkr': (236, 232, 224)}[style]
+    fg = {'grey': (110, 104, 98), 'gold': (30, 24, 14), 'red': (255, 255, 255), 'kkr': ring}[style]
+    h = 120; p = Pen(w, h); p.rect([4, 4, w - 4, h - 4], bg, ol=ring if style == 'kkr' else (60, 52, 46), lw=9 if style == 'kkr' else 4, r=16)
+    p.text(year, w / 2, 48, 46, fg)
+    if sub: p.text(sub, w / 2, 92, 24, fg)
+    return p.img()
