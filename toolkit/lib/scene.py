@@ -4548,3 +4548,84 @@ def baby_bundle(w=150):
     p.arc([w * 0.66, h * 0.3, w * 0.86, h * 0.5], 20, 160, INK, 3)
     p.d.chord([(w * 0.58) * S, (h * 0.06) * S, (w - 4) * S, (h * 0.5) * S], 180, 360, fill=_c((246, 186, 196)))
     return p.img()
+
+
+# ---------------------------------------------------------------- dawn and sundials (26 Dec 2026 7 PM, the late-sunrise reel)
+def dawn_layers(width=1500, seed=5, light=0.0):
+    """A city rooftop at dawn, in two layers so a sun can rise between them: (sky, fg). light 0 = deep blue pre-dawn,
+    1 = a warm sunrise. fg has the skyline, water tank, clothesline, parapet and terrace (people stand at y 1360)."""
+    top = tuple(int(a + (b - a) * light) for a, b in zip((22, 28, 70), (70, 96, 168)))
+    bot = tuple(int(a + (b - a) * light) for a, b in zip((120, 86, 120), (252, 178, 112)))
+    sk = sky(width, H, top, bot).copy()
+    p = Pen(width, H); r = _rng(seed)
+    x = -20
+    bcol = tuple(int(a + (b - a) * light) for a, b in zip((30, 30, 52), (76, 62, 84)))
+    while x < width:
+        bw = int(r.integers(80, 170)); bh = int(r.integers(120, 330)); tp = 1120 - bh
+        p.rect([x, tp, x + bw, 1200], bcol, ol=(18, 16, 30), lw=2)
+        for wy in range(tp + 16, 1180, 34):
+            for wx in range(x + 12, x + bw - 18, 28):
+                if r.random() < 0.22 * (1 - light * 0.6): p.rect([wx, wy, wx + 12, wy + 16], (255, 214, 120, 200), ol=None)
+        x += bw + int(r.integers(4, 24))
+    tx = int(width * 0.78)
+    p.rect([tx - 70, 1010, tx + 70, 1170], (84, 86, 104), lw=4, r=10)
+    for k in range(3): p.line([(tx - 70, 1050 + k * 40), (tx + 70, 1050 + k * 40)], (64, 66, 84), 3)
+    for lx in (tx - 60, tx + 60): p.line([(lx, 1170), (lx, 1240)], (64, 66, 84), 6)
+    p.line([(width * 0.08, 1060), (width * 0.08, 1250)], (100, 92, 86), 6); p.line([(width * 0.46, 1050), (width * 0.46, 1250)], (100, 92, 86), 6)
+    p.line([(width * 0.08, 1066), (width * 0.27, 1082), (width * 0.46, 1056)], (160, 160, 160), 3)
+    for cx_, col in ((width * 0.15, (200, 90, 80)), (width * 0.22, (90, 140, 200)), (width * 0.36, (220, 190, 90))):
+        p.rect([cx_ - 34, 1078, cx_ + 34, 1150], col + (230,), (30, 30, 40), 2, r=4)
+    p.rect([-10, 1180, width + 10, 1250], (168, 146, 128), (60, 50, 46), 3)
+    for k in range(0, width, 120): p.line([(k, 1180), (k, 1250)], (136, 116, 104), 2)
+    p.rect([-10, 1250, width + 10, H + 10], (126, 112, 104), ol=None)
+    for k in range(0, width + 200, 160): p.line([(k, 1250), (k - 160, H)], (110, 98, 94), 2)
+    px = int(width * 0.6)
+    p.rect([px - 40, 1290, px + 40, 1360], (176, 90, 60), lw=3, r=6)
+    for k in range(7):
+        a = -1.2 + k * 0.4
+        p.ell([px + math.sin(a) * 34 - 16, 1250 - math.cos(a) * 20 - 14, px + math.sin(a) * 34 + 16, 1250 - math.cos(a) * 20 + 14], (70, 140, 76), lw=2)
+    return sk, p.img()
+
+
+def samrat_yantra(w=900):
+    """A giant stone sundial seen from the side, Jaipur-style: a triangular gnomon wall with a staircase up its slope
+    (the slope at Jaipur's latitude, 27 degrees), a small pavilion on top and a curved hour scale at its foot. Generic."""
+    h = int(w * 0.78); p = Pen(w, h); st, sh, ln = (224, 172, 120), (196, 142, 98), (150, 104, 70)
+    bx0, bx1, by = w * 0.04, w * 0.86, h * 0.92; ty = by - (bx1 - bx0) * math.tan(math.radians(27))
+    p.poly([(bx0, by), (bx1, by), (bx1, ty)], st, lw=5)
+    n = 16
+    for k in range(1, n):
+        q = k / n; x = bx0 + (bx1 - bx0) * q; y = by - (by - ty) * q
+        p.line([(x, y), (x, y + h * 0.03)], ln, 3); p.line([(x, y + h * 0.03), (x + (bx1 - bx0) / n, y + h * 0.03)], ln, 3)
+    p.rect([bx1 - w * 0.09, ty - h * 0.14, bx1 + w * 0.05, ty], (236, 196, 150), lw=4)       # pavilion
+    p.poly([(bx1 - w * 0.11, ty - h * 0.14), (bx1 - w * 0.02, ty - h * 0.24), (bx1 + w * 0.07, ty - h * 0.14)], (210, 150, 104), lw=4)
+    for k in range(3): p.rect([bx1 - w * 0.075 + k * w * 0.04, ty - h * 0.11, bx1 - w * 0.055 + k * w * 0.04, ty - h * 0.01], sh, lw=2)
+    p.rect([bx0 - w * 0.03, by, bx1 + w * 0.1, h - 4], sh, lw=4)                                 # plinth
+    return p.img()
+
+
+def quadrant(w=820, shadow=0.5):
+    """The curved hour scale of a big sundial, seen from the front, with hour marks and a shadow band at `shadow` (0-1)."""
+    h = int(w * 0.5); p = Pen(w, h); cx, cy, R = w / 2, -h * 0.55, w * 0.62
+    p.rect([2, 2, w - 2, h - 2], (230, 186, 140), lw=5, r=14)
+    for k in range(0, 61):
+        a = math.radians(-60 + k * 2); x0, y0 = cx + R * math.sin(a), cy + R * math.cos(a)
+        L = 46 if k % 5 == 0 else 22
+        x1, y1 = cx + (R + L) * math.sin(a), cy + (R + L) * math.cos(a)
+        p.line([(x0, y0), (x1, y1)], (120, 80, 54), 4 if k % 5 == 0 else 2)
+    a = math.radians(-60 + 120 * shadow); x0, y0 = cx + (R - 30) * math.sin(a), cy + (R - 30) * math.cos(a)
+    x1, y1 = cx + (R + 80) * math.sin(a), cy + (R + 80) * math.cos(a)
+    p.line([(x0, y0), (x1, y1)], (60, 40, 30, 200), 22)
+    return p.img()
+
+
+def time_card(rows, hot=-1, w=840, title='DELHI SUNRISE'):
+    """A white card of (label, time) rows; the `hot` row is gold."""
+    rh = 104; h = 120 + rh * len(rows); p = Pen(w, h); p.rect([3, 3, w - 3, h - 3], (252, 250, 246), lw=4, r=26)
+    im = p.img(); tt = text_img(title, 'anton', 52, INK); im.alpha_composite(tt, (int(w / 2 - tt.width / 2), 28))
+    for k, (lab, tm) in enumerate(rows):
+        y = 110 + k * rh
+        if k == hot: ImageDraw.Draw(im).rounded_rectangle([24, y, w - 24, y + rh - 14], radius=18, fill=GOLD + (255,))
+        a = ptext(lab, 40, INK); b = text_img(tm, 'anton', 70, RED if k == hot else INK)
+        im.alpha_composite(a, (50, int(y + (rh - 14) / 2 - a.height / 2))); im.alpha_composite(b, (int(w - 50 - b.width), int(y + (rh - 14) / 2 - b.height / 2)))
+    return im
