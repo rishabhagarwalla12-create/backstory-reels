@@ -4490,3 +4490,61 @@ def year_tile(year, style='grey', sub='', w=176, ring=(78, 46, 138)):
     p.text(year, w / 2, 48, 46, fg)
     if sub: p.text(sub, w / 2, 92, 24, fg)
     return p.img()
+
+
+# ---- 26 Dec 2026 (Humpy reel): flag2() adds China and Turkey; standings() a tournament table; podium(); baby_bundle()
+@functools.lru_cache(maxsize=16)
+def flag2(country='china', w=150):
+    """'china' (red, one big and four small gold stars) and 'turkey' (red, white crescent and star); else scene.flag()."""
+    if country not in ('china', 'turkey'): return flag(country, w)
+    h = int(w * 0.66); p = Pen(w, h); p.rect([2, 2, w - 2, h - 2], (222, 41, 16) if country == 'china' else (227, 10, 23), ol=None)
+    if country == 'china':
+        _star(p, w * 0.17, h * 0.27, h * 0.15, (255, 222, 0))
+        for (x, y) in ((0.33, 0.1), (0.4, 0.2), (0.4, 0.35), (0.33, 0.45)): _star(p, w * x, h * y, h * 0.05, (255, 222, 0))
+    else:
+        r = h * 0.25; cx = w * 0.4; cy = h / 2
+        p.ell([cx - r, cy - r, cx + r, cy + r], (255, 255, 255), ol=None)
+        r2 = r * 0.8; p.ell([cx - r2 + r * 0.25, cy - r2, cx + r2 + r * 0.25, cy + r2], (227, 10, 23), ol=None)
+        _star(p, w * 0.6, cy, h * 0.11, (255, 255, 255))
+    p.rect([2, 2, w - 2, h - 2], None, lw=3); return p.img()
+
+
+@functools.lru_cache(maxsize=32)
+def standings(title, rows, hot=-1, w=820, hot_col=(196, 52, 44), pts_title='PTS'):
+    """A tournament table card: rows = ((rank, name, points), ...); row `hot` is highlighted in hot_col.
+    A name of '' draws a grey bar (another player, not named)."""
+    rh = 74; h = 120 + rh * len(rows) + 24; p = Pen(w, h)
+    p.rect([3, 3, w - 3, h - 3], (252, 250, 246), lw=4, r=24)
+    p.rect([3, 3, w - 3, 100], (30, 34, 52), ol=None, r=24); p.rect([3, 60, w - 3, 100], (30, 34, 52), ol=None)
+    p.text(title, w / 2 - 50, 52, 40, WHITE); p.text(pts_title, w - 90, 52, 30, GOLD)
+    for i, (rk, nm, pt) in enumerate(rows):
+        y = 112 + i * rh
+        if i == hot: p.rect([16, y, w - 16, y + rh - 8], hot_col, ol=None, r=14)
+        col = WHITE if i == hot else INK
+        p.text(str(rk), 60, y + rh / 2 - 4, 34, col)
+        if nm: p.text(nm, w / 2 - 40, y + rh / 2 - 4, 36, col)
+        else: p.rect([150, y + 24, w - 230, y + rh - 32], (214, 210, 200), ol=None, r=10)
+        p.text(str(pt), w - 90, y + rh / 2 - 4, 36, col)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=8)
+def podium(w=560, hot=3, col=(232, 184, 64)):
+    """A three-step podium (2-1-3 from left); step `hot` glows gold, the others grey."""
+    h = int(w * 0.62); p = Pen(w, h); sw = w / 3
+    for k, (place, hh) in enumerate(((2, 0.62), (1, 0.85), (3, 0.45))):
+        x0 = k * sw + 6; y0 = h * (1 - hh)
+        p.rect([x0, y0, x0 + sw - 12, h - 4], col if place == hot else (196, 192, 184), lw=4, r=10)
+        p.text(str(place), x0 + sw / 2 - 6, y0 + 60 * w / 560, int(70 * w / 560), WHITE if place == hot else (120, 116, 110))
+    return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def baby_bundle(w=150):
+    """A baby wrapped in a pink blanket, seen from the side (generic)."""
+    h = int(w * 0.7); p = Pen(w, h)
+    p.ell([4, h * 0.25, w * 0.8, h - 4], (246, 186, 196), lw=4)
+    p.ell([w * 0.58, h * 0.08, w - 4, h * 0.72], SKIN[1], lw=4)
+    p.arc([w * 0.66, h * 0.3, w * 0.86, h * 0.5], 20, 160, INK, 3)
+    p.d.chord([(w * 0.58) * S, (h * 0.06) * S, (w - 4) * S, (h * 0.5) * S], 180, 360, fill=_c((246, 186, 196)))
+    return p.img()
