@@ -1,0 +1,200 @@
+[
+[
+"a1",
+"December means 'tenth month'. It's the twelfth.",
+1.0,
+0
+],
+[
+"a2",
+"Yet one calendar in India still says ten.",
+1.0,
+0.5
+],
+[
+"r1",
+"Go back to ancient Rome.",
+1.0,
+0
+],
+[
+"r2",
+"Its first calendar, legend says, had just ten months.",
+1.0,
+0
+],
+[
+"r3",
+"The year began in March, when armies marched.",
+1.0,
+0
+],
+[
+"r4",
+"So month seven was September. Eight, October. Nine, November.",
+1.0,
+0
+],
+[
+"r5",
+"And month ten? December.",
+0.93,
+0
+],
+[
+"r6",
+"Winter wasn't even a month.",
+0.95,
+0.5
+],
+[
+"r7",
+"Later, those empty days became two new months.",
+1.0,
+0
+],
+[
+"r8",
+"January and February. Tacked on after December.",
+0.95,
+0
+],
+[
+"w1",
+"So how did January jump to the front?",
+1.0,
+0.5
+],
+[
+"w2",
+"A war. In 154 BC, Spain rose up against Rome.",
+1.0,
+0
+],
+[
+"w3",
+"Rome's two consuls, its top officials, took charge on March fifteenth.",
+1.0,
+0
+],
+[
+"w4",
+"The uprising made them start early. On January first.",
+0.95,
+0
+],
+[
+"w5",
+"The change stuck. January became the start of the year.",
+1.0,
+0
+],
+[
+"c1",
+"Then came Julius Caesar.",
+1.0,
+0
+],
+[
+"c2",
+"To fix the calendar, he stretched one year to 445 days.",
+1.0,
+0
+],
+[
+"c3",
+"The longest year on record. The year of confusion.",
+0.95,
+0
+],
+[
+"b1",
+"But here's the twist.",
+1.0,
+0.4
+],
+[
+"b2",
+"For centuries, Britain started its year on March twenty-fifth.",
+1.0,
+0
+],
+[
+"b3",
+"A new law moved it to January.",
+1.0,
+0
+],
+[
+"b3b",
+"So seventeen fifty-one lasted just 282 days.",
+0.95,
+0
+],
+[
+"b4",
+"Then came September, seventeen fifty-two.",
+1.0,
+0
+],
+[
+"b4b",
+"Eleven days simply vanished.",
+0.93,
+0
+],
+[
+"b5",
+"The law covered the crown's lands in Asia too.",
+1.0,
+0
+],
+[
+"i1",
+"But India has a calendar of its own.",
+1.0,
+0.4
+],
+[
+"i2",
+"In nineteen fifty-seven, India adopted a national calendar.",
+1.0,
+0
+],
+[
+"i2b",
+"The Saka calendar.",
+0.95,
+0
+],
+[
+"i3",
+"It's in the Gazette of India and on All India Radio's news.",
+1.0,
+0
+],
+[
+"i4",
+"And its year starts in March. Just like Rome's first one.",
+0.95,
+0
+],
+[
+"i5",
+"Count from Chaitra, and month ten is Pausha.",
+0.95,
+0
+],
+[
+"i6",
+"It began on December twenty-second.",
+0.93,
+0.5
+],
+[
+"k1",
+"By India's own calendar, tonight really is the tenth month.",
+0.9,
+0
+]
+]

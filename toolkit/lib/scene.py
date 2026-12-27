@@ -4749,3 +4749,61 @@ def supermarket_world(width=1500, seed=31):
             else:
                 q = Pen(70, 70); q.ell([4, 4, 66, 66], [(210, 50, 50), (240, 150, 40), (120, 180, 60)][i % 3], lw=3); im.alpha_composite(q.img(), (x + 10 + (k % 4) * 56, 1060 + (k // 4) * 40))
     return im
+
+
+# ---- 27 Dec 2026 7 PM (December reel): rome_world() an ancient square with a columned temple, month_tile() a month as a
+# numbered tile (plain, gold, red, grey, ghost), old_street() shopfronts with no poles, wires or cars (for 1700s scenes)
+@functools.lru_cache(maxsize=4)
+def rome_world(width=1500, seed=31, label='SENATVS'):
+    """An ancient city square: sky, clouds, low hills, a big columned temple front with any label, and a stone-paved
+    square (people stand at GROUND). No modern towers, wires or cars."""
+    c = sky(width, H, (178, 200, 220), (240, 230, 206)).copy(); r = _rng(seed)
+    for i in range(3): c.alpha_composite(cloud(int(r.integers(220, 300)), i + seed), (int(i * width / 3 + r.integers(0, 120)), int(r.integers(300, 460))))
+    p = Pen(width, H)
+    p.poly([(0, 1080), (width * 0.2, 960), (width * 0.45, 1050), (width * 0.7, 940), (width, 1040), (width, GROUND), (0, GROUND)], (170, 178, 140), lw=3)
+    for k in range(9):
+        x = 60 + k * 180 + int(r.integers(-30, 30)); p.rect([x - 6, 960, x + 6, 1060], (110, 90, 60), lw=0)
+        p.ell([x - 26, 900, x + 26, 990], (96, 120, 80), lw=2)
+    c.alpha_composite(p.img())
+    b = bank(label, 900, (236, 228, 208)); c.alpha_composite(b, (int(width / 2 - 450), GROUND - b.height + 6))
+    q = Pen(width, H)
+    q.rect([-10, GROUND, width + 10, H + 10], (210, 196, 170), (90, 78, 60), 3)
+    for k in range(-200, width + 200, 140): q.line([(k, GROUND), (k - 220, H)], (186, 170, 146), 3)
+    for y in (GROUND + 120, GROUND + 300, GROUND + 480): q.line([(0, y), (width, y)], (186, 170, 146), 3)
+    c.alpha_composite(q.img())
+    return c
+
+
+def month_tile(name, num, style='plain', w=150):
+    """One month as a tile: a big number with a short name under it. style plain | gold | red | ghost (dashed, empty)."""
+    h = int(w * 1.05); p = Pen(w, h)
+    if style == 'ghost':
+        for k in range(0, int(2 * (w + h)), 26):
+            pass
+        p.rect([4, 4, w - 4, h - 4], (255, 255, 255, 60), ol=(255, 255, 255), lw=3, r=16)
+    else:
+        bg = {'plain': (252, 250, 246), 'gold': GOLD, 'red': (214, 64, 52), 'grey': (210, 206, 200)}[style]
+        p.rect([4, 4, w - 4, h - 4], bg, ol=INK, lw=4, r=16)
+    fg = (255, 255, 255) if style in ('red', 'ghost') else ((30, 24, 14) if style == 'gold' else INK)
+    if num: p.text(str(num), w / 2, h * 0.4, int(w * 0.42), fg)
+    if name: p.text(name, w / 2, h * 0.8, int(w * 0.15 if len(name) < 8 else w * 0.12), fg)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=2)
+def old_street(labels=('PRINTER', 'TAILOR', 'BAKER', 'INN', 'CHANDLER'), width=1500, seed=3):
+    """A street of old shopfronts with hills behind and a paved street: no poles, wires, cars or road markings."""
+    c = sky(width, H, (186, 200, 210), (238, 230, 212)).copy(); r = _rng(seed)
+    for i in range(4):
+        cw = int(r.integers(200, 300)); c.alpha_composite(cloud(cw, i + seed), (int(i * width / 4 + r.integers(0, 120)), int(r.integers(280, 460))))
+    c.alpha_composite(hills(width, 520, seed + 2), (0, GROUND - SHOP_H - 470))
+    x = -30; i = 0
+    while x < width:
+        c.alpha_composite(shop(labels[i % len(labels)], 300, SHOP_H, wall=i + seed, sign=i * 2 + seed, seed=i + seed), (x, GROUND - SHOP_H))
+        x += 296; i += 1
+    q = Pen(width, H)
+    q.rect([-10, GROUND, width + 10, H + 10], (200, 190, 172), (90, 78, 60), 3)
+    for k in range(-200, width + 200, 120): q.line([(k, GROUND), (k - 200, H)], (178, 166, 148), 3)
+    for y in (GROUND + 100, GROUND + 240, GROUND + 420): q.line([(0, y), (width, y)], (178, 166, 148), 3)
+    c.alpha_composite(q.img())
+    return c
