@@ -4629,3 +4629,123 @@ def time_card(rows, hot=-1, w=840, title='DELHI SUNRISE'):
         a = ptext(lab, 40, INK); b = text_img(tm, 'anton', 70, RED if k == hot else INK)
         im.alpha_composite(a, (50, int(y + (rh - 14) / 2 - a.height / 2))); im.alpha_composite(b, (int(w - 50 - b.width), int(y + (rh - 14) / 2 - b.height / 2)))
     return im
+
+
+# ---------------------------------------------------------------- 27 Dec 2026, fake-discount reel
+SALE_RED = (214, 58, 52)
+
+@functools.lru_cache(maxsize=8)
+def pressure_cooker(w=300):
+    """A generic steel pressure cooker from the side: body, lid, long black handle, whistle on top."""
+    h = int(w * 0.8); p = Pen(w, h); st, dk = (198, 202, 210), (150, 156, 166)
+    p.rect([w * 0.08, h * 0.34, w * 0.62, h * 0.96], st, lw=4, r=int(w * 0.05))
+    p.line([(w * 0.12, h * 0.55), (w * 0.58, h * 0.55)], (236, 238, 242), 6)
+    p.rect([w * 0.04, h * 0.26, w * 0.66, h * 0.38], dk, lw=4, r=int(w * 0.03))
+    p.rect([w * 0.6, h * 0.27, w * 0.98, h * 0.35], (40, 38, 44), lw=3, r=int(w * 0.03))
+    p.rect([w * 0.3, h * 0.14, w * 0.4, h * 0.27], (60, 58, 64), lw=3, r=4)
+    p.rect([w * 0.27, h * 0.06, w * 0.43, h * 0.15], (40, 38, 44), lw=3, r=6)
+    p.rect([w * 0.0, h * 0.62, w * 0.1, h * 0.7], (40, 38, 44), lw=3, r=4)
+    return p.img()
+
+
+def sticker(s='50% OFF', w=230, col=SALE_RED, fg=(255, 255, 255)):
+    """A round starburst sale sticker."""
+    return _sticker(s, w, col, fg)
+
+
+@functools.lru_cache(maxsize=16)
+def _sticker(s, w, col, fg):
+    p = Pen(w, w); cx = cy = w / 2; pts = []
+    for k in range(32):
+        r = w * (0.48 if k % 2 == 0 else 0.40); a = math.pi * 2 * k / 32
+        pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    p.poly(pts, col, lw=4)
+    im = p.img(); words = s.split(' ')
+    ims = [text_img(x, 'anton', int(w * 0.27), fg) for x in words]; hh = sum(i.height for i in ims) * 0.86; y = cy - hh / 2
+    for t_ in ims: im.alpha_composite(t_, (int(cx - t_.width / 2), int(y))); y += t_.height * 0.86
+    return im
+
+
+@functools.lru_cache(maxsize=32)
+def shop_phone(w=440, was='₹2,000', now='₹1,000', strike=1.0, prior=None, title='Pressure cooker, 5 litre', head='BIG SALE'):
+    """A phone on a generic shopping app's product page: picture, name, a struck 'was' price, the price now, and
+    (prior=...) the prior-price line the 2027 rules ask for. No real app's look or logo."""
+    h = int(w * 1.95); p = Pen(w, h)
+    p.rect([4, 4, w - 4, h - 4], (34, 34, 40), lw=5, r=int(w * 0.12))
+    p.rect([w * 0.06, h * 0.05, w * 0.94, h * 0.95], (250, 248, 244), ol=None, r=int(w * 0.07))
+    p.rect([w * 0.06, h * 0.05, w * 0.94, h * 0.13], SALE_RED, ol=None, r=int(w * 0.07))
+    p.rect([w * 0.06, h * 0.10, w * 0.94, h * 0.13], SALE_RED, ol=None)
+    p.text(head, w / 2, h * 0.093, int(w * 0.075), (255, 255, 255))
+    p.rect([w * 0.12, h * 0.16, w * 0.88, h * 0.47], (236, 232, 226), ol=(210, 204, 196), lw=2, r=int(w * 0.04))
+    p.text(title, w / 2, h * 0.51, int(w * 0.058), INK)
+    if prior is None:
+        p.rect([w * 0.18, h * 0.83, w * 0.82, h * 0.895], (240, 150, 50), lw=3, r=int(w * 0.04))
+        p.text('ADD TO CART', w / 2, h * 0.862, int(w * 0.06), (255, 255, 255))
+    im = p.img()
+    ck = pressure_cooker(int(w * 0.6)); im.alpha_composite(ck, (int(w / 2 - ck.width / 2), int(h * 0.315 - ck.height / 2)))
+    if was:
+        wt = text_img(was, 'anton', int(w * 0.13), (150, 144, 138)); wx, wy = int(w / 2 - wt.width / 2), int(h * 0.555)
+        im.alpha_composite(wt, (wx, wy))
+    if was and strike > 0:
+        d = ImageDraw.Draw(im); y0 = wy + wt.height * 0.55
+        d.line([(wx - 8, y0), (wx - 8 + (wt.width + 16) * strike, y0)], fill=SALE_RED + (255,), width=max(4, int(w * 0.014)))
+    nt = text_img(now, 'anton', int(w * 0.23), INK); im.alpha_composite(nt, (int(w / 2 - nt.width / 2), int(h * 0.62)))
+    if prior is not None:
+        d = ImageDraw.Draw(im); y0, y1 = int(h * 0.80), int(h * 0.92)
+        d.rounded_rectangle([int(w * 0.1), y0, int(w * 0.9), y1], radius=int(w * 0.04), fill=GOLD + (255,), outline=INK + (255,), width=3)
+        a = ptext(f'Prior price: {prior}', int(w * 0.08), INK); b = ptext('lowest in the last 30 days', int(w * 0.056), INK)
+        im.alpha_composite(a, (int(w / 2 - a.width / 2), int(y0 + (y1 - y0) * 0.12)))
+        im.alpha_composite(b, (int(w / 2 - b.width / 2), int(y0 + (y1 - y0) * 0.58)))
+    return im
+
+
+@functools.lru_cache(maxsize=8)
+def brochure(w=640, small=True):
+    """A supermarket's weekly offers page: one big banana tile (struck €1.69, now €1.29, 'price highlight') with the
+    small print 'Lowest price in the last 30 days: €1.29', and three greyed tiles. Generic, no logo."""
+    h = int(w * 1.3); p = Pen(w, h)
+    p.rect([3, 3, w - 3, h - 3], (254, 250, 238), lw=4, r=14)
+    p.rect([3, 3, w - 3, h * 0.12], (30, 70, 150), lw=4, r=14)
+    p.text('WEEKLY OFFERS', w / 2, h * 0.062, int(w * 0.075), (255, 255, 255))
+    p.rect([w * 0.06, h * 0.15, w * 0.94, h * 0.70], (255, 255, 255), lw=4, r=12)
+    for i in range(3):
+        x0 = w * (0.06 + i * 0.30); p.rect([x0, h * 0.74, x0 + w * 0.28, h * 0.96], (232, 228, 220), (190, 184, 176), 3, r=10)
+    im = p.img()
+    for k in range(4):
+        b = small_banana(int(w * 0.36)); im.alpha_composite(b.rotate(-18 + k * 12, expand=True, resample=Image.BICUBIC), (int(w * 0.10 + k * w * 0.035), int(h * 0.20 + k * h * 0.02)))
+    rib = pill('PRICE HIGHLIGHT', 'red', int(w * 0.045)); im.alpha_composite(rib, (int(w * 0.92 - rib.width), int(h * 0.17)))
+    wt = text_img('€1.69', 'anton', int(w * 0.10), (150, 144, 138)); wx, wy = int(w * 0.66 - wt.width / 2), int(h * 0.27)
+    im.alpha_composite(wt, (wx, wy)); d = ImageDraw.Draw(im)
+    d.line([(wx - 6, wy + wt.height * 0.75), (wx + wt.width + 6, wy + wt.height * 0.3)], fill=SALE_RED + (255,), width=6)
+    nt = text_img('€1.29', 'anton', int(w * 0.20), SALE_RED); im.alpha_composite(nt, (int(w * 0.66 - nt.width / 2), int(h * 0.36)))
+    if small:
+        st = ptext('Lowest price in the last 30 days: €1.29', int(w * 0.03), (90, 84, 78)); im.alpha_composite(st, (int(w / 2 - st.width / 2), int(h * 0.645)))
+    return im
+
+
+@functools.lru_cache(maxsize=4)
+def supermarket_world(width=1500, seed=31):
+    """A supermarket aisle: shelves of coloured packs, a FRUIT & VEG sign, fruit crates on the floor (front at GROUND)."""
+    p = Pen(width, H); r = _rng(seed)
+    p.rect([-10, 200, width + 10, 1250], (240, 234, 220), ol=None); p.rect([-10, 1250, width + 10, H + 10], (206, 206, 200), ol=None)
+    for k in range(14): p.line([(k * 120, 1250), (k * 120 - 180, H)], (186, 186, 180), 2)
+    p.line([(0, 1250), (width, 1250)], INK, 4)
+    for y in (480, 700, 920):
+        p.rect([30, y + 150, width - 30, y + 170], (150, 140, 130), lw=3)
+        x = 40
+        while x < width - 90:
+            bw = int(r.integers(50, 90)); bh = int(r.integers(90, 145))
+            col = [(214, 80, 60), (58, 98, 158), (240, 196, 70), (46, 124, 84), (230, 130, 50), (160, 90, 160), (250, 248, 240)][int(r.integers(0, 7))]
+            p.rect([x, y + 150 - bh, x + bw, y + 150], col, lw=3, r=4); x += bw + int(r.integers(4, 14))
+    for i in range(5):
+        x = 60 + i * 290; p.rect([x, 1110, x + 250, 1330], (176, 124, 76), lw=4, r=6)
+        for k in range(3): p.line([(x, 1160 + k * 55), (x + 250, 1160 + k * 55)], (140, 96, 58), 3)
+    im = p.img()
+    for i in range(5):
+        x = 60 + i * 290
+        for k in range(7):
+            if i % 2 == 0:
+                b = small_banana(120); im.alpha_composite(b.rotate(int(r.integers(-30, 30)), expand=True, resample=Image.BICUBIC), (x + 10 + (k % 4) * 52, 1050 + (k // 4) * 34))
+            else:
+                q = Pen(70, 70); q.ell([4, 4, 66, 66], [(210, 50, 50), (240, 150, 40), (120, 180, 60)][i % 3], lw=3); im.alpha_composite(q.img(), (x + 10 + (k % 4) * 56, 1060 + (k // 4) * 40))
+    return im
