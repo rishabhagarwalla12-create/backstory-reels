@@ -60,7 +60,7 @@ More informative and more interesting, but still easy to follow in one watch.
 ## COVER RULES (owner's feedback, 25 Nov 2026, mandatory)
 The profile grid must show what every reel is about. A bare number ("+12%", "10 DAYS") or a dark first frame is not enough.
 1. Every reel gets its own cover, made with `toolkit/cover.py`, and is published with it (Instagram `cover_url`, YouTube `thumbnail`).
-2. **Title = the topic in 3–6 words**, readable by someone who knows nothing yet: "Why *China* pays people to *shop*", "India's oil lasts only *10 days*", "Who *invented* the *weekend*?". Put 1–2 key words in gold with *asterisks*. A number is fine only inside a phrase that says what it is.
+2. **Title = the topic in 3–6 words**, readable by someone who knows nothing yet: "Why *China* pays people to *shop*", "India's oil lasts only *10 days*", "Who *invented* the *weekend*?". Put 1–2 key words in gold with *asterisks*; a phrase works too (`*world chess title*`; fixed in `cover.py` on 28 Dec 2026, when only a phrase's first and last words turned gold). A number is fine only inside a phrase that says what it is.
 3. **Kicker** (gold pill above the title), one of: YOUR MONEY, BUSINESS, INDIA, WORLD, HISTORY, HOW IT WORKS, TECH, CRIME & JUSTICE.
 4. The grid crops reels to the middle 3:4 (y 240–1680), so the script keeps everything inside y 330–1590. Don't add text outside that.
 5. Command (after the final mp4 exists):

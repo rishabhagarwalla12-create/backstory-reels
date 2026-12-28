@@ -38,9 +38,15 @@ def background(bg, t):
 
 
 def parse(title):
-    words = []
+    # A *phrase of several words* is gold throughout (fixed 28 Dec 2026: before, only its first and last words were).
+    words = []; inside = False
     for w in title.upper().split():
-        words.append((w.replace('*', ''), '*' in w))
+        core = w.strip('?!.,:;"\'')
+        starts, ends = core.startswith('*'), core.endswith('*') and len(core) > 1
+        gold = inside or '*' in w
+        if starts and not ends: inside = True
+        elif ends and not starts: inside = False
+        words.append((w.replace('*', ''), gold))
     return words
 
 
