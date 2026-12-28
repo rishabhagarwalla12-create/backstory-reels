@@ -1,0 +1,134 @@
+[
+[
+"hook1",
+"Arjun and Pragg can win a world title tonight.",
+1.0,
+0
+],
+[
+"hook2",
+"Magnus Carlsen wants it too. So who gets the crown?",
+1.0,
+0.5
+],
+[
+"set1",
+"This is the World Rapid Championship, in Istanbul.",
+1.0,
+0
+],
+[
+"set2",
+"Fifteen minutes on your clock for the whole game.",
+1.0,
+0
+],
+[
+"set2b",
+"Plus ten seconds a move.",
+1.0,
+0
+],
+[
+"set3",
+"Thirteen games in three days.",
+1.0,
+0
+],
+[
+"lead1",
+"After nine games, six players were tied on seven points.",
+1.0,
+0
+],
+[
+"lead2",
+"Two of them were Indian. One was Carlsen.",
+0.95,
+0
+],
+[
+"lead2b",
+"Arjun took bronze at this event last year.",
+1.0,
+0
+],
+[
+"lead3",
+"And one was just fifteen.",
+0.95,
+0.4
+],
+[
+"swiss1",
+"Here's the twist. Nobody gets knocked out.",
+0.95,
+0
+],
+[
+"swiss2",
+"Each round, you play someone on your own score.",
+1.0,
+0
+],
+[
+"swiss3",
+"Win, and you climb. Lose, and you sink.",
+1.0,
+0
+],
+[
+"swiss4",
+"So the leaders keep running into each other.",
+1.0,
+0.4
+],
+[
+"tie1",
+"And if two finish level? A play-off.",
+0.95,
+0.3
+],
+[
+"tie2",
+"Two games. Three minutes each.",
+1.0,
+0
+],
+[
+"tie3",
+"Three or more? A knockout. Sudden death.",
+1.0,
+0
+],
+[
+"tie4a",
+"First place pays seventy thousand euros.",
+1.0,
+0
+],
+[
+"tie4",
+"The prize money gets split. The crown doesn't.",
+0.94,
+0.3
+],
+[
+"end1",
+"India's last win? Viswanathan Anand, at forty-eight.",
+0.95,
+0
+],
+[
+"end2",
+"In Riyadh, three players tied for first. He won the play-off.",
+0.95,
+0.4
+],
+[
+"kick",
+"That was nine years ago. Today.",
+0.9,
+0
+]
+]
