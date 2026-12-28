@@ -4807,3 +4807,36 @@ def old_street(labels=('PRINTER', 'TAILOR', 'BAKER', 'INN', 'CHANDLER'), width=1
     for y in (GROUND + 100, GROUND + 240, GROUND + 420): q.line([(0, y), (width, y)], (178, 166, 148), 3)
     c.alpha_composite(q.img())
     return c
+
+
+# ---------------------------------------------------------------- used-car props (28 Dec 2026 1:30 PM, the used-vehicle ownership reel)
+@functools.lru_cache(maxsize=32)
+def hatchback(col=(196, 62, 52), w=380, reverse=False):
+    """A generic small boxy hatchback (an old 800cc city car), facing right; `reverse` lights the white reversing lamp."""
+    h = int(w * 0.56); p = Pen(w, h); s = w / 380
+    body = [(14, 172), (10, 124), (24, 54), (62, 40), (228, 38), (290, 98), (360, 108), (372, 146), (366, 172)]
+    p.poly([(x * s, y * s) for x, y in body], col, lw=4)
+    p.poly([(x * s, y * s) for x, y in [(36, 62), (112, 56), (112, 102), (30, 106)]], (170, 200, 214), lw=3)
+    p.poly([(x * s, y * s) for x, y in [(124, 56), (222, 52), (272, 100), (124, 102)]], (170, 200, 214), lw=3)
+    p.line([(118 * s, 54 * s), (118 * s, 166 * s)], tuple(max(0, v - 40) for v in col), 3)
+    p.rect([150 * s, 116 * s, 176 * s, 124 * s], (60, 60, 66), ol=None, r=3)
+    p.rect([352 * s, 116 * s, 370 * s, 132 * s], (250, 232, 150), lw=2)
+    p.rect([10 * s, 114 * s, 22 * s, 136 * s], (255, 255, 240) if reverse else (210, 60, 50), lw=2)
+    p.line([(18 * s, 150 * s), (364 * s, 150 * s)], (60, 58, 60), 5)
+    for wx in (84, 298): wheel(p, wx * s, 176 * s, 32 * s)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=32)
+def rc_owner(name='YOU', w=720, hot=True, sub='REGISTERED OWNER'):
+    """A generic vehicle registration card whose big row is the owner's name (no real numbers or emblems)."""
+    h = int(w * 0.62); p = Pen(w, h); s = w / 720
+    p.rect([4, 4, w - 4, h - 4], (232, 240, 226), lw=5, r=24); p.rect([4, 4, w - 4, 84 * s], (58, 98, 158), lw=5, r=24); p.rect([8, 50 * s, w - 8, 84 * s], (58, 98, 158), ol=None)
+    p.text('VEHICLE REGISTRATION', w / 2, 44 * s, int(38 * s))
+    p.rect([36 * s, 120 * s, 190 * s, 262 * s], (206, 218, 206), lw=3, r=10); im = hatchback((150, 150, 156), int(140 * s)); p.im.alpha_composite(im.resize((im.width * S, im.height * S)), (int(43 * s * S), int(160 * s * S)))
+    for i, b in enumerate((0.7, 0.45, 0.55)):
+        y = (140 + i * 48) * s; p.rect([222 * s, y - 10 * s, (222 + 420 * b) * s, y + 10 * s], (186, 196, 184), ol=None, r=8)
+    p.rect([36 * s, 296 * s, w - 36 * s, h - 30 * s], (255, 236, 170) if hot else (218, 228, 214), lw=4, r=14)
+    t = ptext(sub, int(24 * s) * S, (90, 86, 80)); p.im.alpha_composite(t, (int(60 * s * S), int(316 * s * S)))
+    t = text_img(name, 'anton', int(74 * s) * S, RED if hot else INK); p.im.alpha_composite(t, (int((w / 2) * S - t.width / 2), int(376 * s * S - t.height / 2)))
+    return p.img()
