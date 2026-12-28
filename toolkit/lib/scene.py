@@ -4840,3 +4840,175 @@ def rc_owner(name='YOU', w=720, hot=True, sub='REGISTERED OWNER'):
     t = ptext(sub, int(24 * s) * S, (90, 86, 80)); p.im.alpha_composite(t, (int(60 * s * S), int(316 * s * S)))
     t = text_img(name, 'anton', int(74 * s) * S, RED if hot else INK); p.im.alpha_composite(t, (int((w / 2) * S - t.width / 2), int(376 * s * S - t.height / 2)))
     return p.img()
+
+
+# ---------------------------------------------------------------- railways (28 Dec 2026 strategy session, for the fog-train reel)
+RAIL_Y = 1300   # rail top in rail_world(); stand loco()/coach() on it with on_ground(c, im, x, ground=RAIL_Y)
+
+
+@functools.lru_cache(maxsize=4)
+def rail_world(width=1500, night=False, wires=True, seed=131):
+    """A main line across north Indian farmland, from the side: tree line, mustard and wheat fields, a ballast
+    embankment with sleepers, one track (rail top y 1300) and overhead-wire masts (contact wire y ~922).
+    Made for fog: stack drift_fog() banks in front of and behind the train."""
+    c = (night_sky(width, H, 11, 120) if night else sky(width, H, (178, 190, 200), (226, 228, 224))).copy(); p = Pen(width, H); r = _rng(seed)
+    tree = (40, 54, 52) if night else (132, 156, 128); fld = (52, 64, 50) if night else (196, 196, 112)
+    x = -30
+    while x < width:   # distant tree line
+        tw = int(r.integers(60, 130)); th = int(r.integers(50, 120))
+        p.ell([x, 1150 - th, x + tw, 1170], tree, ol=None); x += int(tw * 0.7)
+    p.rect([-10, 1160, width + 10, H], fld, ol=None)
+    for k in range(5):   # field strips: mustard yellow and wheat green
+        y0 = 1166 + k * 16; col = ((60, 70, 52) if night else ((214, 198, 70) if k % 2 else (150, 176, 104)))
+        p.rect([-10, y0, width + 10, y0 + 10], col, ol=None)
+    bal, bal_dk = ((70, 66, 62), (52, 48, 46)) if night else ((150, 140, 128), (122, 112, 102))
+    p.poly([(-10, 1360), (width + 10, 1360), (width + 10, 1470), (-10, 1470)], bal_dk, ol=None)        # embankment face
+    p.rect([-10, 1300, width + 10, 1362], bal, ol=None)                                                  # ballast top
+    for xs in range(-10, width + 10, 34): p.rect([xs, 1318, xs + 22, 1330], (96, 84, 72) if not night else (60, 54, 50), ol=None)  # sleeper ends
+    p.rect([-10, 1292, width + 10, 1302], (92, 92, 100), ol=None); p.rect([-10, 1292, width + 10, 1295], (206, 208, 214), ol=None)   # rail, shiny top
+    p.rect([-10, 1470, width + 10, H], (64, 76, 58) if night else (128, 150, 104), ol=None)
+    if wires:
+        for mx in range(120, width, 360):
+            p.rect([mx - 7, 880, mx + 7, 1300], (120, 124, 130), ol=(70, 72, 78), lw=2)
+            p.line([(mx, 900), (mx + 120, 916)], (90, 92, 98), 5); p.line([(mx + 100, 908), (mx + 100, 924)], (90, 92, 98), 3)
+        p.line([(-10, 924), (width + 10, 924)], (60, 60, 66), 3); p.line([(-10, 898), (width + 10, 898)], (80, 80, 86), 2)
+    c.alpha_composite(p.img()); return c
+
+
+def _bogie(p, cx, base, s, wheels=3):
+    gap = 46 * s; x0 = cx - gap * (wheels - 1) / 2
+    p.rect([x0 - 30 * s, base - 64 * s, x0 + gap * (wheels - 1) + 30 * s, base - 40 * s], (44, 44, 50), lw=3, r=6)
+    for k in range(wheels):
+        wx = x0 + gap * k; p.ell([wx - 20 * s, base - 40 * s, wx + 20 * s, base], (60, 60, 66), lw=3); p.ell([wx - 6 * s, base - 26 * s, wx + 6 * s, base - 14 * s], (170, 170, 176), ol=None)
+
+
+@functools.lru_cache(maxsize=16)
+def loco(w=640, col=(178, 48, 42), band=(244, 220, 150), lit=True, pan=True):
+    """A generic Indian electric locomotive facing right (no real logo or number): sloped cab nose, cab window,
+    side grilles, a cream band, two three-wheel bogies, roof gear and a raised pantograph that meets rail_world's
+    wire when the loco stands on RAIL_Y. lit=True turns the headlight on (add beam() for the light in fog)."""
+    s = w / 640; h = int(380 * s); p = Pen(w, h); base = h; top = 140 * s; dk = tuple(max(0, v - 40) for v in col)
+    p.rect([14 * s, base - 76 * s, w - 14 * s, base - 58 * s], (52, 52, 58), lw=3)                                   # underframe
+    p.poly([(16 * s, top), (548 * s, top), (612 * s, top + 52 * s), (630 * s, base - 80 * s), (16 * s, base - 80 * s)], col, lw=5)
+    p.rect([18 * s, top + 96 * s, 626 * s, top + 122 * s], band, ol=None)                                            # cream band
+    p.line([(18 * s, top + 96 * s), (624 * s, top + 96 * s)], INK, 3); p.line([(18 * s, top + 122 * s), (628 * s, top + 122 * s)], INK, 3)
+    p.poly([(552 * s, top + 10 * s), (600 * s, top + 54 * s), (600 * s, top + 84 * s), (552 * s, top + 84 * s)], (176, 206, 222), lw=4)  # cab window
+    p.rect([524 * s, top + 22 * s, 544 * s, base - 90 * s], dk, lw=3, r=3)                                           # cab door
+    for k in range(5): p.rect([(110 + k * 78) * s, top + 20 * s, (168 + k * 78) * s, top + 80 * s], dk, lw=3, r=4)      # grilles
+    for k in range(5):
+        for j in range(4): p.line([((116 + k * 78) * s, top + (32 + j * 13) * s), ((162 + k * 78) * s, top + (32 + j * 13) * s)], (min(255, col[0] + 30), col[1], col[2]), 2)
+    p.ell([612 * s, top + 128 * s, 634 * s, top + 150 * s], (255, 246, 196) if lit else (150, 150, 140), lw=3)      # headlight
+    p.rect([60 * s, top - 18 * s, 520 * s, top + 2 * s], (130, 132, 138), lw=3, r=4)                                 # roof gear
+    if pan:
+        for px in (150 * s, 430 * s):
+            p.line([(px - 40 * s, top - 18 * s), (px + 10 * s, top - 74 * s), (px - 30 * s, top - 130 * s)], (70, 72, 78), 4)
+            p.line([(px - 70 * s, top - 132 * s), (px + 10 * s, top - 132 * s)], (70, 72, 78), 6)
+    _bogie(p, 150 * s, base, s); _bogie(p, 490 * s, base, s)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=16)
+def coach(w=560, col=(58, 98, 158), band=(240, 236, 226), lit=False, ac=False):
+    """A generic passenger coach (sleeper or AC; no number or logo): a row of windows, a door at each end, two
+    two-wheel bogies. lit=True for warm lit windows at night. Bottom = wheel bottom; stand it on RAIL_Y."""
+    s = w / 560; h = int(250 * s); p = Pen(w, h); base = h; top = 18 * s
+    p.rect([8 * s, base - 76 * s, w - 8 * s, base - 60 * s], (52, 52, 58), lw=3)
+    p.rect([6 * s, top, w - 6 * s, base - 80 * s], col, lw=5, r=10)
+    p.rect([8 * s, top + 104 * s, w - 8 * s, top + 120 * s], band, ol=None)
+    win = (255, 216, 130) if lit else (180, 208, 222)
+    for x0 in (14 * s, w - 58 * s): p.rect([x0, top + 16 * s, x0 + 44 * s, base - 86 * s], tuple(max(0, v - 30) for v in col), lw=3, r=4)   # doors
+    n = 6 if ac else 8; span = w - 150 * s
+    for k in range(n):
+        x0 = 75 * s + span * k / n; ww = span / n - 14 * s
+        p.rect([x0, top + 22 * s, x0 + ww, top + 82 * s], win, lw=3, r=4)
+        if not ac:
+            for j in range(1, 4): p.line([(x0 + ww * j / 4, top + 22 * s), (x0 + ww * j / 4, top + 82 * s)], INK, 2)
+    _bogie(p, 120 * s, base, s, 2); _bogie(p, w - 120 * s, base, s, 2)
+    return p.img()
+
+
+def beam(c, x, y, length=720, spread=150, alpha=0.55, col=(255, 244, 200)):
+    """A headlight cone from (x, y) to the right, fading out: in fog, draw it after the far fog banks and before the near ones."""
+    def fn(d, lay):
+        for k in range(10, 0, -1):
+            f = k / 10; L = length * f; sp = spread * f
+            d.polygon([(x, y - 8), (x + L, y - sp), (x + L, y + sp), (x, y + 8)], fill=tuple(col) + (int(30 * (1.1 - f)),))
+    overlay(c, fn, alpha)
+
+
+@functools.lru_cache(maxsize=16)
+def rail_signal(aspect='red', h=520, plate='S-14'):
+    """A generic colour-light signal on a post: three lamps (green, yellow, red from the top) under hoods, one lit with
+    a glow ('green', 'yellow', 'red' or 'off'), a number plate, black-and-white bands at the foot. Bottom = post foot."""
+    w = 180; p = Pen(w, h); cx = w / 2; head_h = 280
+    p.rect([cx - 9, head_h - 6, cx + 9, h], (150, 152, 158), lw=3)
+    for k in range(4): p.rect([cx - 11, h - 90 + k * 22, cx + 11, h - 68 + k * 22], (30, 30, 34) if k % 2 == 0 else (240, 240, 236), lw=2)
+    p.rect([cx - 46, 40, cx + 46, head_h], (28, 28, 32), lw=4, r=18)
+    cols = {'green': (70, 230, 120), 'yellow': (255, 206, 60), 'red': (240, 52, 44)}
+    for i, name in enumerate(('green', 'yellow', 'red')):
+        cy = 80 + i * 76; on = aspect == name
+        p.ell([cx - 26, cy - 26, cx + 26, cy + 26], cols[name] if on else (58, 58, 62), lw=3)
+        p.arc([cx - 36, cy - 38, cx + 36, cy + 30], 200, 340, (14, 14, 16), 7)
+    p.rect([cx - 40, head_h + 16, cx + 40, head_h + 52], (248, 246, 240), lw=3, r=4); p.text(plate, cx, head_h + 34, 20, INK)
+    if aspect in cols:   # soft glow composited over the head (drawn on its own layer so it blends)
+        from PIL import ImageFilter
+        cy = 80 + ('green', 'yellow', 'red').index(aspect) * 76; g = Image.new('RGBA', p.im.size, (0, 0, 0, 0))
+        ImageDraw.Draw(g).ellipse([(cx - 52) * S, (cy - 52) * S, (cx + 52) * S, (cy + 52) * S], fill=cols[aspect] + (120,))
+        p.im.alpha_composite(g.filter(ImageFilter.GaussianBlur(14 * S)))
+        p.ell([cx - 22, cy - 22, cx + 22, cy + 22], tuple(min(255, v + 50) for v in cols[aspect]), ol=None)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def sighting_board(h=300):
+    """The board a driver passes before a signal: yellow and black stripes on a post (painted luminous for fog)."""
+    w = 110; p = Pen(w, h)
+    p.rect([w / 2 - 7, 120, w / 2 + 7, h], (150, 152, 158), lw=3)
+    p.rect([10, 10, w - 10, 130], (250, 214, 40), lw=4)
+    for k in range(4): p.poly([(10, 34 + k * 30), (w - 10, 4 + k * 30), (w - 10, 18 + k * 30), (10, 48 + k * 30)], (30, 30, 34), ol=None)
+    p.rect([10, 10, w - 10, 130], None, lw=4)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=16)
+def detonator_rail(w=520, bang=0.0, seed=4):
+    """Close-up of a rail with a fog detonator strapped to its head (a small red disc with two lead clips).
+    bang 0-1: the wheel's hit, a yellow burst and smoke puffs growing with bang. Bottom = rail foot."""
+    h = 300; p = Pen(w, h); r = _rng(seed); base = h - 10
+    p.rect([0, base - 20, w, base], (92, 92, 100), lw=3)                       # foot
+    p.rect([w * 0.5 - w, base - 92, w * 1.5, base - 20], (104, 104, 112), ol=None); p.rect([0, base - 92, w, base - 20], (104, 104, 112), lw=3)
+    p.rect([0, base - 130, w, base - 92], (128, 128, 136), lw=3); p.rect([0, base - 130, w, base - 122], (214, 216, 222), ol=None)   # head, shiny top
+    cx = w / 2
+    if bang < 0.5:
+        p.rect([cx - 64, base - 120, cx - 44, base - 70], (150, 150, 156), lw=3); p.rect([cx + 44, base - 120, cx + 64, base - 70], (150, 150, 156), lw=3)   # lead clips
+        p.ell([cx - 56, base - 160, cx + 56, base - 124], (204, 46, 40), lw=4); p.ell([cx - 30, base - 154, cx + 30, base - 136], (232, 92, 70), ol=None)
+    if bang > 0:
+        R = 40 + 150 * bang; n = 14
+        pts = [(cx + (R if k % 2 == 0 else R * 0.45) * math.cos(k * math.pi / (n / 2)), base - 150 + (R if k % 2 == 0 else R * 0.45) * math.sin(k * math.pi / (n / 2)) * 0.8) for k in range(n)]
+        p.poly([(min(w, max(0, x)), max(0, y)) for x, y in pts], (255, 214, 60, int(255 * min(1, 1.6 - bang))), ol=(220, 120, 30), lw=4)
+        for k in range(5):
+            a = r.random() * math.pi; rr = 20 + 30 * r.random(); d_ = R * (0.6 + 0.5 * r.random())
+            px, py = cx + d_ * math.cos(a) * (1 if k % 2 else -1), base - 150 - d_ * 0.5 * math.sin(a)
+            p.ell([px - rr, py - rr, px + rr, py + rr], (226, 226, 226, int(200 * bang)), ol=None)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=32)
+def fog_pass(w=320, rows=(('SIGNAL', '500 m'), ('LEVEL CROSSING', '1.3 km'), ('SIGNAL', '2.1 km')), hot=0, speaking=False):
+    """A generic GPS fog device in the cab: dark case, a screen listing the next three landmarks with distances (the
+    top one glows when `hot`), a speaker grille, a stub antenna. speaking=True adds sound arcs for the voice warning."""
+    s = w / 320; h = int(460 * s); p = Pen(w, h)
+    p.rect([28 * s, 6 * s, 44 * s, 70 * s], (60, 60, 66), lw=3, r=6)
+    p.rect([10 * s, 54 * s, w - 10 * s, h - 10 * s], (44, 48, 56), lw=5, r=26)
+    p.rect([32 * s, 84 * s, w - 32 * s, 318 * s], (18, 30, 36), lw=3, r=10)
+    for i, (name, dist) in enumerate(rows[:3]):
+        y = 100 * s + i * 72 * s; on = i == 0 and hot
+        p.rect([42 * s, y, w - 42 * s, y + 60 * s], (255, 206, 60) if on else (34, 60, 64), ol=None, r=8)
+        fg = INK if on else (170, 236, 210); fs = int(22 * s)
+        while fs > 10 and (ptext(name, fs * S).width + ptext(dist, fs * S).width) / S > w - 128 * s: fs -= 1   # shrink long names to fit
+        t = ptext(name, fs * S, fg); p.im.alpha_composite(t, (int(54 * s * S), int(y * S + 30 * s * S - t.height / 2)))
+        t = ptext(dist, fs * S, fg); p.im.alpha_composite(t, (int((w - 54 * s) * S - t.width), int(y * S + 30 * s * S - t.height / 2)))
+    for k in range(4): p.line([(80 * s, (352 + k * 18) * s), (w - 80 * s, (352 + k * 18) * s)], (90, 96, 106), 4)
+    if speaking:
+        for k in range(3): p.arc([(w - 70 - k * 0) * s - (30 + k * 22) * s, (370 - 30 - k * 22) * s, (w - 70) * s + (30 + k * 22) * s, (370 + 30 + k * 22) * s], -50, 50, (255, 206, 60), 4)
+    return p.img()
