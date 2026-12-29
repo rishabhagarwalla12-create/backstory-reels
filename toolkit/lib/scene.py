@@ -5023,3 +5023,30 @@ def speed_tile(s, w=380, strike=False):
     p.text('KM/H', r, w * 0.72, int(w * 0.1), INK)
     if strike: p.line([(w * 0.18, w * 0.82), (w * 0.82, w * 0.18)], (200, 40, 36), w * 0.06)
     return p.img()
+
+
+# ---------------------------------------------------------------- seeds and results (29 Dec 2026 7 PM, the Pranav World Rapid reel)
+@functools.lru_cache(maxsize=8)
+def seed_grid(n=45, cols=9, hot=None, col=(255, 153, 51)):
+    """A field of n seeds as small grey circles in rows of `cols`; seed `hot` (default the last) is bigger, in `col`,
+    with its number on it. "44 players started above him" = seed_grid(45)."""
+    hot = n if hot is None else hot; rows = -(-n // cols); w = 120 + (cols - 1) * 97; h = 100 + (rows - 1) * 110
+    p = Pen(w, h)
+    for i in range(n):
+        r, k = divmod(i, cols); x = 60 + k * 97; y = 50 + r * 110
+        if i + 1 == hot: p.ell([x - 40, y - 40, x + 40, y + 40], col, lw=5)
+        else: p.ell([x - 30, y - 30, x + 30, y + 30], (196, 192, 184), lw=3)
+    im = p.img(); r, k = divmod(hot - 1, cols)
+    t = text_img(str(hot), 'anton', 44, WHITE); im.alpha_composite(t, (int(60 + k * 97 - t.width / 2), int(50 + r * 110 - t.height / 2)))
+    return im
+
+
+def result_cards(wins, draws, losses, w=270):
+    """Three count cards side by side, WINS (gold), DRAWS (white), DEFEATS (red), as one image; pop it in as a unit."""
+    h = int(w * 1.22); out = Image.new('RGBA', (w * 3 + 60, h), (0, 0, 0, 0))
+    for i, (n, lab, ol, fg) in enumerate(((wins, 'WINS', GOLD, GOLD), (draws, 'DRAWS', (150, 150, 158), WHITE), (losses, 'DEFEATS', RED, RED))):
+        card = Pen(w, h); card.rect([3, 3, w - 3, h - 3], (20, 22, 32, 240), ol=ol, lw=5, r=26); im = card.img()
+        b = text_img(str(n), 'anton', int(w * 0.63), fg); im.alpha_composite(b, (int(w / 2 - b.width / 2), int(h * 0.09)))
+        s = ptext(lab, int(w * 0.14), WHITE); im.alpha_composite(s, (int(w / 2 - s.width / 2), int(h * 0.79)))
+        out.alpha_composite(im, (i * (w + 30), 0))
+    return out
