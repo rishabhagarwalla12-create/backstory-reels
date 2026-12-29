@@ -1,0 +1,188 @@
+[
+[
+"a1",
+"Your train has GPS. In fog, it still crawls.",
+1.0,
+0
+],
+[
+"a2",
+"So why can't it just drive through?",
+1.0,
+0.5
+],
+[
+"b1",
+"This morning, trains into Delhi ran up to a hundred and forty minutes late.",
+1.0,
+0
+],
+[
+"b2",
+"One train to Mumbai was pushed back eleven hours.",
+1.0,
+0.3
+],
+[
+"c1",
+"The reason starts on one foggy morning.",
+1.0,
+0
+],
+[
+"c2",
+"January the second, twenty ten. Uttar Pradesh.",
+0.95,
+0
+],
+[
+"c3",
+"Eight AM, near Etawah.",
+1.0,
+0
+],
+[
+"c3b",
+"The Licchavi Express runs into a train that's standing still.",
+1.0,
+0
+],
+[
+"c4",
+"About an hour later, at Panki in Kanpur, it happens again.",
+1.0,
+0.3
+],
+[
+"c5",
+"The Gorakhdham Express hits the stationary Prayagraj Express.",
+1.0,
+0
+],
+[
+"c6",
+"Ten people died that morning. An inquiry was ordered.",
+0.95,
+0.6
+],
+[
+"d1",
+"So what does fog really take away?",
+1.0,
+0.5
+],
+[
+"d2",
+"Not the track. The signals.",
+0.95,
+0.3
+],
+[
+"d3",
+"A driver stops for a red light he can see.",
+1.0,
+0
+],
+[
+"d4",
+"In thick fog, he may see it only when he's almost there.",
+1.0,
+0.3
+],
+[
+"e1",
+"So the old fixes are loud.",
+1.0,
+0
+],
+[
+"e2",
+"Railwaymen clip detonators to the rail.",
+1.0,
+0
+],
+[
+"e2b",
+"When a wheel hits one, it bangs.",
+1.0,
+0
+],
+[
+"e3",
+"A line of lime on the track says a signal is coming.",
+1.0,
+0
+],
+[
+"e4",
+"This December, Jammu's railway division said it will still use them.",
+1.0,
+0.4
+],
+[
+"f1",
+"Then came the GPS box.",
+1.0,
+0
+],
+[
+"f2",
+"It's called Fog Pass. It knows where every signal and crossing is.",
+1.0,
+0
+],
+[
+"f3",
+"About five hundred metres before each one, it speaks.",
+1.0,
+0
+],
+[
+"f4",
+"By twenty twenty-four, India had nearly twenty thousand of them.",
+1.0,
+0
+],
+[
+"f5",
+"With one on board, the fog limit can rise from sixty to seventy-five.",
+1.0,
+0.3
+],
+[
+"g1",
+"So why does your train still crawl?",
+1.0,
+0.5
+],
+[
+"g2",
+"Look at what the box says when it starts.",
+1.0,
+0
+],
+[
+"g3",
+"Only an aid. The driver must still follow the rules.",
+0.95,
+0
+],
+[
+"g4",
+"Seventy-five is a ceiling. If he can't see, he goes slower.",
+0.95,
+0.3
+],
+[
+"g5",
+"Because there's one thing the box can't tell him.",
+0.95,
+0.5
+],
+[
+"h1",
+"It knows where the signal is. Not if it's red.",
+0.9,
+0
+]
+]
