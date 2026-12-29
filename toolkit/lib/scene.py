@@ -5012,3 +5012,14 @@ def fog_pass(w=320, rows=(('SIGNAL', '500 m'), ('LEVEL CROSSING', '1.3 km'), ('S
     if speaking:
         for k in range(3): p.arc([(w - 70 - k * 0) * s - (30 + k * 22) * s, (370 - 30 - k * 22) * s, (w - 70) * s + (30 + k * 22) * s, (370 + 30 + k * 22) * s], -50, 50, (255, 206, 60), 4)
     return p.img()
+
+
+@functools.lru_cache(maxsize=16)
+def speed_tile(s, w=380, strike=False):
+    """A round speed-limit sign (red ring, number, KM/H); strike=True crosses it out (an old limit). Added 29 Dec 2026, fog trains reel."""
+    p = Pen(w, w); r = w / 2
+    p.ell([6, 6, w - 6, w - 6], (250, 248, 242), ol=(200, 40, 36), lw=w * 0.09)
+    t = text_img(s, 'anton', int(w * 0.42) * 2, INK); p.im.alpha_composite(t, (int(w - t.width / 2), int(w * 0.92 - t.height / 2)))
+    p.text('KM/H', r, w * 0.72, int(w * 0.1), INK)
+    if strike: p.line([(w * 0.18, w * 0.82), (w * 0.82, w * 0.18)], (200, 40, 36), w * 0.06)
+    return p.img()
