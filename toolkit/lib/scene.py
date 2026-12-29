@@ -4327,6 +4327,48 @@ def clay_pot(w=260, label=''):
     return p.img()
 
 
+GRAPE_COL = {'green': ((150, 196, 84), (196, 226, 132)), 'purple': ((104, 52, 116), (164, 112, 176))}
+
+
+def _grape(p, cx, cy, r, col):
+    base, hi = GRAPE_COL[col]
+    p.ell([cx - r, cy - r, cx + r, cy + r], base, lw=3)
+    p.ell([cx - r * 0.55, cy - r * 0.6, cx - r * 0.1, cy - r * 0.15], hi, ol=None)
+
+
+@functools.lru_cache(maxsize=8)
+def grapes(w=240, col='green', leaf=True):
+    """A bunch of grapes hanging from a stem (col 'green' | 'purple'): rows of berries narrowing to a point.
+    Added 29 Dec 2026 (strategy session) for the twelve-grapes New Year's Eve reel."""
+    h = int(w * 1.3); p = Pen(w, h); r = w * 0.085; rows = [5, 4, 4, 3, 2, 1]
+    if leaf:
+        p.poly([(w * 0.52, h * 0.08), (w * 0.9, h * 0.0), (w * 0.98, h * 0.14), (w * 0.72, h * 0.2)], (86, 156, 74), lw=3)
+        p.line([(w * 0.55, h * 0.09), (w * 0.9, h * 0.07)], (60, 120, 54), 3)
+    p.line([(w * 0.5, h * 0.16), (w * 0.47, h * 0.02)], (110, 80, 44), 7)
+    y = h * 0.16 + r
+    for i, n in enumerate(rows):
+        off = (i % 2) * r * 0.3
+        for k in range(n):
+            cx = w / 2 + (k - (n - 1) / 2) * r * 1.85 + off; _grape(p, cx, y, r, col)
+        y += r * 1.62
+    return p.img()
+
+
+@functools.lru_cache(maxsize=16)
+def grape_dozen(eaten=0, w=960, col='green'):
+    """Twelve single grapes in two rows of six, one per midnight chime; the first `eaten` are dashed ghosts.
+    Animate eaten 0 -> 12 with the chimes (12 grapes, 12 chimes)."""
+    h = int(w * 0.36); p = Pen(w, h); r = w * 0.055
+    for i in range(12):
+        cx = w * (0.12 + 0.152 * (i % 6)); cy = h * (0.27 if i < 6 else 0.73)
+        if i < eaten:
+            for a in range(0, 360, 30): p.arc([cx - r, cy - r, cx + r, cy + r], a, a + 16, (150, 150, 150), 3)
+        else:
+            _grape(p, cx, cy, r, col)
+        p.text(str(i + 1), cx, cy + r + 18, int(w * 0.022), INK)
+    return p.img()
+
+
 @functools.lru_cache(maxsize=4)
 def cashew_apple(w=180):
     """A cashew apple (red-yellow fruit) with its kidney-shaped nut hanging below."""
