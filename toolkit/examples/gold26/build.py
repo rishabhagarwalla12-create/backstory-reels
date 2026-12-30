@@ -71,7 +71,7 @@ def qbox(c, t, t0):
 # the 2026 dollar path: only sourced points are tagged (end-2025 $4,318, Jan record $5,608, Nov ~$3,425, 28 Dec ~$3,604);
 # the months between are a straight sketch
 PATH26 = tuple([4318, 5608] + [5608 + (3425 - 5608) * k / 9 for k in range(1, 10)] + [3604])
-PATH13 = (1675, 1660, 1580, 1470, 1390, 1235, 1320, 1395, 1330, 1320, 1250, 1205)
+PATH13 = tuple(1670 + (1202 - 1670) * k / 11 for k in range(12))   # sketch: 2013's start (from -28%) to its $1,202 close
 
 
 @functools.lru_cache(maxsize=64)
@@ -210,7 +210,7 @@ def s_2013(c, t, cu):
             k = cu['y3']; pp = eo(prog(t, k, 1.6))
             pop_in(c, line_chart(PATH13, pp, 760, DOWN, 'GOLD, $ AN OUNCE, 2013', ((11, '-28%'),)), W / 2, 760, t, k)
             if t >= k + 1.8: stamp(c, 'WORST IN 30 YEARS', W / 2, 1110, t, k + 1.8, 70, RED, rot=-4)
-        src(c, 'Reuters via Business Standard (1 Jan 2014)', t, cu['y2'] + 0.4)
+        src(c, 'Reuters via Business Standard (1 Jan 2014); the line is a sketch', t, cu['y2'] + 0.4)
     elif t < cu['y6']:
         c.alpha_composite(view(OLDST, x=100 + 160 * eio((t - cu['y4']) / 8)))
         on_ground(c, person('elder', (230, 226, 214), skin=1, h=380), 860)
