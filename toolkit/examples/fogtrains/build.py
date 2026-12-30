@@ -17,7 +17,7 @@ SCENES = [('hook', ['a1', 'a2']), ('today', ['b1', 'b2']), ('y2010', ['c1', 'c2'
           ('why', ['g1', 'g2', 'g3', 'g4', 'g5']), ('end', ['h1'])]
 T = Timeline([r[:2] for r in LINES], DURS, SCENES, gap=0.3, scene_gap=0.45, lead=0.05, tail=0.3)
 CAP = {r[0]: r[1] for r in LINES}
-CAP.update({'b1': 'This morning, trains into Delhi ran up to 140 minutes late.', 'b2': 'One train to Mumbai was pushed back 11 hours.',
+CAP.update({'b1': 'On Tuesday morning, trains into Delhi ran up to 140 minutes late.', 'b2': 'One train to Mumbai was pushed back 11 hours.',
             'c2': 'January 2, 2010. Uttar Pradesh.', 'c3': '8 AM, near Etawah.', 'f3': 'About 500 metres before each one, it speaks.',
             'f4': 'By 2024, India had nearly 20,000 of them.', 'f5': 'With one on board, the fog limit can rise from 60 to 75 km/h.',
             'g3': '"Only an aid." The driver must still follow the rules.', 'g4': "75 is a ceiling. If he can't see, he goes slower."})

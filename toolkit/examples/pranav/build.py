@@ -293,7 +293,7 @@ def s_end(c, t, cu):
         run = max(0, t - 0.4)
         q = prog(t, 0.1, 0.4)
         paste(c, chess_clock(560, clock_str(180 - run * 30), '3:00', 'l'), W / 2, 760, scale=0.6 + 0.4 * back(q), alpha=eo(q))
-        pin(c, 'WORLD BLITZ · STARTS TODAY', 'gold', 48, W / 2, 440, t, 0.6)
+        pin(c, 'NEXT: THE WORLD BLITZ', 'gold', 48, W / 2, 440, t, 0.6)
         pin(c, '3 MINUTES + 2 SECONDS', 'light', 44, W / 2, 1060, t, 1.4)
         src_pill(c, 'Sources: The Logical Indian, 29 Dec 2026; NRI Globe, 21 Dec 2026 (3+2)', alpha=1, y=1400)
         return
