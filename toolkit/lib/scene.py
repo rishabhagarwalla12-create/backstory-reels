@@ -5092,3 +5092,22 @@ def result_cards(wins, draws, losses, w=270):
         s = ptext(lab, int(w * 0.14), WHITE); im.alpha_composite(s, (int(w / 2 - s.width / 2), int(h * 0.79)))
         out.alpha_composite(im, (i * (w + 30), 0))
     return out
+
+
+# 30 Dec 2026 (Avengers dubs reel): a generic long-necked dinosaur, facing right; mouth=1 for a smile.
+@functools.lru_cache(maxsize=16)
+def dino(w=520, col=(98, 168, 96), mouth=0):
+    """A generic friendly long-necked dinosaur, facing right (no film's design)."""
+    h = int(w * 0.95); p = Pen(w, h); s = w / 520
+    def P(pts): return [(x * s, y * s) for x, y in pts]
+    for lx in (150, 330):   # back legs
+        p.rect(P([(lx - 10, 330), (lx + 40, 470)])[0] + P([(lx + 40, 470)])[0], tuple(int(v * 0.8) for v in col), lw=4, r=14)
+    p.poly(P([(40, 330), (0, 300), (60, 300), (130, 250)]), col, lw=4)   # tail
+    p.ell(P([(90, 210), (420, 400)])[0] + P([(420, 400)])[0], col, lw=4)   # body
+    for lx in (190, 370): p.rect(P([(lx - 12, 340), (lx + 38, 480)])[0] + P([(lx + 38, 480)])[0], col, lw=4, r=14)
+    p.poly(P([(330, 250), (390, 60), (430, 50), (420, 110), (395, 280)]), col, lw=4)   # neck
+    p.ell(P([(380, 20), (500, 90)])[0] + P([(500, 90)])[0], col, lw=4)   # head
+    p.ell(P([(452, 36), (472, 56)])[0] + P([(472, 56)])[0], (255, 255, 255), lw=3); p.ell(P([(460, 42), (470, 52)])[0] + P([(470, 52)])[0], INK, ol=None)
+    if mouth: p.arc(P([(440, 50), (498, 84)])[0] + P([(498, 84)])[0], 20, 160, INK, 4)
+    for k in range(5): x = 170 + k * 50; p.ell(P([(x, 250 + k * 4), (x + 30, 270 + k * 4)])[0] + P([(x + 30, 270 + k * 4)])[0], tuple(min(255, int(v * 1.15)) for v in col), ol=None)
+    return p.img()
