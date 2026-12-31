@@ -5111,3 +5111,96 @@ def dino(w=520, col=(98, 168, 96), mouth=0):
     if mouth: p.arc(P([(440, 50), (498, 84)])[0] + P([(498, 84)])[0], 20, 160, INK, 4)
     for k in range(5): x = 170 + k * 50; p.ell(P([(x, 250 + k * 4), (x + 30, 270 + k * 4)])[0] + P([(x + 30, 270 + k * 4)])[0], tuple(min(255, int(v * 1.15)) for v in col), ol=None)
     return p.img()
+
+
+# ---------------------------------------------------------------- 31 Dec 2026, twelve-grapes reel
+@functools.lru_cache(maxsize=4)
+def spain_flag(w=150):
+    """Spain's flag simplified: red, a double-height yellow band, red (no coat of arms)."""
+    h = int(w * 0.66); p = Pen(w, h)
+    p.rect([2, 2, w - 2, h - 2], (198, 11, 30), ol=None); p.rect([2, h * 0.25, w - 2, h * 0.75], (255, 196, 0), ol=None)
+    p.rect([2, 2, w - 2, h - 2], None, lw=3); return p.img()
+
+
+def w2s(wx, wy, x, zoom, width=1500):
+    """Screen position of world point (wx, wy) under view(world, x=x, zoom=zoom)."""
+    x = int(clamp(x, 0, width - W))
+    if zoom <= 1.001: return wx - x, wy
+    cw, ch = W / zoom, H / zoom; cx, cy = x + W / 2, H * 0.45
+    return (wx - (cx - cw / 2)) * zoom, (wy - (cy - ch * 0.45)) * zoom
+
+
+@functools.lru_cache(maxsize=4)
+def sol_world(width=1500, night=True, seed=12):
+    """A city square at night in the style of Madrid's Puerta del Sol: a long three-storey old building with a small clock
+    tower on top (clock face centre at (width/2, 520), radius 70), street lamps and a paved square; people stand at GROUND."""
+    c = (night_sky(width, H, seed, 160) if night else sky(width, H, (176, 196, 214), (236, 230, 214))).copy()
+    p = Pen(width, H); cx = width / 2
+    wall = (214, 150, 112) if night else (226, 170, 128)
+    p.rect([cx - 640, 760, cx + 640, GROUND], wall, lw=4)
+    p.rect([cx - 660, 740, cx + 660, 770], (236, 226, 206), lw=4)
+    for row, y in enumerate((800, 960, 1120)):
+        for k in range(-6, 7):
+            if k == 0 and row == 2: continue
+            x = cx + k * 96
+            lit = (night and (k + row) % 3 != 0)
+            p.rect([x - 28, y, x + 28, y + 110], (255, 214, 120) if lit else (90, 84, 96), lw=3)
+            p.rect([x - 36, y + 108, x + 36, y + 120], (236, 226, 206), lw=2)
+    p.rect([cx - 70, 1190, cx + 70, GROUND], (96, 64, 46), lw=4, r=0)
+    p.poly([(cx - 70, 1190), (cx, 1130), (cx + 70, 1190)], (236, 226, 206), lw=3)
+    # clock tower
+    p.rect([cx - 110, 560, cx + 110, 760], (236, 226, 206), lw=4)
+    p.rect([cx - 90, 420, cx + 90, 600], (236, 226, 206), lw=4)
+    p.poly([(cx - 100, 420), (cx, 330), (cx + 100, 420)], (120, 120, 132), lw=4)
+    p.line([(cx, 330), (cx, 268)], INK, 5); p.ell([cx - 22, 250, cx + 22, 292], (200, 200, 210), lw=3)
+    for x in (cx - 560, cx - 280, cx + 280, cx + 560):
+        p.line([(x, GROUND), (x, GROUND - 240)], (40, 40, 48), 8)
+        p.ell([x - 22, GROUND - 270, x + 22, GROUND - 226], (255, 226, 150) if night else (236, 236, 236), lw=3)
+    c.alpha_composite(p.img())
+    q = Pen(width, H)
+    q.rect([-10, GROUND, width + 10, H + 10], (150, 140, 132) if night else (196, 186, 170), (60, 54, 50), 3)
+    for k in range(-200, width + 200, 140): q.line([(k, GROUND), (k - 220, H)], (128, 120, 112) if night else (176, 166, 150), 3)
+    for y in (GROUND + 120, GROUND + 300, GROUND + 480): q.line([(0, y), (width, y)], (128, 120, 112) if night else (176, 166, 150), 3)
+    c.alpha_composite(q.img())
+    return c
+
+
+@functools.lru_cache(maxsize=2)
+def vineyard_world(width=1500, seed=4):
+    """Rows of grape vines on wires across low hills, grape bunches hanging, a dirt track at GROUND."""
+    c = sky(width, H, (170, 196, 220), (246, 234, 206)).copy(); r = _rng(seed)
+    for i in range(3): c.alpha_composite(cloud(int(r.integers(220, 300)), i + seed), (int(i * width / 3 + r.integers(0, 120)), int(r.integers(300, 440))))
+    c.alpha_composite(hills(width, 520, seed + 2), (0, 640))
+    p = Pen(width, H)
+    p.rect([-10, 1000, width + 10, GROUND], (196, 170, 110), ol=None)
+    for row, (y, sc) in enumerate(((1040, 0.55), (1130, 0.75), (1240, 1.0))):
+        p.line([(0, y - 60 * sc), (width, y - 60 * sc)], (110, 96, 80), 2)
+        for k in range(0, width + 100, int(130 * sc)):
+            p.line([(k, y), (k, y - 90 * sc)], (110, 80, 50), 5 * sc)
+            p.ell([k - 60 * sc, y - 130 * sc, k + 60 * sc, y - 50 * sc], (92, 150, 70), lw=2)
+            for j in range(3):
+                gx = k - 30 * sc + j * 30 * sc; gy = y - 52 * sc
+                for m in range(3): _grape(p, gx + (m - 1) * 7 * sc, gy + m * 9 * sc, 7 * sc, 'purple' if (k // 130 + j) % 2 else 'green')
+    p.rect([-10, GROUND - 20, width + 10, H + 10], (176, 146, 98), (110, 90, 60), 3)
+    c.alpha_composite(p.img())
+    return c
+
+
+@functools.lru_cache(maxsize=4)
+def grape_crate(w=200, col='green'):
+    """A wooden crate heaped with grapes."""
+    h = int(w * 0.75); p = Pen(w, h)
+    for k in range(9): _grape(p, w * (0.14 + 0.09 * k), h * 0.26 + (k % 2) * 8, w * 0.07, col)
+    for k in range(7): _grape(p, w * (0.2 + 0.1 * k), h * 0.14, w * 0.07, col)
+    p.rect([4, h * 0.32, w - 4, h - 4], (196, 140, 80), lw=4)
+    for y in (0.53, 0.75): p.line([(4, h * y), (w - 4, h * y)], (150, 100, 56), 3)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=4)
+def champagne_flute(w=60, fill='champagne'):
+    """A champagne flute."""
+    h = int(w * 2.6); p = Pen(w, h)
+    p.poly([(w * 0.18, 4), (w * 0.82, 4), (w * 0.66, h * 0.55), (w * 0.34, h * 0.55)], (246, 226, 150), (90, 80, 60), 3)
+    p.line([(w * 0.5, h * 0.55), (w * 0.5, h * 0.9)], (120, 120, 130), 4); p.line([(w * 0.2, h * 0.92), (w * 0.8, h * 0.92)], (120, 120, 130), 5)
+    return p.img()
