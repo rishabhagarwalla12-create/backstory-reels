@@ -5204,3 +5204,74 @@ def champagne_flute(w=60, fill='champagne'):
     p.poly([(w * 0.18, 4), (w * 0.82, 4), (w * 0.66, h * 0.55), (w * 0.34, h * 0.55)], (246, 226, 150), (90, 80, 60), 3)
     p.line([(w * 0.5, h * 0.55), (w * 0.5, h * 0.9)], (120, 120, 130), 4); p.line([(w * 0.2, h * 0.92), (w * 0.8, h * 0.92)], (120, 120, 130), 5)
     return p.img()
+
+
+# ---- 1 Jan 2027 (TRAI outage reel): a phone's signal state, mobile cells, a 24-hour day track, an operator's name card
+
+
+_SIG_GREEN = (36, 130, 80)
+
+
+@functools.lru_cache(maxsize=64)
+def sig_phone(w=420, bars=0, big='NO SERVICE', sub='', col=(190, 60, 60)):
+    """A generic phone: status bar with signal bars (0 = crossed), a big status word on the screen."""
+    h = int(w * 1.95); p = Pen(w, h)
+    p.rect([4, 4, w - 4, h - 4], (34, 34, 40), lw=5, r=int(w * 0.12))
+    p.rect([w * 0.06, h * 0.05, w * 0.94, h * 0.95], (238, 236, 230), ol=None, r=int(w * 0.07))
+    bx, by = w * 0.66, h * 0.085
+    for k in range(4):
+        x = bx + k * w * 0.055; top = by - w * 0.02 * (k + 1)
+        p.rect([x, top, x + w * 0.035, by + w * 0.02], (40, 40, 48) if k < bars else (190, 188, 182), ol=None, r=2)
+    if bars == 0: p.line([(bx - w * 0.02, by + w * 0.03), (bx + w * 0.22, by - w * 0.1)], RED, int(w * 0.018))
+    # big tower-with-cross icon
+    cx, cy, s = w / 2, h * 0.36, w * 0.5
+    p.line([(cx, cy - s * 0.35), (cx - s * 0.22, cy + s * 0.4)], (60, 60, 70), int(w * 0.02)); p.line([(cx, cy - s * 0.35), (cx + s * 0.22, cy + s * 0.4)], (60, 60, 70), int(w * 0.02))
+    p.line([(cx - s * 0.12, cy + s * 0.05), (cx + s * 0.12, cy + s * 0.05)], (60, 60, 70), int(w * 0.015)); p.ell([cx - s * 0.06, cy - s * 0.42, cx + s * 0.06, cy - s * 0.3], (60, 60, 70), ol=None)
+    if bars == 0:
+        p.line([(cx - s * 0.42, cy - s * 0.42), (cx + s * 0.42, cy + s * 0.42)], RED, int(w * 0.03))
+    else:
+        for r_ in (0.2, 0.32):
+            p.d.arc([(cx - s * r_) * S, (cy - s * 0.36 - s * r_) * S, (cx + s * r_) * S, (cy - s * 0.36 + s * r_) * S], 220, 320, fill=_SIG_GREEN + (255,), width=int(w * 0.015 * S))
+    p.text(big, w / 2, h * 0.64, int(w * 0.1), col)
+    if sub: p.text(sub, w / 2, h * 0.73, int(w * 0.062), (90, 90, 96))
+    return p.img()
+
+
+@functools.lru_cache(maxsize=8)
+def op_card(name, w=420, col=(58, 78, 160)):
+    """A plain operator name on a card (no logos)."""
+    p = Pen(w, 150); p.rect([4, 4, w - 4, 146], (252, 250, 244), ol=INK, lw=4, r=26); p.rect([4, 4, 40, 146], col, ol=None, r=12)
+    p.text(name, w / 2 + 16, 75, 54 if len(name) < 10 else 44, INK); return p.img()
+
+
+HEX_R = 44
+def hex_pts(cx, cy, r): return [(cx + r * math.cos(math.radians(60 * k + 30)), cy + r * math.sin(math.radians(60 * k + 30))) for k in range(6)]
+HEX_CELLS = [(col, row) for row in range(7) for col in range(10)]
+DEAD7 = (12, 27, 35, 44, 51, 58, 66)   # 7 of 70 = 10%
+
+
+@functools.lru_cache(maxsize=64)
+def hex_grid(dead=(), all_dead=False, w=960):
+    """70 mobile cells as hexagons (10 x 7); `dead` indices go dark red."""
+    r = HEX_R; dx = r * math.sqrt(3); dy = r * 1.5; gw = int(dx * 10.5 + 20); gh = int(dy * 6 + 2 * r + 20); p = Pen(gw, gh)
+    for i, (cx_, cy_) in enumerate(HEX_CELLS):
+        x = 10 + dx / 2 + cx_ * dx + (dx / 2 if cy_ % 2 else 0); y = 10 + r + cy_ * dy
+        off = all_dead or i in dead
+        p.poly(hex_pts(x, y, r * 0.94), (60, 24, 28) if off else (120, 196, 140), ol=(20, 20, 26), lw=3)
+        if not off: p.ell([x - 6, y - 6, x + 6, y + 6], (30, 90, 50), ol=None)
+        else: p.line([(x - 12, y - 12), (x + 12, y + 12)], RED, 5); p.line([(x - 12, y + 12), (x + 12, y - 12)], RED, 5)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=64)
+def day_bar(label, hours, fill, w=900, start=0, note=''):
+    """A 24-hour track for one day; `fill` 0..1 of `hours` drawn from `start`; a line at 12 hours."""
+    h = 150; p = Pen(w, h); x0, x1 = 170, w - 20; tw = x1 - x0
+    p.text(label, 80, 60, 50, WHITE)
+    p.rect([x0, 30, x1, 100], (44, 46, 60), ol=(200, 200, 210), lw=3, r=14)
+    if fill > 0:
+        a = x0 + tw * start / 24; b = x0 + tw * (start + hours * fill) / 24
+        p.rect([a, 30, max(a + 8, b), 100], (230, 80, 70), ol=None, r=12)
+    mx = x0 + tw / 2; p.line([(mx, 18), (mx, 112)], GOLD, 5)
+    if note: p.text(note, x0 + tw / 2, 132, 30, GOLD)
+    return p.img()
