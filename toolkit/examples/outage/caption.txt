@@ -1,0 +1,18 @@
+Your phone's signal dies for 24 hours. You get nothing. 📵⏱️
+
+What changed today?
+📡 From 1 January 2027, TRAI's amended quality-of-service rules are in force (some parts from 1 April)
+🗺️ Until now, only a whole district losing service counted as a big outage. Now, more than 10% of an operator's mobile cells in a telecom circle (roughly a state), down for over 4 hours, counts too
+⏳ If such an outage lasts more than 24 hours: prepaid gets extra validity, postpaid a proportional rent rebate in the next bill
+📅 More than 12 hours out in a calendar day counts as a full day. Example: Monday 10 AM to Wednesday 2 PM = 3 days
+🏠 12 April 2026: Jio Fiber and AirFiber went down across six northern states from about 11 AM, "fully restored ... by 5 pm". About 6 hours, so still nothing under these rules. Home broadband's rebates start 1 April 2027, reports say
+
+24 hours buys you nothing. One minute more buys a day.
+
+Has your network ever died for a whole day? 👇
+
+Next on the page: why a thousand villagers share today's birthday. Follow @thebackstory.daily so it's in your feed.
+
+Sources: TRAI press release No. 167/2026 (1 Dec 2026); TRAI's rule text as quoted by Deccan Chronicle (1 Dec 2026); Beebom (2 Dec 2026); The Hans India (2 Dec 2026); The Tribune (12 Apr 2026).
+
+#TRAI #Jio #Airtel #NetworkOutage #TheBackstoryDaily
