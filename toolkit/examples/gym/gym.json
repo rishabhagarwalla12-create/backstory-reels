@@ -1,0 +1,176 @@
+[
+[
+"a1",
+"Your gym earns the same whether you go or not.",
+1.0,
+0
+],
+[
+"a2",
+"So why do most members pay more than walk-ins?",
+1.0,
+0.5
+],
+[
+"b1",
+"Nineteen ninety-seven. Three gyms in New England, in America.",
+1.0,
+0
+],
+[
+"b2",
+"Two economists get their door records. Every visit, for three years.",
+1.0,
+0
+],
+[
+"b3",
+"Seven thousand, seven hundred and fifty-two members.",
+0.95,
+0.2
+],
+[
+"c1",
+"You walk in. There are two prices on the wall.",
+1.0,
+0
+],
+[
+"c2",
+"Seventy dollars or more a month. Come as often as you like.",
+1.0,
+0
+],
+[
+"c3",
+"Or a ten-visit pass for a hundred dollars. Ten a visit.",
+1.0,
+0.3
+],
+[
+"c4",
+"The monthly plan sounds like the smart one.",
+1.0,
+0.4
+],
+[
+"d1",
+"Then the records come in.",
+1.0,
+0.3
+],
+[
+"d2",
+"Monthly members go about four times a month.",
+0.95,
+0
+],
+[
+"d3",
+"So every visit costs them more than seventeen dollars.",
+0.95,
+0
+],
+[
+"d4",
+"The pass would have charged ten.",
+1.0,
+0.4
+],
+[
+"d5",
+"Eight in ten would have saved money paying per visit.",
+0.93,
+0
+],
+[
+"d6",
+"On average, about six hundred dollars over a membership.",
+0.95,
+0.5
+],
+[
+"e1",
+"But here's where it gets stranger.",
+1.0,
+0.5
+],
+[
+"e2",
+"When they stop going, they don't stop paying.",
+1.0,
+0
+],
+[
+"e3",
+"On average, more than two months pass between the last visit and cancelling.",
+1.0,
+0
+],
+[
+"e4",
+"About a hundred and eighty-seven dollars, for a gym they'd already left.",
+0.95,
+0.4
+],
+[
+"f1",
+"And your January looks the same.",
+1.0,
+0.2
+],
+[
+"f2",
+"In twenty twenty, gyms in Bengaluru said",
+1.0,
+0
+],
+[
+"f3",
+"January sign-ups jump by up to half.",
+0.95,
+0.2
+],
+[
+"f4",
+"A fitness platform's founder said half of them drop out by February.",
+1.0,
+0
+],
+[
+"f5",
+"Another one in five, by March.",
+0.95,
+0.5
+],
+[
+"g1",
+"So why do smart people keep overpaying?",
+1.0,
+0.5
+],
+[
+"g2",
+"The same study asked people how often they'd go.",
+1.0,
+0
+],
+[
+"g3",
+"Nine and a half times a month, they said.",
+0.93,
+0.3
+],
+[
+"g4",
+"The gyms' records said about four.",
+0.92,
+0.5
+],
+[
+"i1",
+"You don't pay for the gym. You pay for the plan.",
+0.9,
+0
+]
+]

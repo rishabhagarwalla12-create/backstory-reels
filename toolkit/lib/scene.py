@@ -5275,3 +5275,81 @@ def day_bar(label, hours, fill, w=900, start=0, note=''):
     mx = x0 + tw / 2; p.line([(mx, 18), (mx, 112)], GOLD, 5)
     if note: p.text(note, x0 + tw / 2, 132, 30, GOLD)
     return p.img()
+
+
+# ---------------------------------------------------------------- gym (2 Jan 2027, 1:30 PM: the gym-membership reel)
+@functools.lru_cache(maxsize=16)
+def treadmill(w=520, phase=0.0, col=(70, 74, 86), screen=(120, 200, 230)):
+    """A generic treadmill from the side, facing left: deck with a moving belt (animate `phase` 0-1), an upright, handrail and
+    a small console screen. Stand it on the floor with on_ground(); nobody on it means an empty treadmill."""
+    h = int(w * 0.92); p = Pen(w, h); base = h - 14
+    p.rect([w * 0.04, base - w * 0.11, w * 0.98, base], col, lw=4, r=int(w * 0.03))
+    p.rect([w * 0.10, base - w * 0.125, w * 0.96, base - w * 0.095], (40, 42, 50), lw=3, r=6)
+    for k in range(9):
+        x = w * 0.12 + ((k / 9 + phase) % 1.0) * w * 0.82; p.line([(x, base - w * 0.122), (x + 8, base - w * 0.098)], (110, 112, 122), 3)
+    p.ell([w * 0.06, base - w * 0.10, w * 0.14, base - w * 0.02], (150, 154, 166), lw=3); p.ell([w * 0.88, base - w * 0.10, w * 0.96, base - w * 0.02], (150, 154, 166), lw=3)
+    p.poly([(w * 0.10, base - w * 0.11), (w * 0.16, base - w * 0.11), (w * 0.26, h * 0.16), (w * 0.19, h * 0.14)], col, lw=4)
+    p.line([(w * 0.24, h * 0.30), (w * 0.62, h * 0.36)], (150, 154, 166), 12); p.line([(w * 0.24, h * 0.30), (w * 0.62, h * 0.36)], INK, 3)
+    p.rect([w * 0.10, h * 0.04, w * 0.36, h * 0.20], (50, 52, 60), lw=4, r=10); p.rect([w * 0.13, h * 0.065, w * 0.33, h * 0.175], screen, lw=2, r=6)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=8)
+def dumbbell(w=200, col=(60, 62, 72)):
+    h = int(w * 0.36); p = Pen(w, h)
+    p.rect([w * 0.18, h * 0.40, w * 0.82, h * 0.60], (170, 174, 184), lw=3, r=6)
+    for x0 in (0.02, 0.80): p.rect([w * x0, h * 0.05, w * (x0 + 0.18), h * 0.95], col, lw=4, r=int(h * 0.12))
+    return p.img()
+
+
+@functools.lru_cache(maxsize=16)
+def member_card(w=560, title='GYM MEMBER', sub='MONTHLY PLAN', col=(196, 62, 52), tick=False):
+    """A generic gym membership card (no brand): a coloured band, a dumbbell mark, a photo box and a plan line."""
+    h = int(w * 0.62); p = Pen(w, h); s = w / 560
+    p.rect([4, 4, w - 4, h - 4], (252, 248, 236), lw=5, r=int(26 * s)); p.rect([4, 4, w - 4, 96 * s], col, lw=5, r=int(26 * s)); p.rect([8, 56 * s, w - 8, 96 * s], col, ol=None)
+    p.text(title, w / 2, 50 * s, int(44 * s))
+    p.rect([30 * s, 124 * s, 170 * s, 300 * s], (214, 222, 230), lw=3, r=10); p.ell([66 * s, 146 * s, 134 * s, 214 * s], (224, 172, 130), lw=3)
+    p.d.chord([48 * s * S, 214 * s * S, 152 * s * S, 320 * s * S], 180, 360, fill=(90, 130, 190, 255)); p.rect([32 * s, 290 * s, 168 * s, 298 * s], (214, 222, 230), ol=None)
+    for i, b in enumerate((0.9, 0.55)): p.rect([200 * s, (136 + i * 44) * s, (200 + 320 * b) * s, (156 + i * 44) * s], (190, 196, 200), ol=None, r=8)
+    p.rect([190 * s, 240 * s, w - 26 * s, 310 * s], (255, 236, 170), lw=4, r=14)
+    t_ = text_img(sub, 'anton', int(46 * s) * S, INK); p.im.alpha_composite(t_, (int((190 * s + (w - 26 * s)) / 2 * S - t_.width / 2), int(275 * s * S - t_.height / 2)))
+    return p.img()
+
+
+@functools.lru_cache(maxsize=32)
+def price_board(head, big, sub='', w=440, hot=False, col=(36, 40, 54)):
+    """A wall price board: a small head line, one big price and a small line under it; hot=True rings it gold."""
+    h = int(w * 0.78); p = Pen(w, h)
+    p.rect([4, 4, w - 4, h - 4], col, ol=GOLD if hot else INK, lw=8 if hot else 4, r=22)
+    p.text(head, w / 2, h * 0.16, int(w * 0.075), GOLD if hot else (210, 214, 224))
+    tb = text_img(big, 'anton', int(w * 0.25) * S, (255, 255, 255))
+    if tb.width > (w - 40) * S: tb = tb.resize((int((w - 40) * S), int(tb.height * (w - 40) * S / tb.width)), Image.LANCZOS)
+    p.im.alpha_composite(tb, (int(w / 2 * S - tb.width / 2), int(h * 0.50 * S - tb.height / 2)))
+    if sub: p.text(sub, w / 2, h * 0.84, int(w * 0.062), (230, 232, 238))
+    return p.img()
+
+
+@functools.lru_cache(maxsize=8)
+def gym_world(width=1500, seed=141, sign='FITNESS', night=False, sepia_=False):
+    """A gym hall: mirror wall with shine, a window strip with a skyline, a dumbbell rack along the wall, rubber floor from
+    y 1250 (stand treadmills and people at GROUND with on_ground()). `sign` is a plain wall sign (no brand)."""
+    wall = (58, 64, 84) if night else (226, 230, 236)
+    c = Image.new('RGBA', (width, H), wall + (255,)); p = Pen(width, H)
+    p.rect([-10, 330, width + 10, 660], (120, 170, 210) if not night else (30, 40, 80), ol=INK, lw=4)
+    r = _rng(seed)
+    for i in range(14):
+        bw = 60 + int(r.integers(0, 70)); bh = 90 + int(r.integers(0, 200)); x = i * 112 - 20
+        p.rect([x, 660 - bh, x + bw, 660], (170, 186, 204) if not night else (50, 60, 100), ol=None)
+        for k in range(bh // 40): p.rect([x + 12, 660 - bh + 14 + k * 40, x + 24, 660 - bh + 28 + k * 40], (236, 240, 244) if not night else (250, 220, 140), ol=None)
+    for x in range(0, width, 250): p.line([(x, 330), (x, 660)], INK, 5)
+    p.rect([-10, 700, width + 10, 1250], (190, 212, 228), ol=INK, lw=4)
+    for x in range(0, width, 300):
+        p.line([(x, 700), (x, 1250)], (150, 170, 190), 4); p.poly([(x + 60, 700), (x + 110, 700), (x + 20, 1250), (x - 30, 1250)], (214, 230, 240), ol=None)
+    p.rect([-10, 1120, width + 10, 1140], (110, 114, 124), lw=3)
+    p.rect([-10, 1250, width + 10, H + 10], (62, 64, 72), ol=None); p.line([(0, 1250), (width, 1250)], INK, 4)
+    for k in range(10): p.line([(k * 180, 1250), (k * 180 - 240, H)], (74, 76, 86), 3)
+    c.alpha_composite(p.img())
+    for i in range(12): db = dumbbell(96); c.alpha_composite(db, (30 + i * 122, 1120 - db.height + 4))
+    if sign: b = pill(sign, 'dark', 56); c.alpha_composite(b, (width // 2 - b.width // 2, 240))
+    if sepia_: c = sepia(c, 0.8)
+    return c
