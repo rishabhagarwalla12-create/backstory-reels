@@ -5353,3 +5353,38 @@ def gym_world(width=1500, seed=141, sign='FITNESS', night=False, sepia_=False):
     if sign: b = pill(sign, 'dark', 56); c.alpha_composite(b, (width // 2 - b.width // 2, 240))
     if sepia_: c = sepia(c, 0.8)
     return c
+
+
+# ---- 2 Jan 2027 7 PM (silver reel): silver versions of gold_bar()/gold_stack(), and a silver coin
+def silver_bar(w=200, label='', shine=0.0, tarnish=0.0):
+    """A silver bar; `tarnish` 0..1 greys it down (for a value that's draining away)."""
+    h = int(w * 0.5); p = Pen(w, h); k = 1 - 0.35 * clamp(tarnish)
+    c = lambda r, g, b: (int(r * k), int(g * k), int(b * k))
+    p.poly([(w * 0.03, h * 0.60), (w * 0.97, h * 0.60), (w * 0.97, h * 0.95), (w * 0.03, h * 0.95)], c(150, 156, 168), lw=3.5)
+    p.poly([(w * 0.17, h * 0.06), (w * 0.83, h * 0.06), (w * 0.97, h * 0.60), (w * 0.03, h * 0.60)], c(206, 212, 222), lw=3.5)
+    p.poly([(w * 0.24, h * 0.16), (w * 0.76, h * 0.16), (w * 0.84, h * 0.50), (w * 0.16, h * 0.50)], c(232, 236, 242), ol=None)
+    if label: p.text(label, w / 2, h * 0.33, int(h * 0.19), (96, 100, 112))
+    if shine > 0:
+        x = w * (-0.2 + 1.4 * shine)
+        p.poly([(x, h * 0.08), (x + w * 0.10, h * 0.08), (x - w * 0.04, h * 0.92), (x - w * 0.14, h * 0.92)], (255, 255, 255, 130), ol=None)
+    return p.img()
+
+
+@functools.lru_cache(maxsize=32)
+def silver_stack(rows=(3, 2, 1), bw=150, label='', shine=0.0, tarnish=0.0):
+    """A pyramid of silver bars, `rows` from the bottom up."""
+    bar = silver_bar(bw, label, shine, tarnish); step = int(bar.height * 0.56); sp = int(bw * 0.9)
+    w = sp * (rows[0] - 1) + bw + 4; h = bar.height + step * (len(rows) - 1) + 4
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    for k, n in enumerate(rows):
+        x0 = (w - (sp * (n - 1) + bw)) / 2; y = h - bar.height - k * step - 2
+        for i in range(n): im.alpha_composite(bar, (int(x0 + i * sp), int(y)))
+    return im
+
+
+@functools.lru_cache(maxsize=16)
+def silver_coin(w=160, mark='₹'):
+    """A plain silver coin face (no real coin's design), with any mark in the middle."""
+    p = Pen(w, w); p.ell([4, 4, w - 4, w - 4], (196, 202, 212), lw=4); p.ell([w * 0.14, w * 0.14, w * 0.86, w * 0.86], (222, 226, 234), lw=3)
+    if mark: p.text(mark, w / 2, w / 2, int(w * 0.42), (110, 116, 128))
+    return p.img()
